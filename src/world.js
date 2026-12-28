@@ -14,7 +14,7 @@ export const GROUNDS = [
 export class World {
   constructor(scene, ground = 0) { this.look = GROUNDS[ground];
     this.real = scene; this.scene = new THREE.Group(); scene.add(this.scene); scene = this.scene; this.night = 0; this.leafN = { value: 0 }; this.glow = []; this.spin = []; this.boats = []; this.flags = [];
-    this.sun = new THREE.DirectionalLight(0xffffff, 3); const s = this.sun; s.position.set(-22, 25, 17); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); Object.assign(s.shadow.camera, { left: -26, right: 26, top: 24, bottom: -24, near: 1, far: 90 }); s.shadow.bias = -0.0006; s.shadow.normalBias = 0.03; this.real.add(s, s.target);
+    this.sun = new THREE.DirectionalLight(0xffffff, 3); const s = this.sun; s.position.set(-22, 25, 17); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); Object.assign(s.shadow.camera, { left: -26, right: 26, top: 24, bottom: -24, near: 1, far: 90 }); s.shadow.bias = -0.0006; s.shadow.normalBias = 0.055; this.real.add(s, s.target);
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x886655, 1.5); this.real.add(this.hemi);
     this.sky(); this.ground(); this.stumps(); this.rope(); this.stands(); this.trees(); this.town(); this.sea(); this.lights(); this.thrift(); this.fuse(); this.setNight(false, true);
   }

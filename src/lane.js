@@ -61,7 +61,7 @@ export class Lane {
   people(scene, world) {
     // three friends, each with their own bag
     const mk = (n, shirt, trim, shorts, d) => { const a = new Avatar(d * 2.1, { shirt, trim, shorts, gk: true, bare: true }, n); this.root.add(a.root); return a; }; const [A, B, C] = this.trio = [mk(2, 0xd8503a, 0xfff1d6, 0xc4a676, 0), mk(0, 0xfaf1de, 0xf3e4c4, 0x2f4a68, 1), mk(1, 0xf0b53c, 0xfff1d6, 0x34506e, 2)];
-    backpack(A, 0x2b8a8c, 0x1d5f66, 0xf0b53c); backpack(B, 0xc8402e, 0x8a2a24, 0xfff1d6); backpack(C, 0x5a62a8, 0x3d4382, 0xf0b53c);
+    backpack(A, 0x2b8a8c, 0x1d5f66, 0xf0b53c); backpack(B, 0xb93a2c, 0x7c2622, 0xfff1d6); backpack(C, 0x5a62a8, 0x3d4382, 0xf0b53c);
     const bat = batModel(0x2b8a8c, 0xffc22e); A.up.add(bat); bat.position.set(-0.2, 0.62, 0.115); bat.rotation.set(0.12, 0.3, 0.16 + PI); bat.scale.setScalar(0.92); // tucked into the bag
     this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.062, 18, 12), toon(0xd8372a)); this.ball.add(new THREE.Mesh(new THREE.TorusGeometry(0.0615, 0.006, 5, 24), toon(0xfff1d6)), inkOf(new THREE.SphereGeometry(0.062, 14, 10))); this.ball.castShadow = true; this.root.add(this.ball);
     this.bike = this.bicycle(); this.bike.scale.setScalar(1.07); this.root.add(this.bike);

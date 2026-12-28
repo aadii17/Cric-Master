@@ -68,6 +68,8 @@ function bake(root) {
   for (const g of groups) { const parts = g.children.filter(o => o.isMesh && !o.material.map); if (!parts.length) continue; const fill = [], line = []; for (const p of parts) { p.updateMatrix(); const a = paintGeo(p, p.matrix); fill.push(a); if (p.userData.line) line.push(a); g.remove(p); } const m = new THREE.Mesh(mergeGeometries(fill), merged); m.castShadow = m.receiveShadow = true; g.add(m); if (line.length) g.add(new THREE.Mesh(mergeGeometries(line), ink)); }
 }
 export function fanGeometry(i, kit) { GEO = LOW; K = 0.45; const a = new Avatar(i, kit, i); GEO = FULL; K = 1; a.pose([0, 0, PI / 2, 0, i % 3 ? '' : 'cheer', 0.2, 1, 1, 0], 0, i); a.root.position.set(0, 0, 0); a.root.updateMatrixWorld(true); const out = []; a.root.traverse(o => { if (o.isMesh && o.material === merged) out.push(o.geometry.clone().applyMatrix4(o.matrixWorld)); }); return mergeGeometries(out); }
+// A drawstring kit bag worn on the back.
+export function kitBag(a, c, c2) { const g = new THREE.Group(), body = toon(c), cord = toon(c2); a.up.add(g); mesh(loft([[-0.02, 0.05, 0.11], [0.02, 0.1, 0.165], [0.16, 0.115, 0.175], [0.3, 0.085, 0.145], [0.36, 0.035, 0.06], [0.4, 0.06, 0.09]], { seg: 16, wob: (q, v) => 0.006 * sin(q * 9) * v }), body, g, -0.235, 0.05); mesh(new THREE.TorusGeometry(0.045, 0.012, 6, 14).scale(1, 1, 1.4).rotateX(PI / 2), cord, g, -0.235, 0.412); mesh(ell(0.02, 0.05, 0.075), cord, g, -0.345, 0.2, 0); for (const z of [-1, 1]) { const p = [[-0.2, 0.42, 0.05], [-0.05, 0.545, 0.115], [0.1, 0.46, 0.125], [0.135, 0.3, 0.145], [0.02, 0.14, 0.185], [-0.2, 0.08, 0.14]].map(q => V(q[0], q[1], q[2] * z)); mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 20, 0.0095, 5), cord, g); } bake(g); }
 export const fanMat = merged;
 
 // [skin, hair colour, hairstyle, shorts, shoes, mood]
@@ -107,6 +109,9 @@ export class Avatar {
     const leg = ([h, s, zz, ft], a, bend, out = 0.05) => { h.rotation.set(-out * zz, 0, a); s.rotation.z = -bend; ft.rotation.z = Math.max(-0.45, Math.min(0.6, (bend - a) * (bend > 0.9 ? 0.25 : 0.8))); }, arm = ([h, f, zz], a, bend, out = 0.12) => { h.rotation.set(-out * zz, 0, a); f.rotation.z = bend; };
     leg(lL, w * 0.95 * run + 0.34 * rest + 0.06, 0.12 + 0.52 * rest + Math.max(0, S(this.phase - 1.9)) * 1.5 * run, 0.05 + 0.13 * rest); leg(lR, -w * 0.95 * run + 0.2 * rest + 0.02, 0.12 + 0.5 * rest + Math.max(0, -S(this.phase - 1.9)) * 1.5 * run, 0.05 + 0.13 * rest);
     arm(aL, -w * 0.95 * run + 0.12 * rest, 0.4 + run * 0.95, 0.2 + 0.2 * rest + idle * 0.04); arm(aR, w * 0.95 * run - 0.05 * rest, 0.45 + run * 0.95, 0.2 + 0.2 * rest + idle * 0.04);
+    if (act === 'walk' || act === 'carry') { // upright stroll for the start screen
+      b.position.y = HIP + Math.abs(S(this.phase)) * 0.025; u.rotation.z = -0.05; this.head.rotation.z = 0.04; leg(lL, w * 0.42 + 0.05, 0.1 + Math.max(0, S(this.phase - 1.9)) * 0.75); leg(lR, -w * 0.42 + 0.05, 0.1 + Math.max(0, -S(this.phase - 1.9)) * 0.75); arm(aL, -w * 0.4, 0.25, 0.14); arm(aR, w * 0.4, 0.25, 0.14); if (act === 'carry') arm(aL, 0.05, 0.75, 0.62);
+    }
     if (act === 'kick' || act === 'volley') { const s = k < 0.3 ? -k / 0.3 : -1 + (k - 0.3) / 0.35 * 2.5; leg(lR, Math.min(1.5, s * (act === 'volley' ? 1.5 : 1.1)), k < 0.45 ? 1.0 : 0.1); leg(lL, 0.1, 0.25); arm(aL, 0.9, 0.3, 0.9); arm(aR, -0.9, 0.3, 0.7); u.rotation.z = 0.12; }
     if (act === 'slide' || (act === '' && stun > 0.2 && stun < 0.36 && sp > 2)) { b.position.y = 0.2; b.rotation.z = 1.05; leg(lR, 0.55, 0.05); leg(lL, 0.2, 1.3); arm(aL, -1.0, 0.2, 0.7); arm(aR, -0.7, 0.2, 0.8); }
     if (act === 'fall') { const d = S(Math.min(1, k * 1.25) * Math.PI); b.rotation.z = -1.45 * d; b.position.y = HIP - 0.72 * d; arm(aL, 2.4 * d, 0.3, 0.4); arm(aR, 2.2 * d, 0.3, 0.5); }

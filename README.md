@@ -19,7 +19,7 @@ A small street football game. Double-click `harbour-kicks.html` to play. No inte
 - **Change any key:** press K in a menu, pick a control and press the new key. C swaps between arrows and WASD during a match. With WASD, the arrow keys do the actions.
 - **Everywhere:** N day/night, V camera, M sound, Esc pause. F changes the team size in a menu.
 - **Training:** R skips a lesson, T restarts it, 1 to 9 jump to one, Enter opens free practice.
-- **Touch:** drag on one side to move, use the round buttons on the other. Swap sides or resize them in Controls.
+- **Mouse or touch:** drag on the left half to move. Press on the right half and the actions fan out around the pointer: slide onto one, or press it directly. Hold Shot and drag up or down to steer the star. Swap sides or resize in Controls.
 
 `harbour-kicks-v1.html` is the earlier, simpler look. Its source is in `v1-src`.
 

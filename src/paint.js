@@ -6,7 +6,7 @@ export class Paint {
     this.m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, defines: this.level > 2 ? { R: 3, AO: 1 } : { R: 3 }, uniforms: { t: { value: this.rt.texture }, d: { value: this.rt.depthTexture }, px: { value: new THREE.Vector2() }, n: { value: 0 }, near: { value: 0.1 }, far: { value: 500 }, focus: { value: 24 }, sl: { value: 0 }, fl: { value: 0 }, tm: { value: 0 }, asp: { value: 1.7 }, dof: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader: `varying vec2 u;uniform sampler2D t,d;uniform vec2 px;uniform float n,near,far,focus,sl,fl,tm,asp,dof;
       float lin(float z){return near*far/(far-z*(far-near));}
-      vec3 kuwa(float s){vec3 best=vec3(0.);float bv=1e9;for(int k=0;k<4;k++){vec2 g=vec2(k==0||k==2?-1.:1.,k<2?-1.:1.);vec3 a=vec3(0.),b=vec3(0.);float c=0.;for(int i=0;i<=R;i++)for(int j=0;j<=R;j++){vec3 q=min(textureLod(t,u+g*vec2(float(i),float(j))*px*s,0.).rgb,vec3(1.6));a+=q;b+=q*q;c+=1.;}a/=c;b=abs(b/c-a*a);float v=b.r+b.g+b.b;if(v<bv){bv=v;best=a;}}return best;}
+      vec3 kuwa(float s){vec3 best=vec3(0.);float bv=1e9;for(int k=0;k<4;k++){vec2 g=vec2(k==0||k==2?-1.:1.,k<2?-1.:1.);vec3 a=vec3(0.),b=vec3(0.);float c=0.;for(int i=0;i<2;i++)for(int j=0;j<2;j++){vec3 q=min(textureLod(t,u+g*(vec2(float(i),float(j))*2.+.5)*px*s,0.).rgb,vec3(1.6));a+=q;b+=q*q;c+=1.;}a/=c;b=abs(b/c-a*a);float v=b.r+b.g+b.b;if(v<bv){bv=v;best=a;}}return best;}
       void main(){float z=lin(texture2D(d,u).r);float away=smoothstep(focus+5.,focus+20.,z);vec3 c=textureLod(t,u,0.).rgb;
       #if R>0
       if(away>.02&&dof<.5){vec3 k=kuwa(.8);c=mix(c,k,.42*away);}

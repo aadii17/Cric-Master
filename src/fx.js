@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 const TRAIL = 26, PUFFS = 70, SPARKS = 48, CONF = 150, rnd = Math.random;
 const basic = o => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, ...o });
-const paintTex = (n, draw) => { const c = document.createElement('canvas'); c.width = c.height = n; draw(c.getContext('2d'), n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const paintTex = (n, draw) => { const c = document.createElement('canvas'); c.width = c.height = n; draw(c.getContext('2d', { willReadFrequently: true }), n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), A = new THREE.Vector3(), B = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler(), C = new THREE.Color(), UP = new THREE.Vector3(0, 1, 0);
 
 // A small reusable swarm: grass clippings, fireworks and the like.
@@ -22,7 +22,7 @@ export class Fx {
     this.ribbon = new THREE.Mesh(g, basic({ vertexColors: true, side: THREE.DoubleSide })); this.ribbon.frustumCulled = false; this.ribbon.renderOrder = 5; scene.add(this.ribbon);
     // cel-shaded dust
     const puff = paintTex(128, (c, n) => { const blob = (col, k, dx, dy) => { c.fillStyle = col; c.beginPath(); for (const [x, y, r] of [[64, 66, 34], [40, 74, 24], [88, 74, 25], [52, 46, 24], [78, 48, 22]]) { c.moveTo(x + dx + r * k, y + dy); c.arc(x + dx, y + dy, r * k, 0, 7); } c.fill(); }; blob('#7a5a44', 1.1, 0, 0); blob('#d9b98a', 0.97, 0, 0); blob('#fff0cf', 0.7, -7, -9); void n; });
-    this.puffs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), basic({ map: puff, alphaTest: 0.4 }), PUFFS); this.puffs.frustumCulled = false; this.puffs.renderOrder = 4; scene.add(this.puffs); this.pp = Array.from({ length: PUFFS }, () => ({ t: 9, l: 1 })); this.pi = 0;
+    this.puffs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), basic({ map: puff, alphaTest: 0.4 }), PUFFS); this.puffs.frustumCulled = false; this.puffs.renderOrder = 4; scene.add(this.puffs); this.pp = Array.from({ length: PUFFS }, () => ({ t: 9, l: 1 })); this.pi = 0; for (let i = 0; i < PUFFS; i++) this.puffs.setColorAt(i, C.set(0xffffff));
     // impact star and ring
     const star = paintTex(256, c => { const burst = (col, k, seed) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, r = (i % 2 ? 34 : 78 + ((i * seed) % 5) * 11) * k; c.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } c.fill(); }; burst('#ff7a2c', 1, 7); burst('#ffd34a', 0.78, 7); burst('#fffdf2', 0.52, 7); });
     this.star = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), basic({ map: star, depthTest: false })); this.star.renderOrder = 10; this.star.visible = false; scene.add(this.star);

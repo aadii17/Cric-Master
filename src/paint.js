@@ -9,7 +9,7 @@ export class Paint {
       vec3 kuwa(float s){vec3 best=vec3(0.);float bv=1e9;for(int k=0;k<4;k++){vec2 g=vec2(k==0||k==2?-1.:1.,k<2?-1.:1.);vec3 a=vec3(0.),b=vec3(0.);float c=0.;for(int i=0;i<=R;i++)for(int j=0;j<=R;j++){vec3 q=min(textureLod(t,u+g*vec2(float(i),float(j))*px*s,0.).rgb,vec3(1.6));a+=q;b+=q*q;c+=1.;}a/=c;b=abs(b/c-a*a);float v=b.r+b.g+b.b;if(v<bv){bv=v;best=a;}}return best;}
       void main(){float z=lin(texture2D(d,u).r);float away=smoothstep(focus+5.,focus+20.,z);vec3 c=textureLod(t,u,0.).rgb;
       #if R>0
-      vec3 k=kuwa(mix(.5,.8,away));c=mix(c,k,mix(.12,.72,away));
+      vec3 k=kuwa(mix(.5,.8,away));c=mix(c,k,mix(.05,.5,away));
       #endif
       #if R>1
       { float s=1.3+n*.2; vec4 q=vec4(lin(texture2D(d,u+vec2(px.x*s,0.)).r),lin(texture2D(d,u-vec2(px.x*s,0.)).r),lin(texture2D(d,u+vec2(0.,px.y*s)).r),lin(texture2D(d,u-vec2(0.,px.y*s)).r)); float e=max(max(q.x,q.y),max(q.z,q.w))-z; float ink=smoothstep(.07,.2,e/z)*smoothstep(260.,90.,z)*smoothstep(4.,12.,z); c=mix(c,c*vec3(.3,.24,.34),ink*.62); }
@@ -17,11 +17,15 @@ export class Paint {
       #ifdef AO
       { float o=0.; for(int i=0;i<8;i++){float a=float(i)*2.4+u.x*731.+u.y*417.,r=(3.+float(i)*2.6)*min(1.6,14./z); float q=lin(texture2D(d,u+vec2(cos(a),sin(a))*px*r).r),f=(z-q)/z; o+=smoothstep(.004,.02,f)*smoothstep(.12,.04,f);} c*=mix(vec3(1.),vec3(.62,.6,.74),o/8.*smoothstep(90.,30.,z)); }
       #endif
+      // fine detail back into the brush strokes: every blade and fold keeps a clean edge
+      { vec3 b1=textureLod(t,u,1.6).rgb; c=max(c+clamp(c-b1,-.22,.22)*mix(.55,.3,away)*(1.-dof*away),0.); }
+      // bright air between us and the far side of town
+      c=mix(c,vec3(.6,.74,.78)*mix(1.,.16,n),smoothstep(mix(80.,34.,dof),190.,z)*(1.-smoothstep(300.,420.,z))*mix(.14,.34,dof));
       // lens blur for the menu: things well behind or in front of the friends go soft, without smearing them
       if(dof>.01){ float co=max(smoothstep(focus+1.2,focus+15.,z),smoothstep(focus-2.,focus-4.6,z)*.8)*dof; if(co>.03){ vec3 s=c; float w=1.; for(int i=0;i<22;i++){ float a=float(i)*2.39996,r=sqrt(float(i)+.6)/4.7*co*.0115; vec2 q=u+vec2(cos(a)/asp,sin(a))*r; float zz=lin(texture2D(d,q).r),k=step(focus+.9,zz)*step(focus,z)+step(z,focus); vec3 v=textureLod(t,q,co*1.6).rgb; k*=1.+max(dot(v,vec3(.33))-.7,0.)*2.5; s+=v*k; w+=k; } c=mix(c,s/w,smoothstep(.03,.2,co)); } }
       vec3 g=textureLod(t,u,3.).rgb*.4+textureLod(t,u,4.5).rgb*.35+textureLod(t,u,6.).rgb*.25;c+=max(g-.58,0.)*mix(.42,.8,n);c=mix(c,g,.05);
-      float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.12);c*=mix(mix(vec3(.8,.98,1.12),vec3(1.07,1.01,.88),smoothstep(.02,.4,l)),vec3(1.),n*.6);c=c/(1.+max(c-.7,0.)*.6);
-      vec2 q=u-.5;c*=1.-dot(q,q)*.42;if(sl>.01){vec2 w=q*vec2(asp,1.);float a=atan(w.y,w.x)*22.,i=floor(a),h=fract(sin(i*91.7+floor(tm*18.)*7.3)*4375.5),r=length(w),e=abs(fract(a)-.5);c=mix(c,vec3(1.,.98,.9),sl*step(.52,h)*smoothstep(.34+h*.3,.95,r)*step(e,.42*h*smoothstep(.3,1.,r)));}c=mix(c,vec3(1.,.97,.86),fl);gl_FragColor=vec4(c,1.);
+      c=pow(max(c,0.),vec3(mix(mix(.86,.78,dof),1.,n)));float l=dot(c,vec3(.3,.59,.11)),gn=smoothstep(-.07,.02,c.g-c.r);c.b+=max(min(c.r,c.g)-c.b,0.)*gn*mix(mix(.3,.24,dof),.03,n);c=mix(vec3(l),c,mix(1.24,1.16,max(dof,n)));c*=mix(mix(vec3(.8,1.,1.2),vec3(1.05,1.01,.9),smoothstep(.04,.42,l)),vec3(1.),n*.6);c=c/(1.+max(c-.7,0.)*.6);
+      vec2 q=u-.5;c*=1.-dot(q,q)*.3;if(sl>.01){vec2 w=q*vec2(asp,1.);float a=atan(w.y,w.x)*22.,i=floor(a),h=fract(sin(i*91.7+floor(tm*18.)*7.3)*4375.5),r=length(w),e=abs(fract(a)-.5);c=mix(c,vec3(1.,.98,.9),sl*step(.52,h)*smoothstep(.34+h*.3,.95,r)*step(e,.42*h*smoothstep(.3,1.,r)));}c=mix(c,vec3(1.,.97,.86),fl);gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
       }` });
     this.scene = new THREE.Scene(); this.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.m)); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.scene.children[0].frustumCulled = false;

@@ -1,0 +1,25 @@
+// Final picture: brush-stroke filter, soft glow, warm grade. Players stay crisper than the scenery.
+import * as THREE from 'three';
+export class Paint {
+  constructor(r) {
+    this.r = r; const gl = r.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'), gpu = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; this.level = /nvidia|geforce|radeon rx|apple m|arc/i.test(gpu) ? 3 : 2; this.slow = 0; this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.level > 2 ? 4 : 2, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthTexture: new THREE.DepthTexture(4, 4) });
+    this.m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, defines: { R: 3 }, uniforms: { t: { value: this.rt.texture }, d: { value: this.rt.depthTexture }, px: { value: new THREE.Vector2() }, n: { value: 0 }, near: { value: 0.1 }, far: { value: 500 }, focus: { value: 24 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `varying vec2 u;uniform sampler2D t,d;uniform vec2 px;uniform float n,near,far,focus;
+      float lin(float z){return near*far/(far-z*(far-near));}
+      vec3 kuwa(float s){vec3 best=vec3(0.);float bv=1e9;for(int k=0;k<4;k++){vec2 g=vec2(k==0||k==2?-1.:1.,k<2?-1.:1.);vec3 a=vec3(0.),b=vec3(0.);float c=0.;for(int i=0;i<=R;i++)for(int j=0;j<=R;j++){vec3 q=min(textureLod(t,u+g*vec2(float(i),float(j))*px*s,0.).rgb,vec3(1.6));a+=q;b+=q*q;c+=1.;}a/=c;b=abs(b/c-a*a);float v=b.r+b.g+b.b;if(v<bv){bv=v;best=a;}}return best;}
+      void main(){float z=lin(texture2D(d,u).r);float away=smoothstep(focus+5.,focus+20.,z);vec3 c=textureLod(t,u,0.).rgb;
+      #if R>0
+      vec3 k=kuwa(mix(.55,1.15,away));c=mix(c,k,mix(.16,.95,away));
+      #endif
+      vec3 g=textureLod(t,u,3.).rgb*.4+textureLod(t,u,4.5).rgb*.35+textureLod(t,u,6.).rgb*.25;c+=max(g-.58,0.)*mix(.42,.8,n);c=mix(c,g,.05);
+      float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.12);c*=mix(mix(vec3(.9,.95,1.14),vec3(1.05,1.01,.92),smoothstep(.05,.55,l)),vec3(1.),n*.6);c=c/(1.+max(c-.72,0.)*.55);
+      vec2 q=u-.5;c*=1.-dot(q,q)*.42;gl_FragColor=vec4(c,1.);
+      #include <colorspace_fragment>
+      }` });
+    this.scene = new THREE.Scene(); this.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.m)); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.scene.children[0].frustumCulled = false;
+  }
+  size() { const w = innerWidth, h = innerHeight, cap = [0.6e6, 0.7e6, 0.92e6, 2.6e6][this.level], p = Math.min(devicePixelRatio, 2, Math.sqrt(cap / (w * h))); this.r.setPixelRatio(p); this.r.setSize(w, h, false); const W = Math.max(2, w * p | 0), H = Math.max(2, h * p | 0); this.rt.setSize(W, H); this.m.uniforms.px.value.set(1 / W, 1 / H); }
+  // drop quality a step if the computer cannot keep up
+  watch(dt) { this.slow = dt > 0.026 ? this.slow + dt : Math.max(0, this.slow - dt * 2); if (this.slow > 2.5 && this.level > 0) { this.level--; this.slow = -2; this.m.defines.R = [0, 2, 3, 3][this.level]; this.rt.samples = this.level > 2 ? 4 : this.level > 1 ? 2 : 0; this.rt.dispose(); this.m.needsUpdate = true; this.size(); return this.level; } }
+  render(scene, cam, focus, night) { const u = this.m.uniforms; u.focus.value = focus; u.n.value = night; u.near.value = cam.near; u.far.value = cam.far; this.r.setRenderTarget(this.rt); this.r.render(scene, cam); const i = this.r.info.render; this.stats = { calls: i.calls, tris: i.triangles }; this.r.setRenderTarget(null); this.r.render(this.scene, this.cam); }
+}

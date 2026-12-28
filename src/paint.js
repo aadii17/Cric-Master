@@ -1,10 +1,10 @@
 // Final picture: brush-stroke filter, soft glow, warm grade. Players stay crisper than the scenery.
 import * as THREE from 'three';
 export class Paint {
-  constructor(r) { this.lock = false; this.lines = 0; this.flash = 0;
+  constructor(r) { this.lock = false; this.dof = 0; this.lines = 0; this.flash = 0;
     this.r = r; const gl = r.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'), gpu = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; this.level = /nvidia|geforce|radeon rx|apple m|arc/i.test(gpu) ? 3 : 2; this.slow = 0; this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.level > 2 ? 4 : 2, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthTexture: new THREE.DepthTexture(4, 4) });
-    this.m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, defines: this.level > 2 ? { R: 3, AO: 1 } : { R: 3 }, uniforms: { t: { value: this.rt.texture }, d: { value: this.rt.depthTexture }, px: { value: new THREE.Vector2() }, n: { value: 0 }, near: { value: 0.1 }, far: { value: 500 }, focus: { value: 24 }, sl: { value: 0 }, fl: { value: 0 }, tm: { value: 0 }, asp: { value: 1.7 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: `varying vec2 u;uniform sampler2D t,d;uniform vec2 px;uniform float n,near,far,focus,sl,fl,tm,asp;
+    this.m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, defines: this.level > 2 ? { R: 3, AO: 1 } : { R: 3 }, uniforms: { t: { value: this.rt.texture }, d: { value: this.rt.depthTexture }, px: { value: new THREE.Vector2() }, n: { value: 0 }, near: { value: 0.1 }, far: { value: 500 }, focus: { value: 24 }, sl: { value: 0 }, fl: { value: 0 }, tm: { value: 0 }, asp: { value: 1.7 }, dof: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `varying vec2 u;uniform sampler2D t,d;uniform vec2 px;uniform float n,near,far,focus,sl,fl,tm,asp,dof;
       float lin(float z){return near*far/(far-z*(far-near));}
       vec3 kuwa(float s){vec3 best=vec3(0.);float bv=1e9;for(int k=0;k<4;k++){vec2 g=vec2(k==0||k==2?-1.:1.,k<2?-1.:1.);vec3 a=vec3(0.),b=vec3(0.);float c=0.;for(int i=0;i<=R;i++)for(int j=0;j<=R;j++){vec3 q=min(textureLod(t,u+g*vec2(float(i),float(j))*px*s,0.).rgb,vec3(1.6));a+=q;b+=q*q;c+=1.;}a/=c;b=abs(b/c-a*a);float v=b.r+b.g+b.b;if(v<bv){bv=v;best=a;}}return best;}
       void main(){float z=lin(texture2D(d,u).r);float away=smoothstep(focus+5.,focus+20.,z);vec3 c=textureLod(t,u,0.).rgb;
@@ -17,6 +17,8 @@ export class Paint {
       #ifdef AO
       { float o=0.; for(int i=0;i<8;i++){float a=float(i)*2.4+u.x*731.+u.y*417.,r=(3.+float(i)*2.6)*min(1.6,14./z); float q=lin(texture2D(d,u+vec2(cos(a),sin(a))*px*r).r),f=(z-q)/z; o+=smoothstep(.004,.02,f)*smoothstep(.12,.04,f);} c*=mix(vec3(1.),vec3(.62,.6,.74),o/8.*smoothstep(90.,30.,z)); }
       #endif
+      // lens blur for the menu: things well behind or in front of the friends go soft, without smearing them
+      if(dof>.01){ float co=max(smoothstep(focus+1.2,focus+15.,z),smoothstep(focus-2.,focus-4.6,z)*.8)*dof; if(co>.03){ vec3 s=c; float w=1.; for(int i=0;i<22;i++){ float a=float(i)*2.39996,r=sqrt(float(i)+.6)/4.7*co*.0115; vec2 q=u+vec2(cos(a)/asp,sin(a))*r; float zz=lin(texture2D(d,q).r),k=step(focus+.9,zz)*step(focus,z)+step(z,focus); vec3 v=textureLod(t,q,co*1.6).rgb; k*=1.+max(dot(v,vec3(.33))-.7,0.)*2.5; s+=v*k; w+=k; } c=mix(c,s/w,smoothstep(.03,.2,co)); } }
       vec3 g=textureLod(t,u,3.).rgb*.4+textureLod(t,u,4.5).rgb*.35+textureLod(t,u,6.).rgb*.25;c+=max(g-.58,0.)*mix(.42,.8,n);c=mix(c,g,.05);
       float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.12);c*=mix(mix(vec3(.8,.98,1.12),vec3(1.07,1.01,.88),smoothstep(.02,.4,l)),vec3(1.),n*.6);c=c/(1.+max(c-.7,0.)*.6);
       vec2 q=u-.5;c*=1.-dot(q,q)*.42;if(sl>.01){vec2 w=q*vec2(asp,1.);float a=atan(w.y,w.x)*22.,i=floor(a),h=fract(sin(i*91.7+floor(tm*18.)*7.3)*4375.5),r=length(w),e=abs(fract(a)-.5);c=mix(c,vec3(1.,.98,.9),sl*step(.52,h)*smoothstep(.34+h*.3,.95,r)*step(e,.42*h*smoothstep(.3,1.,r)));}c=mix(c,vec3(1.,.97,.86),fl);gl_FragColor=vec4(c,1.);
@@ -28,5 +30,5 @@ export class Paint {
   // drop quality a step if the computer cannot keep up
   set(l, lock) { this.lock = lock; if (l === this.level) return; this.level = l; this.slow = -2; this.avg = 0.016; this.m.defines.R = [0, 2, 3, 3][l]; if (l > 2) this.m.defines.AO = 1; else delete this.m.defines.AO; this.rt.samples = l > 2 ? 4 : l > 1 ? 2 : 0; this.rt.dispose(); this.m.needsUpdate = true; this.size(); }
   watch(dt) { if (this.lock) return; this.avg = (this.avg ?? 0.016) + (Math.min(dt, 0.06) - (this.avg ?? 0.016)) * 0.03; this.slow = this.avg > 0.0188 ? this.slow + dt : Math.max(0, this.slow - dt); if (this.slow > 2.5 && this.level > 0) { this.set(this.level - 1, false); return this.level; } }
-  render(scene, cam, focus, night) { const u = this.m.uniforms; u.focus.value = focus; u.n.value = night; u.near.value = cam.near; u.far.value = cam.far; u.sl.value = this.lines; u.fl.value = this.flash; u.tm.value = performance.now() / 1000 % 100; u.asp.value = cam.aspect; this.r.setRenderTarget(this.rt); this.r.render(scene, cam); const i = this.r.info.render; this.stats = { calls: i.calls, tris: i.triangles }; this.r.setRenderTarget(null); this.r.render(this.scene, this.cam); }
+  render(scene, cam, focus, night) { const u = this.m.uniforms; u.focus.value = focus; u.n.value = night; u.near.value = cam.near; u.far.value = cam.far; u.sl.value = this.lines; u.fl.value = this.flash; u.tm.value = performance.now() / 1000 % 100; u.asp.value = cam.aspect; u.dof.value = this.dof || 0; this.r.setRenderTarget(this.rt); this.r.render(scene, cam); const i = this.r.info.render; this.stats = { calls: i.calls, tris: i.triangles }; this.r.setRenderTarget(null); this.r.render(this.scene, this.cam); }
 }

@@ -1,36 +1,24 @@
-import { Sim, L, W, blankInput } from '../src/sim.js'; import { LESSONS } from '../src/lessons.js'; import assert from 'node:assert';
-const dt = 1 / 60;
-const only = process.argv[2];
-for (const size of only ? (only === 'lessons' ? [] : [+only]) : [2, 3, 4]) for (const level of [0, 1, 2]) {
-  let goals = 0, shots = 0, passes = 0, steals = 0, golden = 0, len = 0, saves = 0, bic = 0; const N = 24;
+import { Sim, LEVELS, R, blankInput } from '../src/sim.js'; import assert from 'node:assert';
+const dt = 1 / 60, only = process.argv[2];
+for (const overs of only ? (only === 'lessons' ? [] : [+only]) : [2, 5, 10]) for (const level of [0, 1, 2]) {
+  const N = overs === 10 ? 12 : 30; let runs = 0, wk = 0, balls = 0, inn = 0, four = 0, six = 0, wd = 0, dots = 0, how = {}, chase = 0, tie = 0, secs = 0;
   for (let n = 0; n < N; n++) {
-    const s = new Sim({ size, level, humans: [false, false], seed: n * 77 + size * 9 + level }); let still = 0, f = 0;
-    while (s.state !== 'over' && f++ < 60 * 400) {
-      s.step(dt); if (s.state === 'goal' && s.stateT > 2) s.resume();
-      for (const e of s.events) { if (e.type === 'save') saves++; if (e.style === 'bicycle' && e.type === 'shot') bic++; } s.events.length = 0;
-      for (const p of s.players) assert(Number.isFinite(p.x + p.z + p.face) && Math.abs(p.x) <= L && Math.abs(p.z) <= W, 'player out of bounds');
-      assert(Number.isFinite(s.ball.x + s.ball.y + s.ball.z), 'ball NaN');
-      still = s.ball.owner || s.state !== 'play' ? 0 : still + dt; assert(still < 9, `ball stuck ${JSON.stringify([s.ball.x, s.ball.z, s.ball.kind])}`);
+    const s = new Sim({ overs, level, humans: [false, false], seed: n * 91 + overs * 7 + level }); let f = 0, idle = 0, last = '';
+    while (s.state !== 'over' && f++ < 60 * 60 * 60) {
+      s.step(dt); if (s.state === 'break') { inn++; tally(s.inn); s.second(); } const key = s.state + s.inn.balls + s.inn.runs + s.inn.wkts; idle = key === last ? idle + dt : 0; last = key; assert(idle < 25, `stuck in ${s.state}`);
+      for (const e of s.events) { if (e.type === 'four') four++; if (e.type === 'six') six++; if (e.type === 'wide') wd++; if (e.type === 'wicket') how[e.how] = (how[e.how] || 0) + 1; if (e.type === 'scored' && !e.runs) dots++; } s.events.length = 0;
+      assert(Number.isFinite(s.ball.x + s.ball.y + s.ball.z), 'ball NaN'); for (const p of s.fielders) assert(Number.isFinite(p.x + p.z + p.face) && Math.hypot(p.x, p.z) < R + 6, 'fielder lost');
     }
-    assert(s.state === 'over', 'match did not end'); goals += s.score[0] + s.score[1]; golden += s.golden; len += f / 60;
-    for (const t of s.stats) { shots += t.shots; passes += t.passes; steals += t.steals; }
+    assert(s.state === 'over', 'match did not end'); inn++; tally(s.inn); const w = s.winner(); tie += w < 0; chase += w === s.inn.team; secs += f / 60;
+    for (const i of s.inns) { assert(i.balls <= overs * 6 && i.wkts <= 10); assert.equal(i.runs, i.extras + i.cards.reduce((a, c) => a + c.r, 0), 'runs do not add up'); assert.equal(i.runs, i.bowlers.reduce((a, c) => a + c.runs, 0), 'bowling figures do not add up'); assert.equal(i.balls, i.bowlers.reduce((a, c) => a + c.balls, 0)); }
   }
-  const r = x => (x / N).toFixed(1); console.log(`size ${size} level ${level}: goals ${r(goals)} shots ${r(shots)} saves ${r(saves)} passes ${r(passes)} steals ${r(steals)} overheads ${r(bic)} golden ${golden}/${N} secs ${r(len)}`);
+  function tally(i) { runs += i.runs; wk += i.wkts; balls += i.balls; }
+  console.log(`${overs} ov L${level}: ${(runs / inn).toFixed(0)} runs/inns  RR ${(runs / balls * 6).toFixed(1)}  wkts ${(wk / inn).toFixed(1)}  4s ${(four / inn).toFixed(1)} 6s ${(six / inn).toFixed(1)} wd ${(wd / inn).toFixed(1)} dots ${(dots / balls * 100).toFixed(0)}%  chase won ${chase}/${N} tie ${tie}  ${JSON.stringify(how)}  ${(secs / N / 60).toFixed(1)} min`);
 }
-// Every lesson must be beatable with real button presses.
-const bots = [
-  (s, t) => (s.stage ? { dash: t * 10 % 2 < 1 } : { mx: 3 - s.ctrl[0].x, mz: 3 - s.ctrl[0].z }), (s, t) => ({ pass: t > .3 && t < .4 }), (s, t) => ({ through: t > .3 && t < .4 }), (s, t) => ({ shoot: t > .3 && t < 1.05, mz: 1 }),
-  (s, t) => ({ lob: t > .3 && t < .4 }), (s, t) => ({ swap: t > .3 && t < .4 }),
-  s => { const b = s.ball, p = s.ctrl[0], d = Math.hypot(b.x - p.x, b.z - p.z); return d > 2.5 ? { mx: b.x - p.x, mz: b.z - p.z } : { through: true }; },
-  (s, t) => ({ mz: -1, pass: t > .3 && t < .4 }), (s, t) => ({ lob: t > .3 && t < .4, shoot: !s.ball.owner && s.ball.vy < -3 }),
-];
-if (!only || only === 'lessons') LESSONS.forEach((l, i) => { const s = l.setup(); let ok = false; for (let f = 0; f < 600 && !ok; f++) { s.events.length = 0; s.step(dt, [{ ...blankInput(), ...bots[i](s, f * dt) }]); ok = !!l.done(s, s.events); } assert(ok, `lesson ${i + 1} not completable`); });
-if (!only || only === 'lessons') console.log('9 lessons completable');
-// Shooting: the star must show where the ball goes, gold must be accurate, red wild, and a flick must bend the ball home.
+// Every lesson can be finished by doing what it says, without luck: a steady player gets there within a dozen balls.
 if (!only || only === 'lessons') {
-  const at = (hold, mz, seed) => { const s = LESSONS[3].setup(); s.seed = seed; let star = null, side = 0, line = 0; for (let f = 0; f < 240; f++) { const t = f * dt; s.events.length = 0; const q = s.preview(0); if (q) star = q; s.step(dt, [{ ...blankInput(), shoot: t > .2 && t < .2 + hold, mz: mz(t, .2 + hold) }]); const b = s.ball; if (s.events.some(e => e.type === 'shot')) line = [b.x, b.z]; if (line && b.x < L - .3) side = Math.max(side, Math.abs(b.z - (line[1] + (star.tz - line[1]) * (b.x - line[0]) / (L - line[0])))); if (line && b.x > L - .3) return { miss: Math.abs(b.z - star.tz), side, tz: star.tz, goal: s.score[0] }; if (s.state === 'goal') break; } return { miss: 9, side, tz: star.tz }; };
-  const many = (h, mz) => Array.from({ length: 30 }, (_, i) => at(h, mz, i * 31 + 5)), avg = a => a.reduce((x, y) => x + y, 0) / a.length;
-  const gold = many(.74, () => 0), red = many(.92, () => 0), up = many(.74, (t) => (t < .7 ? -1 : 0)), down = many(.74, (t) => (t < .7 ? 1 : 0)), bent = many(.74, (t, e) => (t > e - .06 ? 1 : 0));
-  assert(avg(gold.map(r => r.miss)) < .3, 'gold is not accurate'); assert(avg(red.map(r => r.miss)) > avg(gold.map(r => r.miss)) * 1.8, 'red is not wilder'); assert(up[0].tz < -1.8 && down[0].tz > 1.8, 'up/down do not reach the posts'); assert(avg(bent.map(r => r.side)) > avg(gold.map(r => r.side)) + .15 && avg(bent.map(r => r.miss)) < .5, 'flick does not curl: ' + avg(bent.map(r => r.side)) + ' ' + avg(bent.map(r => r.miss)));
-  const s = LESSONS[0].setup(), x0 = s.ctrl[0].x, d = new Array(2).fill(0); for (const tap of [0, 1]) { const q = LESSONS[0].setup(); for (let f = 0; f < 30; f++) q.step(dt, [{ ...blankInput(), mx: 1, dash: tap && f === 3 }]); d[tap] = q.ctrl[0].x - x0; } assert(d[1] > d[0] + .8, 'tap does not burst'); console.log('aiming, power band, curl and dash behave');
+  const { LESSONS } = await import('../src/lessons.js'); const HOW = [{ k: 'a' }, { k: 'x', mx: 1 }, { k: 'y' }, { k: 'b' }, { k: 'a', run: 1 }, { bowl: 1, to: [6.4, -0.1] }, { bowl: 1 }, { bowl: 1, curl: 1 }, { bowl: 1 }]; assert.equal(HOW.length, LESSONS.length);
+  LESSONS.forEach((l, i) => { let worst = 0; for (let seed = 0; seed < 25; seed++) { const s = l.setup(), h = HOW[i]; s.seed = seed * 131 + i; let balls = 0, ok = false;
+    for (let f = 0; f < 60 * 120 && !ok; f++) { const q = blankInput(); if (h.bowl) { if (s.state === 'ready') { if (h.to && Math.abs(s.mark.x - h.to[0]) > 0.2) q.mz = s.mark.x < h.to[0] ? -1 : 1; else q.a = s.st > 0.6; } else if (s.state === 'runup') { q.a = s.meter < 0.86; q.mx = h.curl || 0; } } else { q.mx = h.mx || 0; q[h.k] = s.state === 'ball' && (s.tc - s.bt) / 0.6 - 0.2 < 0.03; q.run = !!h.run && s.state === 'play' && f % 2 === 0 && !s.run.on && s.run.n === 0; }
+      s.step(dt, [q]); const ev = s.events.splice(0); balls += ev.filter(e => e.type === 'release').length; ok = l.done(s, ev); } assert(ok, `lesson ${i + 1} (${l.title}) could not be finished`); worst = Math.max(worst, balls); } assert(worst <= 12, `lesson ${i + 1} took ${worst} balls`); console.log(`lesson ${i + 1} ${l.title}: worst case ${worst} ball(s)`); });
 }

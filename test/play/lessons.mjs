@@ -1,0 +1,5 @@
+// node test/play/lessons.mjs : finishes all nine training lessons in Chrome.
+import {open,S} from './browser.mjs';import fs from 'fs';const c=await open(9421,new URL('../../cric-master.html',import.meta.url).href,1280,720);await S(1200);await c.ev(fs.readFileSync(new URL('./bot.js',import.meta.url),'utf8')+';1');await c.ev("document.querySelector('[data-a=train]').click()");await c.ev('__hk.speed=3;1');
+const O=['{shot:"a",dir:""}','{shot:"x",dir:"r"}','{shot:"y",dir:""}','{shot:"b",dir:""}','{shot:"a",dir:"r"}','{markX:6.4,ball:"a"}','{ball:"a"}','{ball:"a",curl:1}','{ball:"a",markX:6}'],out=[];
+for(let i=0;i<9;i++){await c.ev(`__hk.bot=makeBot(${O[i]});1`);const t=Date.now();if(i==0||i==5){await S(500);}let ok=false;while(Date.now()-t<14000){await S(120);const n=await c.ev('__hk.lesson?__hk.lesson.i:99');if(n!==i){ok=true;break}}out.push(ok?1:0);if(!ok){console.log('stuck',i,await c.ev('JSON.stringify([__hk.sim.state,__hk.sim.mark,botLog])'));await c.key('KeyR')}}
+await S(500);console.log('lessons',out.join(''),await c.ev('__hk.screen'),c.errs.slice(0,3));await c.close();process.exit();

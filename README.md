@@ -1,37 +1,42 @@
-# Harbour Kicks
+# Cric Master
 
-A small street football game. Double-click `harbour-kicks.html` to play. No internet or install needed.
+A 3D anime-style cricket game that runs in the browser. Open `cric-master.html` with a double-click: no install, no internet needed.
 
-## Controls
+## Play
 
-| With the ball | Without it | Solo | Player 1 (Gulls) | Player 2 (Lanterns) | Gamepad |
-|---|---|---|---|---|---|
-| Move | Move | Arrows | W A S D | Arrows | Left stick or D-pad |
-| Pass | Press (hold) | S | F | J | A |
-| Shoot (hold) | Poke | D | G | K | B |
-| Through ball | Slide tackle | W | Y | U | RT |
-| Lob | Switch player | A | T | I | Y |
-| Dash (tap) | Dash | Space | H | L | X |
-| Send a run | Switch player | Q | Q | O | Left stick click |
+- **Quick match:** you against the computer, 2, 5 or 10 overs, bat or bowl first, three difficulties.
+- **Two players:** one keyboard, or add a gamepad.
+- **Training:** nine short lessons for batting, running and bowling.
+- **Nets:** bat or bowl for as long as you like.
 
-- **Shooting:** hold shoot and a star appears in the goal. Up and down move it between the posts. Let go while the bar is gold. Flick up or down as you let go to curl the ball. Red is wild.
-- **Volley:** when a lob is dropping, tap shoot for a volley or overhead kick.
-- **Change any key:** press K in a menu, pick a control and press the new key. C swaps between arrows and WASD during a match. With WASD, the arrow keys do the actions.
-- **Everywhere:** N day/night, V camera, M sound, Esc pause. F changes the team size in a menu.
-- **Training:** R skips a lesson, T restarts it, 1 to 9 jump to one, Enter opens free practice.
-- **Mouse or touch:** drag on the left half to move. Press on the right half and the actions fan out around the pointer: slide onto one, or press it directly. Hold Shot and drag up or down to steer the star. Swap sides or resize in Controls.
+| | Batting | Bowling | Keyboard | Gamepad |
+|---|---|---|---|---|
+| Main | Attack | Standard | S | A |
+| Power | Loft | Effort | D | B |
+| Skill | Place | Bounce | A | X |
+| Soft | Defend | Flight | W | Y |
+| Run | Run | | Space | RT |
+| Back | Send the runner back | Change the field | Q | LT |
+| Move | Aim the shot | Move the marker, then aftertouch | Arrows | Left stick |
 
-`harbour-kicks-v1.html` is the earlier, simpler look. Its source is in `v1-src`.
+**To bat:** aim, then press a shot as the ring closes on the ball. **To bowl:** move the marker, hold a delivery button to run in, steer for swing or spin, and let go in the green.
 
-## Changing the game
+**Mouse and touch:** drag on the left to aim, then press a shot button on the right. To bowl, hold the button and release in the green; slide while holding to bend the ball. Every key can be changed under Controls.
 
-- `src/sim.js`: rules, physics and computer players. Difficulty is the `LEVELS` table at the top.
-- `src/lessons.js`: training lessons
-- `src/avatar.js`: players, kits and animations
-- `src/world.js`: green, town, sea and lighting
-- `src/foliage.js`: trees, bushes and grass
-- `src/paint.js`: painted look and automatic quality
-- `src/main.js`, `src/style.css`: controls, cameras and menus
-- `src/audio.js`: sound
+Other keys: `G` graphics detail and `K` controls (menus), `V` camera, `N` day or night, `M` sound, `C` arrows or WASD, `Esc` pause.
 
-After a change, run `npm install` once, then `npm run build`. `npm test` simulates 216 matches and checks every lesson.
+## Work on it
+
+```
+npm install
+npm run build          # writes cric-master.html
+npm test               # rules, scorecards and lessons
+node test/play/match.mjs bat 9411     # a full match in Chrome (also: bowl, duo)
+node test/play/lessons.mjs            # all lessons in Chrome
+```
+
+- `src/sim.js`: the rules, ball physics, fielding and computer players. No drawing code, so it runs in tests.
+- `src/main.js`: controls, cameras, replays and menus. `src/hud.js`: scoreboard, radar and bowling dials.
+- `src/avatar.js`: players, kit and strokes. `src/world.js`, `src/foliage.js`: the ground. `src/fx.js`, `src/paint.js`: effects and the painted finish.
+
+All art, sound, team names and player names are original. Built with Three.js. The earlier football version is kept under the `football` tag.

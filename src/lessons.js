@@ -1,17 +1,16 @@
 import { Sim } from './sim.js';
-const place = (s, team, slot, x, z, mode) => { const p = s.players.find(q => q.team === team && !q.gk && q.slot === slot); Object.assign(p, { x, z, vx: 0, vz: 0, mode: mode ?? p.mode }); return p; };
-const base = (a, b, k = [false, false], level = 0) => { const s = new Sim({ sizes: [a, b], keepers: k, humans: [true, false], duration: 0, level }); s.state = 'play'; return s; };
-const hold = (s, p) => { s.ball.last = null; s.ball.x = p.x; s.ball.z = p.z; s.ball.to = null; s.give(p); s.ctrl[0] = p.team === 0 ? p : s.ctrl[0]; s.events = []; };
-
-// Each lesson: act = which action the prompt shows; done(sim, events) returns true when complete.
+const bat = d => new Sim({ level: 0, humans: [true, false], net: 'bat', first: 0, drill: { easy: true, safe: true, kind: 'standard', curl: 0, mark: { x: 4.4, z: -0.22 }, ...d } });
+const bowl = d => new Sim({ level: 0, humans: [true, false], net: 'bowl', first: 1, drill: { safe: true, ...d } });
+const hit = (ev, f) => ev.some(e => e.type === 'hit' && f(e));
+// Each lesson runs in the nets, so a new ball comes until done(sim, events) is true. act = the control shown in the prompt.
 export const LESSONS = [
-  { act: 'move', title: 'Find your feet', tip: 'Run the ball into the glowing ring.', then: { act: 'dash', tip: 'Now tap to burst forward.' }, ring: [3, 3], setup() { const s = base(1, 0); hold(s, place(s, 0, 0, -6, 0)); return s; }, done: (s, e) => { if (Math.hypot(s.ctrl[0].x - 3, s.ctrl[0].z - 3) < 1.4) s.stage = 1; return s.stage === 1 && e.some(x => x.type === 'dash'); } },
-  { act: 'pass', title: 'Give and go', tip: 'Tap to roll it to the mate who is calling.', setup() { const s = base(2, 0); place(s, 0, 1, 3, -4, 'idle'); hold(s, place(s, 0, 0, -5, 2)); return s; }, done: (s, e) => e.some(x => x.type === 'passDone' && x.kind === 'pass') },
-  { act: 'through', title: 'Pass into the gap', tip: 'Play it in front of your mate and they will chase it.', setup() { const s = base(2, 1); place(s, 0, 1, 0, -5); place(s, 1, 0, 3, 2, 'idle'); hold(s, place(s, 0, 0, -6, 1)); return s; }, done: (s, e) => e.some(x => x.type === 'passDone' && x.kind === 'through') },
-  { act: 'shoot', title: 'Hit the sweet spot', tip: 'Hold to load. Up and down move the star. Let go in the gold.', setup() { const s = base(1, 0); hold(s, place(s, 0, 0, 8, 1)); return s; }, done: (s, e) => e.some(x => x.type === 'goal' && x.team === 0) },
-  { act: 'lob', title: 'Up and over', tip: 'Float it over the defender in the way.', setup() { const s = base(2, 1); place(s, 0, 1, 6, 0, 'idle'); place(s, 1, 0, -0.5, 0, 'idle'); hold(s, place(s, 0, 0, -6, 0)); return s; }, done: (s, e) => e.some(x => x.type === 'passDone' && x.kind === 'lob') },
-  { act: 'swap', title: 'Change defender', tip: 'Take over a different team-mate.', setup() { const s = base(2, 1); place(s, 0, 0, -8, -4); place(s, 0, 1, -3, 4); hold(s, place(s, 1, 0, 4, 0, 'idle')); return s; }, done: (s, e) => e.some(x => x.type === 'switch') },
-  { act: 'slide', title: 'Clean sweep', tip: 'Get close, then slide to knock the ball away.', setup() { const s = base(1, 1); place(s, 0, 0, -3, 1); hold(s, place(s, 1, 0, 2, 0, 'idle')); return s; }, done: (s, e) => e.some(x => x.type === 'steal' && x.by.team === 0 && x.how === 'slide') },
-  { act: 'passUp', title: 'Pick your target', tip: 'Hold up while you pass to find the mate on the far side.', setup() { const s = base(3, 0); place(s, 0, 0, -4, 1); place(s, 0, 1, 2, -8, 'idle'); place(s, 0, 2, 2, 8, 'idle'); hold(s, s.players.find(p => p.slot === 0)); return s; }, done: (s, e) => e.some(x => x.type === 'passDone' && x.to.slot === 1) },
-  { act: 'volley', title: 'The overhead', tip: 'Lob to your mate, then tap shoot as the ball drops.', setup() { const s = base(2, 0); place(s, 0, 1, 11, -1, 'idle').face = Math.PI; hold(s, place(s, 0, 0, 5, 8)); return s; }, done: (s, e) => e.some(x => x.type === 'shot' && x.style !== 'kick') },
+  { act: 'a', title: 'Middle it', tip: 'Press as the ring closes on the ball.', setup: () => bat({}), done: (s, e) => hit(e, h => h.q > 0.3) },
+  { act: 'offA', title: 'Find the gap', tip: 'Aim right, then place it past the fielders.', setup: () => bat({ mark: { x: 4, z: -0.5 } }), done: (s, e) => hit(e, h => h.kind === 'place' && s.hit.ang < -0.5) },
+  { act: 'y', title: 'Keep it out', tip: 'This one is at the stumps. Block it.', setup: () => bat({ mark: { x: 5.4, z: -0.02 } }), done: (s, e) => hit(e, h => h.kind === 'defend') },
+  { act: 'b', title: 'Over the top', tip: 'Loft it. Good timing sends it miles.', setup: () => bat({ mark: { x: 5.2, z: -0.15 } }), done: (s, e) => hit(e, h => h.kind === 'loft' && h.q > 0.45) },
+  { act: 'aRun', title: 'Call the run', tip: 'Hit the ball, then call your partner through.', setup: () => bat({ field: 2 }), done: (s, e) => e.some(x => x.type === 'ran') },
+  { act: 'moveA', title: 'Pick your spot', tip: 'Move the marker into the ring, then bowl.', ring: [6.4, -0.1], setup: () => bowl({}), done: (s, e) => e.some(x => x.type === 'release') && Math.hypot(s.mark.x - 6.4, (s.mark.z + 0.1) * 2) < 0.95 },
+  { act: 'holdA', title: 'Let go in the green', tip: 'Hold to run in. Release when the needle is green.', setup: () => bowl({}), done: (s, e) => e.some(x => x.type === 'release' && x.grade === 'perfect') },
+  { act: 'curl', title: 'Bend it', tip: 'Hold to run in and steer left or right as you go.', setup: () => bowl({}), done: (s, e) => e.some(x => x.type === 'release') && Math.abs(s.curl) > 0.6 },
+  { act: 'holdA', title: 'Knock them over', tip: 'The batter will leave it. Hit the stumps.', setup: () => bowl({ safe: false, leave: true, easy: true, mark: { x: 5.6, z: -0.14 } }), done: (s, e) => e.some(x => x.type === 'stumps') },
 ];

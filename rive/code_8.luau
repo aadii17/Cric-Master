@@ -490,18 +490,18 @@ do
 local _16 = G._S2(nil, "legend")
 local _18
 if __T(duo) then
-_18 = (((row(nil, G.moveName(nil, G.binds[(if __T(G.sim.bat) then "p2" else "p1")]), (__S(G.TEAMS[G.sim.bat].name) .. " aim")) + row(nil, __CM(__A({[0]="a", "b", "x", "y"}, 4):map(function(_, k)
+_18 = (__S((__S((__S(row(nil, G.moveName(nil, G.binds[(if __T(G.sim.bat) then "p2" else "p1")]), (__S(G.TEAMS[G.sim.bat].name) .. " aim"))) .. __S(row(nil, __CM(__A({[0]="a", "b", "x", "y"}, 4):map(function(_, k)
 return G.keyName(nil, G.binds[(if __T(G.sim.bat) then "p2" else "p1")][k])
-end), "join", " "), "Shots")) + row(nil, G.keyName(nil, G.binds[(if __T(G.sim.bat) then "p2" else "p1")].run), "Run")) + row(nil, __CM(__A({[0]="a", "b", "x", "y"}, 4):map(function(_, k)
+end), "join", " "), "Shots")))) .. __S(row(nil, G.keyName(nil, G.binds[(if __T(G.sim.bat) then "p2" else "p1")].run), "Run")))) .. __S(row(nil, __CM(__A({[0]="a", "b", "x", "y"}, 4):map(function(_, k)
 return G.keyName(nil, G.binds[(if __T(G.sim.bowl) then "p2" else "p1")][k])
-end), "join", " "), (__S(G.TEAMS[G.sim.bowl].name) .. " bowl")))
+end), "join", " "), (__S(G.TEAMS[G.sim.bowl].name) .. " bowl"))))
 else
 local _17 = G.NAMES2[ph2]
 _18 = (__S(__CM((if __T(_17) then _17 else __A({}, 0)):map(function(_, _p0)
 local k = _p0[0]
 local t = _p0[1]
 return row(nil, G.label(nil, k), t)
-end), "join", "")) .. __S((if ((ph2 == "bat")) then row(nil, G.moveLabel(nil, m), "Aim") else (if ((ph2 == "field")) then (row(nil, G.moveLabel(nil, m), "Marker") + row(nil, G.label(nil, "back"), (__S(G.fieldName(nil, G.sim)) .. " field"))) else (if ((ph2 == "bowl")) then row(nil, (__S((__S(G.label(nil, "l")) .. " ")) .. __S(G.label(nil, "r"))), "Aftertouch") else "")))))
+end), "join", "")) .. __S((if ((ph2 == "bat")) then row(nil, G.moveLabel(nil, m), "Aim") else (if ((ph2 == "field")) then (__S(row(nil, G.moveLabel(nil, m), "Marker")) .. __S(row(nil, G.label(nil, "back"), (__S(G.fieldName(nil, G.sim)) .. " field")))) else (if ((ph2 == "bowl")) then row(nil, (__S((__S(G.label(nil, "l")) .. " ")) .. __S(G.label(nil, "r"))), "Aftertouch") else "")))))
 end
 _16.innerHTML = _18
 end

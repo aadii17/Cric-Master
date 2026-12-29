@@ -68,6 +68,8 @@ local function mat(b, o, e) for i = 0, 15 do wf(b, o + i * 4, e[i]) end end
 local function mulTo(b, o, A, B) -- A (flat 1-based) * B (elements)
 	for c = 0, 3 do local x, y, z, w = B[c * 4], B[c * 4 + 1], B[c * 4 + 2], B[c * 4 + 3] wf(b, o, A[1] * x + A[5] * y + A[9] * z + A[13] * w) wf(b, o + 4, A[2] * x + A[6] * y + A[10] * z + A[14] * w) wf(b, o + 8, A[3] * x + A[7] * y + A[11] * z + A[15] * w) wf(b, o + 12, A[4] * x + A[8] * y + A[12] * z + A[16] * w) o += 16 end
 end
+local function mulBone(b, o, A, B) -- both 0-based, last row 0 0 0 1
+	local a0, a1, a2, a4, a5, a6, a8, a9, a10 = A[0], A[1], A[2], A[4], A[5], A[6], A[8], A[9], A[10] for c = 0, 12, 4 do local x, y, z = B[c], B[c + 1], B[c + 2] local w = c == 12 and 1 or 0 wf(b, o, a0 * x + a4 * y + a8 * z + A[12] * w) wf(b, o + 4, a1 * x + a5 * y + a9 * z + A[13] * w) wf(b, o + 8, a2 * x + a6 * y + a10 * z + A[14] * w) wf(b, o + 12, w) o += 16 end end
 local function mul(A, B) local r = table.create(16) for c = 0, 3 do local x, y, z, w = B[c * 4 + 1], B[c * 4 + 2], B[c * 4 + 3], B[c * 4 + 4] r[c * 4 + 1] = A[1] * x + A[5] * y + A[9] * z + A[13] * w r[c * 4 + 2] = A[2] * x + A[6] * y + A[10] * z + A[14] * w r[c * 4 + 3] = A[3] * x + A[7] * y + A[11] * z + A[15] * w r[c * 4 + 4] = A[4] * x + A[8] * y + A[12] * z + A[16] * w end return r end
 local function flat(e) local r = table.create(16) for i = 0, 15 do r[i + 1] = e[i] end return r end
 local function put(b, o, ty, v, k)
@@ -95,7 +97,7 @@ built = {
 	["hemisphereLights[0].direction"] = function(b, o) local d = cur.hemi v3(b, o, d[1], d[2], d[3]) end, ["hemisphereLights[0].skyColor"] = function(b, o) local d = cur.hemi v3(b, o, d[4], d[5], d[6]) end, ["hemisphereLights[0].groundColor"] = function(b, o) local d = cur.hemi v3(b, o, d[7], d[8], d[9]) end,
 	["directionalLightShadows[0].shadowIntensity"] = function(b, o) wf(b, o, cur.sh.intensity) end, ["directionalLightShadows[0].shadowBias"] = function(b, o) wf(b, o, cur.sh.bias) end, ["directionalLightShadows[0].shadowNormalBias"] = function(b, o) wf(b, o, cur.sh.normalBias) end, ["directionalLightShadows[0].shadowRadius"] = function(b, o) wf(b, o, cur.sh.radius) end, ["directionalLightShadows[0].shadowMapSize"] = function(b, o) wf(b, o, 2048) wf(b, o + 4, 2048) end,
 	directionalShadowMatrix = function(b, o) local m = cur.shM for i = 1, 16 do wf(b, o + i * 4 - 4, m[i]) end end,
-	uBones = function(b, o, q) local s = q.skeleton if s.at ~= M.frame then s.at = M.frame s.buf = s.buf or buffer.create(42 * 64) local B, I = s.bones, s.boneInverses for i = 0, B.n - 1 do mulTo(s.buf, i * 64, flat(B[i].matrixWorld.elements), I[i].elements) end end buffer.copy(b, o, s.buf, 0, 2688) end,
+	uBones = function(b, o, q) local s = q.skeleton if s.at ~= M.frame then s.at = M.frame s.buf = s.buf or buffer.create(42 * 64) local B, I = s.bones, s.boneInverses for i = 0, B.n - 1 do mulBone(s.buf, i * 64, B[i].matrixWorld.elements, I[i].elements) end end buffer.copy(b, o, s.buf, 0, 2688) end,
 }
 -- values kept by the material itself
 local own = {
@@ -154,9 +156,29 @@ local function shadowPass(scene, l)
 	local V, p, pv, m = sunView(l) cur.shM = m if not needShadow then return end needShadow = false local keep = cur cur = { view = V, viewE = zero(V), proj = zero(p), pv = pv, planes = planes(pv), x = 0, y = 0, z = 0, ortho = true, fog = keep.fog, amb = keep.amb, h = 2048 }
 	local list, A = {}, recs[1] local function go(q) if q.visible == false then return end if q.castShadow and q.geometry and q.__sh then local r = A[q.id] r = r and r[q.__sh.id] if r and seen(q, cur.planes) then local s, m = q.__sh, q.material s.map = m.map s.alphaTest = m.alphaTest for _, d in r do queue(list, d, q, s) end end end local c = q.children for i = 0, c.n - 1 do go(c[i]) end end go(scene) cur = keep cmds[#cmds + 1] = { "shadow", list }
 end
+-- Works out where everything is. Same sums as three.js, but what is hidden or has not moved is left alone.
+local O3 local function inv(o, e) -- turned and moved shapes only: the last row is always 0 0 0 1
+	local a, b, c, d, f, g, h, i, j, x, y, z = e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10], e[12], e[13], e[14] local A, B, C = f * j - g * i, g * h - d * j, d * i - f * h local D = a * A + b * B + c * C if D == 0 then return end D = 1 / D
+	local p, q, r, s, t, u, v, w, k = A * D, (c * i - b * j) * D, (b * g - c * f) * D, B * D, (a * j - c * h) * D, (c * d - a * g) * D, C * D, (b * h - a * i) * D, (a * f - b * d) * D
+	o[0] = p o[1] = q o[2] = r o[3] = 0 o[4] = s o[5] = t o[6] = u o[7] = 0 o[8] = v o[9] = w o[10] = k o[11] = 0 o[12] = -(p * x + s * y + v * z) o[13] = -(q * x + t * y + w * z) o[14] = -(r * x + u * y + k * z) o[15] = 1
+end
+local function move(q, force, up)
+	if q.visible == false then q.__off = true return end if q.__off then q.__off = false force = true end local own = q.updateMatrixWorld local skin = q.isSkinnedMesh if own ~= O3 and not skin then own(q, force) return end
+	local we = q.matrixWorld.elements local m if q.matrixAutoUpdate then
+		local p, r, s = q.position, q.quaternion, q.scale local px, py, pz, x, y, z, w, sx, sy, sz = p.x, p.y, p.z, r._x, r._y, r._z, r._w, s.x, s.y, s.z local k = q.__at
+		if not k or k[1] ~= px or k[2] ~= py or k[3] ~= pz or k[4] ~= x or k[5] ~= y or k[6] ~= z or k[7] ~= w or k[8] ~= sx or k[9] ~= sy or k[10] ~= sz then if k then k[1] = px k[2] = py k[3] = pz k[4] = x k[5] = y k[6] = z k[7] = w k[8] = sx k[9] = sy k[10] = sz else q.__at = { px, py, pz, x, y, z, w, sx, sy, sz } end
+			local x2, y2, z2 = x + x, y + y, z + z local xx, xy, xz, yy, yz, zz, wx, wy, wz = x * x2, x * y2, x * z2, y * y2, y * z2, z * z2, w * x2, w * y2, w * z2 m = q.matrix.elements
+			m[0] = (1 - (yy + zz)) * sx m[1] = (xy + wz) * sx m[2] = (xz - wy) * sx m[3] = 0 m[4] = (xy - wz) * sy m[5] = (1 - (xx + zz)) * sy m[6] = (yz + wx) * sy m[7] = 0 m[8] = (xz + wy) * sz m[9] = (yz - wx) * sz m[10] = (1 - (xx + yy)) * sz m[11] = 0 m[12] = px m[13] = py m[14] = pz m[15] = 1 force = true end
+	end
+	if q.matrixWorldNeedsUpdate and not q.matrixAutoUpdate then force = true end
+	if force and q.matrixWorldAutoUpdate ~= false then q.matrixWorldNeedsUpdate = false m = m or q.matrix.elements
+		if not up then for i = 0, 15 do we[i] = m[i] end else local a0, a1, a2, a4, a5, a6, a8, a9, a10 = up[0], up[1], up[2], up[4], up[5], up[6], up[8], up[9], up[10] for c = 0, 12, 4 do local x, y, z = m[c], m[c + 1], m[c + 2] we[c] = a0 * x + a4 * y + a8 * z we[c + 1] = a1 * x + a5 * y + a9 * z we[c + 2] = a2 * x + a6 * y + a10 * z we[c + 3] = 0 end we[12] += up[12] we[13] += up[13] we[14] += up[14] we[15] = 1 end
+		if skin and q.bindMode == "attached" then inv(q.bindMatrixInverse.elements, we) end end
+	local c = q.children for i = 0, c.n - 1 do move(c[i], force, we) end
+end
 local missing = {}
 function M.render(R, scene, cam)
-	if not M.ready then return end if scene.matrixWorldAutoUpdate ~= false then scene:updateMatrixWorld() end if cam.parent == nil then cam:updateMatrixWorld() end
+	if not M.ready then return end if scene.matrixWorldAutoUpdate ~= false then O3 = rt.G.Object3D.updateMatrixWorld move(scene, false, nil) end if cam.parent == nil then cam:updateMatrixWorld() end
 	local T = target local name = T and (T.__rt or M.name(T)) or "screen" local pass = name == "scene" and 2 or name == "pano" and 0 or name == "lo" and 3 or 4 cur = { amb = { 0, 0, 0 }, fog = scene.fog, h = T and T.height or M.H } camera(cam) local title = M.painter.m.uniforms.fr.value > 0.5 if pass == 2 then M.targets(T.width, T.height) end local lights, list = nil, {}
 	if pass == 2 then local sun local function go(q) if q.visible == false then return end if q.isLight then local c, k = q.color, q.intensity if q.isDirectionalLight then sun = q local a, t = q.matrixWorld.elements, q.target.matrixWorld.elements local x, y, z = turn(a[12] - t[12], a[13] - t[13], a[14] - t[14]) cur.sun = { x, y, z, c.r * k, c.g * k, c.b * k } cur.sh = q.shadow elseif q.isHemisphereLight then local a, g = q.matrixWorld.elements, q.groundColor local x, y, z = turn(a[12], a[13], a[14]) cur.hemi = { x, y, z, c.r * k, c.g * k, c.b * k, g.r * k, g.g * k, g.b * k } else cur.amb[1] += c.r * k cur.amb[2] += c.g * k cur.amb[3] += c.b * k end end end local c = scene.children for i = 0, c.n - 1 do go(c[i]) end if sun and not title then shadowPass(scene, sun) end end
 	local op, tr, A, pv = {}, {}, recs[pass], cur.pv

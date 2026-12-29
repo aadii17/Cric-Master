@@ -26,7 +26,7 @@ do
 return x
 end
 end end
-F[2760] = function(c) return function(self, i)
+F[2762] = function(c) return function(self, i)
 local m = G.map(nil, i)
 local o = G.blankInput(nil)
 local on = function(_, c_)
@@ -111,10 +111,10 @@ end end
 F[1887] = function(c) return function(_)
 return {mx = 0, mz = 0, a = false, b = false, x = false, y = false, run = false, back = false}
 end end
-F[2746] = function(c) return function(_, id)
+F[2748] = function(c) return function(_, id)
 return W.document:getElementById(id)
 end end
-F[2802] = function(c) return function(self)
+F[2804] = function(c) return function(self)
 local w = G._S2(nil, "wipe")
 w.className = ""
 do
@@ -124,7 +124,7 @@ end
 end
 w.className = "go"
 end end
-F[2805] = function(c) return function(self, e, v)
+F[2807] = function(c) return function(self, e, v)
 if ((e.type == "release")) then
 e.kind = G.sim.kind
 G.kmh = e.kmh
@@ -264,7 +264,7 @@ G.world.hype = 1
 end
 end
 end end
-F[2772] = function(c) return function(_)
+F[2774] = function(c) return function(_)
 for _1, a in __ITER(__NEW(W.Set, __CAT(__LIST(G.avatars), __LIST(G.squad:values())))) do
 G.scene:remove(a.root)
 end
@@ -290,7 +290,7 @@ end)
 G.squad:clear()
 G.pair(nil)
 end end
-F[2794] = function(c) return function(self, i)
+F[2796] = function(c) return function(self, i)
 G.dress(nil, G.opt.clubs, G.opt.star)
 G.lesson = {i = i, won = 0}
 G.load(nil, G.LESSONS[i]:setup())
@@ -301,12 +301,12 @@ local _1 = G._S2(nil, "lesson")
 _1.className = ""
 end
 end end
-F[2749] = function(c) return function(_)
+F[2751] = function(c) return function(_)
 do
 W.localStorage:setItem("cric-master", W.JSON:stringify(G.opt))
 end
 end end
-F[2759] = function(c) return function(_)
+F[2761] = function(c) return function(_)
 local _1
 repeat
 local _2 = W.navigator
@@ -316,7 +316,7 @@ _1 = _3(_2)
 until true
 return __CAT(__LIST((if __T(_1) then _1 else __A({}, 0)))):filter(W.Boolean)
 end end
-F[2798] = function(c) return function(self)
+F[2800] = function(c) return function(self)
 local l = G.LESSONS[G.lesson.i]
 local m = G.map(nil, 0)
 local k = G.label
@@ -345,7 +345,7 @@ return ("<i class=\"" .. __S((if ((q <= G.lesson.i)) then "d" else "")) .. "\"><
 end), "join", "")
 end
 end end
-F[2905] = function(c) return function(self, v)
+F[2907] = function(c) return function(self, v)
 local id = G.TABS[G.tab][0]
 local b = G.binds[id]
 local old = b[G.wait]
@@ -370,13 +370,13 @@ G.save(nil)
 G.sfx2:ok()
 G.show(nil, "help", true)
 end end
-F[2906] = function(c) return function(self, i)
+F[2908] = function(c) return function(self, i)
 G.tab = math.fmod((i + __L(G.TABS)), __L(G.TABS))
 G.wait = nil
 G.sfx2:move()
 G.show(nil, "help")
 end end
-F[2907] = function(c) return function(self, c_)
+F[2909] = function(c) return function(self, c_)
 local r = G.items[G.sel]:getBoundingClientRect()
 local x = (r.left + (r.width / 2))
 local y = (r.top + (r.height / 2))
@@ -401,7 +401,7 @@ G.items[best]:scrollIntoView({block = "nearest"})
 G.sfx2:move()
 end
 end end
-F[2911] = function(c) return function(self, i)
+F[2913] = function(c) return function(self, i)
 G.sel = i
 G.items:forEach(function(_, e, k)
 return e.classList:toggle("on", (k == i))
@@ -419,7 +419,7 @@ end
 end
 end
 end end
-F[2914] = function(c) return function(self, a, d)
+F[2916] = function(c) return function(self, a, d)
 if d == nil then
 d = 1
 end
@@ -587,13 +587,13 @@ end
 end
 G.start(nil, a)
 end end
-F[2921] = function(c) return function(_)
+F[2923] = function(c) return function(_)
 if (((((G.mode ~= "demo")) and not __T(G.screen)) and ((G.sim.state ~= "over"))) and ((G.sim.state ~= "break"))) then
 G.paused = true
 G.show(nil, "pause")
 end
 end end
-F[2820] = function(c) return function(self)
+F[2822] = function(c) return function(self)
 local late = G.replay.late
 G.replay = nil
 do
@@ -611,7 +611,7 @@ late:forEach(function(_, e)
 return G.onEvent(nil, e, v)
 end)
 end end
-F[2918] = function(c) return function(self, c_)
+F[2920] = function(c) return function(self, c_)
 if ((((c_ == "KeyK")) and __T(G.screen)) and ((G.screen ~= "help"))) then
 G.act(nil, "help")
 do
@@ -674,7 +674,7 @@ do
 return true
 end
 end end
-F[2920] = function(c) return function(_)
+F[2922] = function(c) return function(_)
 if (((G.lesson.i + 1) < __L(G.LESSONS))) then
 do
 return G.startLesson(nil, (G.lesson.i + 1))
@@ -683,13 +683,13 @@ end
 G.lesson = nil
 G.show(nil, "trained")
 end end
-F[2791] = function(c) return function(_)
+F[2793] = function(c) return function(_)
 G.mode = "demo"
 G.lesson = nil
 G.dress(nil, G.opt.clubs, G.opt.star)
 G.load(nil, __NEW(G.Sim, {level = 1, humans = __A({[0]=false, false}, 2), net = "bat"}))
 end end
-F[2695] = function(c) return function(_, el, _p1)
+F[2697] = function(c) return function(_, el, _p1)
 local s = _p1.s
 local ox = _p1.ox
 local oy = _p1.oy
@@ -720,7 +720,7 @@ T(nil, ".f-mid", ("translate(" .. __S((W.innerWidth / 2)) .. "px," .. __S((W.inn
 T(nil, ".f-top", ("translate(" .. __S((W.innerWidth - (14 * u))) .. "px,0) scale(" .. __S((u * 0.98)) .. ") translate(-1766px,-12px)"))
 T(nil, ".f-ver", ("translate(" .. __S((W.innerWidth - (16 * u))) .. "px," .. __S((W.innerHeight - (14 * u))) .. "px) scale(" .. __S(u) .. ") translate(-1766px,-858px)"))
 end end
-F[2830] = function(c) return function(self, live)
+F[2832] = function(c) return function(self, live)
 local demo_ = (G.mode == "demo")
 do
 local _1 = G._S2(nil, "strip")
@@ -822,7 +822,7 @@ G.touchUI(nil, (if __T(_21) then (not __T(G.replay)) else _21))
 end
 G.strip2(nil)
 end end
-F[2803] = function(c) return function(self, e, v)
+F[2805] = function(c) return function(self, e, v)
 local _1 = v.b
 local bx = _1[0]
 local by = _1[1]
@@ -899,10 +899,10 @@ end)
 end
 end
 end end
-F[2747] = function(c) return function(_, v, a, b)
+F[2749] = function(c) return function(_, v, a, b)
 return math.max(a, math.min(b, v))
 end end
-F[2827] = function(c) return function(self, dt, v, rate)
+F[2829] = function(c) return function(self, dt, v, rate)
 G.snapped = G.snap
 local wide = G.cam.aspect
 local e = G.V5
@@ -950,7 +950,9 @@ end
 if _2 then
 local f = G.follow
 local far2 = __HYPOT((bx - 8.4), bz)
-local up = ((6.2 + math.min(9, (by * 0.42))) + (far2 * 0.04))
+local near = (G.clamp4(nil, ((far2 - 7) / 13), 0, 1) * (1 - G.clamp4(nil, ((by - 1.2) / 6), 0, 1)))
+local up = (((6.2 - (3.5 * near)) + math.min(9, (by * 0.42))) + (far2 * (0.04 - (0.035 * near))))
+local d = (16.5 - (7.3 * near))
 do
 if not __T(f.cut) then
 f.cut = 1
@@ -960,10 +962,10 @@ G.snap = true
 end
 end
 end
-e:set((bx - (f.x * 16.5)), up, (bz - (f.z * 16.5)))
-l:set((bx + (f.x * 2)), ((by * 0.72) + 0.5), (bz + (f.z * 2)))
+e:set((bx - (f.x * d)), up, (bz - (f.z * d)))
+l:set((bx + (f.x * (2 + (2 * near)))), (((by * 0.72) + 0.5) + (0.35 * near)), (bz + (f.z * (2 + (2 * near)))))
 fov2 = 40
-k = 6
+k = (6 - (1.5 * near))
 else
 do
 if __T(G.replay) then
@@ -1026,7 +1028,7 @@ end
 end)
 end
 end end
-F[2729] = function(c) return function(_, b)
+F[2731] = function(c) return function(_, b)
 return (__S(__TRUNC((b / 6))) .. "." .. __S(math.fmod(b, 6)))
 end end
 F[1732] = function(c) return function(_, h)
@@ -1103,10 +1105,10 @@ do
 return p
 end
 end end
-F[2757] = function(c) return function(_, i)
+F[2759] = function(c) return function(_, i)
 return (if ((G.mode == "duo")) then (if __T(i) then G.binds.p2 else G.binds.p1) else G.binds.solo)
 end end
-F[2763] = function(c) return function(self)
+F[2765] = function(c) return function(self)
 local s = G.sim.state
 local hb = G.sim.humans[G.sim.bat]
 if ((G.mode == "duo")) then
@@ -1123,7 +1125,7 @@ do
 return (if ((s == "ready")) then "field" else (if ((s == "runup")) then "bowl" else "wait"))
 end
 end end
-F[2775] = function(c) return function(self)
+F[2777] = function(c) return function(self)
 if ((G.mode == "demo")) then
 do return end
 end
@@ -1147,7 +1149,7 @@ end
 __SET(G.avatars, 11, get(nil, G.sim.inn.s))
 __SET(G.avatars, 12, get(nil, G.sim.inn.ns))
 end end
-F[2800] = function(c) return function(self, t, d, small, cls)
+F[2802] = function(c) return function(self, t, d, small, cls)
 if d == nil then
 d = 1.3
 end
@@ -1170,7 +1172,7 @@ c_.className = ""
 return ""
 end, (d * 1000))
 end end
-F[2743] = function(c) return function(self, _p0, star)
+F[2745] = function(c) return function(self, _p0, star)
 local a = _p0[0]
 local b = _p0[1]
 if star == nil then
@@ -1198,7 +1200,7 @@ end
 W.Object:assign(G.KITS[i], {hoop = false, field = nil}, q.kit)
 end)
 end end
-F[2777] = function(c) return function(self, s)
+F[2779] = function(c) return function(self, s)
 G.paint2.slow = (-4)
 G.sim = s
 G.setKits(nil)
@@ -1231,16 +1233,16 @@ _3:fixStumps()
 until true
 end
 end end
-F[2796] = function(c) return function(_, a)
+F[2798] = function(c) return function(_, a)
 return (if ((G.input == "pad")) then (if ((G.binds.pad[a] == nil)) then ({u = "↑", d = "↓", l = "←", r = "→"})[a] else G.padName(nil, G.binds.pad[a])) else G.keyName(nil, G.map(nil, 0)[a]))
 end end
-F[2795] = function(c) return function(_)
+F[2797] = function(c) return function(_)
 return (((G.input == "mouse")) or ((G.input == "touch")))
 end end
-F[2797] = function(c) return function(_, m)
+F[2799] = function(c) return function(_, m)
 return (if ((G.input == "pad")) then "Stick" else G.moveName(nil, m))
 end end
-F[2500] = function(c) return function(self)
+F[2502] = function(c) return function(self)
 if __T(G.ac) then
 G.ac:resume()
 do return end
@@ -1268,7 +1270,7 @@ G.crowd.gain.value = 0.035
 src:connect(f):connect(f2):connect(G.crowd):connect(G.out)
 src:start()
 end end
-F[2788] = function(c) return function(self, next)
+F[2790] = function(c) return function(self, next)
 G.unlock(nil)
 G.sfx2:bat(1)
 G.sfx2:swish()
@@ -1305,7 +1307,7 @@ go(nil)
 end)
 end
 end end
-F[2792] = function(c) return function(self, m)
+F[2794] = function(c) return function(self, m)
 do
 if not __T(G.ready.done) then
 G.hold = true
@@ -1354,14 +1356,14 @@ end
 G.show(nil, nil)
 G.say(nil, (if ((m == "solo")) then (if ((G.opt.first == "bat")) then "Bat first" else "Bowl first") else (if ((m == "duo")) then "Play!" else "Nets")), 1.1)
 end end
-F[2758] = function(c) return function(_)
+F[2760] = function(c) return function(_)
 G.binds.solo = __ASSIGN({}, (if ((G.binds.solo.u == "KeyW")) then G.ARROWS else G.WASD))
 G.save(nil)
 end end
-F[2845] = function(c) return function(_)
+F[2847] = function(c) return function(_)
 return (G.opt.touch.side == "left")
 end end
-F[2917] = function(c) return function(_)
+F[2919] = function(c) return function(_)
 local l = G.LEVEL_OF[G.opt.gfx]
 if ((l == nil)) then
 G.paint2.lock = false
@@ -1370,12 +1372,12 @@ G.paint2:set(l, true)
 end
 G.detail(nil)
 end end
-F[2755] = function(c) return function(_, m)
+F[2757] = function(c) return function(_, m)
 return (if (G.same(nil, m, G.ARROWS)) then "Arrows" else (if (G.same(nil, m, G.WASD)) then "WASD" else __CM(G.MOVES:map(function(_, k)
 return G.keyName(nil, m[k])
 end), "join", " ")))
 end end
-F[2919] = function(c) return function(_, now2)
+F[2921] = function(c) return function(_, now2)
 do
 local _2 = G.world
 local _1 = (G.mode == "demo")
@@ -1384,16 +1386,16 @@ end
 G.ballMat.color:set((if __T(G.opt.night) then 16776170 else 14826286))
 G.ballMat.emissive:set((if __T(G.opt.night) then 6974048 else 5902092))
 end end
-F[2502] = function(c) return function(self, m)
+F[2504] = function(c) return function(self, m)
 G.muted = m
 if __T(G.out) then
 G.out.gain:setTargetAtTime((if __T(m) then 0 else 0.7), G.now(nil), 0.02)
 end
 end end
-F[2748] = function(c) return function(_)
+F[2750] = function(c) return function(_)
 return (if ((((G.mode ~= "demo")) and __T(G.sim)) and not ((G.sim.view > 0))) then "bcam" else "cam")
 end end
-F[2839] = function(c) return function(self, live)
+F[2841] = function(c) return function(self, live)
 local ph2 = (if ((((__T(live) and __T(G.sim.inn)) and not __T(G.lesson)) and ((G.mode ~= "duo"))) and ((G.balls <= 4))) then G.phase(nil) else "")
 local t
 do
@@ -1451,7 +1453,7 @@ b.style.top = (__S((if __T(out2) then 66 else ((1 - G.V5.y) * 50))) .. "%")
 end
 end
 end end
-F[2854] = function(c) return function(self, on)
+F[2856] = function(c) return function(self, on)
 if ((G.pad.hidden == on)) then
 G.pad.hidden = (not __T(on))
 G.dropAll(nil)
@@ -1484,7 +1486,7 @@ G.pad.className = cls
 G.layout(nil)
 end
 end end
-F[2733] = function(c) return function(self, sim2, speed)
+F[2735] = function(c) return function(self, sim2, speed)
 local n = sim2.inn
 local bt = G.TEAMS[sim2.bat]
 local s = n.cards[n.s]
@@ -1521,7 +1523,7 @@ G.html(nil, "this", ("<span>This over</span>" .. __S(__CM(__CM(log, "concat", W.
 return ("<i class=\"" .. __S((if ((x == "W")) then "w" else (if (((x == "4")) or ((x == "6"))) then ("x" .. __S(x)) else ""))) .. "\">" .. __S((if ((x == "0")) then "•" else x)) .. "</i>")
 end), "join", ""))))
 end end
-F[2735] = function(c) return function(self, sim2, wedge)
+F[2737] = function(c) return function(self, sim2, wedge)
 do
 local _1 = G.tick
 G.tick = _1 + 1
@@ -1609,7 +1611,7 @@ if ((b.held == nil)) then
 dot(nil, b.x, b.z, 5, "#ff3b2a", "#fff")
 end
 end end
-F[2739] = function(c) return function(self, sim2, on)
+F[2741] = function(c) return function(self, sim2, on)
 do
 local _1 = G._S(nil, "dials")
 _1.hidden = (not __T(on))
@@ -1685,14 +1687,14 @@ _6.bottom = (__S((math.min(1, (if (((sim2.state == "runup")) or ((sim2.state == 
 end
 G._S(nil, "timing").classList:toggle("good", ((((sim2.rel ~= nil)) and ((sim2.rel >= a))) and ((sim2.rel <= b))))
 end end
-F[2751] = function(c) return function(_, c_)
+F[2753] = function(c) return function(_, c_)
 local _1 = ({Space = "Space", ShiftLeft = "Shift", ShiftRight = "R Shift", ControlLeft = "Ctrl", ArrowUp = "↑", ArrowDown = "↓", ArrowLeft = "←", ArrowRight = "→", Slash = "/", Comma = ",", Period = ".", Semicolon = ";", Quote = "'", BracketLeft = "[", BracketRight = "]", Backquote = "`", Minus = "-", Equal = "=", Backslash = "\\"})[c_]
 return (if __T(_1) then _1 else __CM(__CM(c_, "replace", __RE("^(Key|Digit)", ""), ""), "replace", "Numpad", "Num "))
 end end
-F[2741] = function(c) return function(_, sim2)
+F[2743] = function(c) return function(_, sim2)
 return G.FIELDS[sim2.field].name
 end end
-F[2840] = function(c) return function(self)
+F[2842] = function(c) return function(self)
 local cam2 = G.opt[G.camKey(nil)]
 local split = (if ((G.sim.view > 0)) then "</span><span class=\"paper\">" else "")
 local k = __CM(__A({[0]=cam2, G.opt.night, G.opt.mute, (G.input == "pad"), split}, 5), "join")
@@ -1720,11 +1722,11 @@ do
 return ((v * v) * (3 - (2 * v)))
 end
 end end
-F[2752] = function(c) return function(_, b)
+F[2754] = function(c) return function(_, b)
 local _1 = __A({[0]="A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View", "Menu", "LS", "RS", "Up", "Down", "Left", "Right", "Home"}, 17)[b]
 return (if _1 ~= nil then _1 else ("B" .. __S(b)))
 end end
-F[2501] = function(c) return function(self, s)
+F[2503] = function(c) return function(self, s)
 local b = G.ac:createBuffer(1, (G.ac.sampleRate * s), G.ac.sampleRate)
 local d = b:getChannelData(0)
 for i = 0, math.ceil(__L(d)) - 1 do
@@ -1734,7 +1736,7 @@ do
 return b
 end
 end end
-F[2784] = function(c) return function(_, on)
+F[2786] = function(c) return function(_, on)
 if __T(on) then
 G.intro = true
 G.hid = G.scene.children:filter(function(_, o)
@@ -1760,36 +1762,36 @@ G.snap = true
 end
 G.size(nil)
 end end
-F[2753] = function(c) return function(_, m, q)
+F[2755] = function(c) return function(_, m, q)
 return G.MOVES:every(function(_, k)
 return (m[k] == q[k])
 end)
 end end
-F[2499] = function(c) return function(_)
+F[2501] = function(c) return function(_)
 return G.ac.currentTime
 end end
 F[1885] = function(c) return function(_, v, a, b)
 return math.max(a, math.min(b, v))
 end end
-F[2853] = function(c) return function(self)
+F[2855] = function(c) return function(self)
 G.stickId = nil
 G.dropStick(nil)
 G.press(nil, (-1))
 G.actId = nil
 end end
-F[2849] = function(c) return function(self)
+F[2851] = function(c) return function(self)
 G.tbs:forEach(function(_, b, i)
 local q = G.spot(nil, i)
 b.style.cssText = ("left:" .. __S(q.x) .. "px;top:" .. __S(q.y) .. "px;width:" .. __S((q.r * 2)) .. "px;height:" .. __S((q.r * 2)) .. "px;font-size:" .. __S((q.r * 0.44)) .. "px")
 end)
 end end
-F[2726] = function(c) return function(_, id)
+F[2728] = function(c) return function(_, id)
 return W.document:getElementById(id)
 end end
-F[2730] = function(c) return function(_, t)
+F[2732] = function(c) return function(_, t)
 return G.TEAMS[t].crest
 end end
-F[2728] = function(c) return function(_, id, t)
+F[2730] = function(c) return function(_, id, t)
 do
 if ((G.last[id] ~= t)) then
 __SET(G.last, id, t)
@@ -1800,12 +1802,12 @@ end
 end
 end
 end end
-F[2731] = function(c) return function(_, v)
+F[2733] = function(c) return function(_, v)
 return __CM(__CAT(__LIST(__S(v))):map(function(_, c_)
 return ("<s>" .. __S(c_) .. "</s>")
 end), "join", "")
 end end
-F[2727] = function(c) return function(_, id, t)
+F[2729] = function(c) return function(_, id, t)
 do
 if ((G.last[id] ~= t)) then
 __SET(G.last, id, t)
@@ -1816,13 +1818,13 @@ end
 end
 end
 end end
-F[2894] = function(c) return function(_, on)
+F[2896] = function(c) return function(_, on)
 return ("<svg viewBox=\"0 0 28 28\"><path d=\"M3 10.500h5l6-5v17l-6-5H3z\" fill=\"#16233f\"/><path d=\"" .. __S((if __T(on) then "M18 10v8M22.500 7v14" else "M18 10.500l7 7M25 10.500l-7 7")) .. "\" stroke=\"#16233f\" stroke-width=\"2.400\" stroke-linecap=\"round\"/></svg>")
 end end
 F[1886] = function(c) return function(_, a)
 return math.atan2(math.sin(a), math.cos(a))
 end end
-F[2929] = function(c) return function(_)
+F[2931] = function(c) return function(_)
 G.paint2:size()
 do
 if (__T(G.intro) and __T(G.front)) then
@@ -1838,7 +1840,7 @@ end
 end
 G.layout(nil)
 end end
-F[2852] = function(c) return function(self)
+F[2854] = function(c) return function(self)
 if (((G.stickId ~= nil)) and ((__HYPOT(G.stick.x, G.stick.y) > 0.3))) then
 G.aimHold = {x = G.stick.x, y = G.stick.y}
 end
@@ -1849,7 +1851,7 @@ G.base.style.cssText = ""
 G.knob.style.transform = ""
 G.base.classList:remove("live")
 end end
-F[2851] = function(c) return function(self, i)
+F[2853] = function(c) return function(self, i)
 if ((G.cur >= 0)) then
 G.held:delete(("t:" .. __S(G.curAct)))
 G.tbs[G.cur].classList:remove("on")
@@ -1863,7 +1865,7 @@ G.tapped:add(("t:" .. __S(G.curAct)))
 G.tbs[i].classList:add("on")
 end
 end end
-F[2846] = function(c) return function(_, i)
+F[2848] = function(c) return function(_, i)
 local k = G.scaleT(nil)
 local f = (if (G.lefty(nil)) then 1 else (-1))
 local x = (if (G.lefty(nil)) then (W.innerWidth - (168 * k)) else (168 * k))
@@ -1872,19 +1874,19 @@ do
 return {x = (x + ((G.TB[i][1] * k) * f)), y = (y + (G.TB[i][2] * k)), r = ((if ((i == 3)) then 48 else (if ((i == 4)) then 31 else 38)) * k)}
 end
 end end
-F[2842] = function(c) return function(_, p, a)
+F[2844] = function(c) return function(_, p, a)
 return (if ((p == "run")) then (if ((a == "a")) then "run" else "back") else (if (((p == "field")) and ((a == "run"))) then "back" else a))
 end end
-F[2844] = function(c) return function(_)
+F[2846] = function(c) return function(_)
 return (__A({[0]=0.84, 1, 1.18}, 3)[G.opt.touch.size] * (if ((W.innerHeight < 480)) then 0.76 else 1))
 end end
-F[2783] = function(c) return function(_, e)
+F[2785] = function(c) return function(_, e)
 if ((e.pointerType ~= "touch")) then
 G.mouse.x = (((e.clientX / W.innerWidth) * 2) - 1)
 G.mouse.y = (((e.clientY / W.innerHeight) * 2) - 1)
 end
 end end
-F[2841] = function(c) return function(_, e)
+F[2843] = function(c) return function(_, e)
 local t = e.target:closest("button")
 if not __T(t) then
 do return end
@@ -1904,7 +1906,7 @@ G.toggle(nil, t.dataset.k)
 G.sfx2:move()
 end
 end end
-F[2856] = function(c) return function(_, e)
+F[2858] = function(c) return function(_, e)
 if __T(e.button) then
 do return end
 end
@@ -1946,7 +1948,7 @@ end
 end
 G.pad:setPointerCapture(e.pointerId)
 end end
-F[2857] = function(c) return function(_, e)
+F[2859] = function(c) return function(_, e)
 do
 if ((e.pointerId == G.stickId)) then
 local dx = (e.clientX - G.sx)
@@ -1969,7 +1971,7 @@ G.curlX = 0
 end
 end
 end end
-F[2858] = function(c) return function(_, e)
+F[2860] = function(c) return function(_, e)
 if ((e.pointerId == G.stickId)) then
 G.dropStick(nil)
 end
@@ -1978,13 +1980,13 @@ G.press(nil, (-1))
 G.actId = nil
 end
 end end
-F[2859] = function(c) return function(_, e)
+F[2861] = function(c) return function(_, e)
 G.input = (if ((e.pointerType == "touch")) then "touch" else "mouse")
 if __T(G.lesson) then
 G.prompt(nil)
 end
 end end
-F[2922] = function(c) return function(_, e)
+F[2924] = function(c) return function(_, e)
 local t = e.target:closest("button")
 if not __T(t) then
 if (__T(G.intro) and ((G.screen == "front"))) then
@@ -2018,22 +2020,22 @@ if __T(t.dataset.s) then
 G.choose(nil, t.dataset.s)
 end
 end end
-F[2923] = function(c) return function(_, e)
+F[2925] = function(c) return function(_, e)
 local i = __CM(G.items, "indexOf", e.target:closest("[data-a]"))
 if ((i >= 0)) then
 G.focus(nil, i)
 end
 end end
-F[2924] = function(c) return function(_, e)
+F[2926] = function(c) return function(_, e)
 local i = __CM(G.items, "indexOf", e.target)
 if ((i >= 0)) then
 G.focus(nil, i)
 end
 end end
-F[2925] = function(c) return function(_)
+F[2927] = function(c) return function(_)
 return (if __T(G.replay) then G.endReplay(nil) else G.replay)
 end end
-F[2926] = function(c) return function(_, e)
+F[2928] = function(c) return function(_, e)
 local c_ = e.code
 if (((G.input ~= "keys")) and (__T(G.screen) or (((G.stickId == nil)) and ((G.actId == nil))))) then
 G.input = "keys"
@@ -2206,10 +2208,10 @@ end
 G.held:add(c_)
 G.tapped:add(c_)
 end end
-F[2927] = function(c) return function(_, e)
+F[2929] = function(c) return function(_, e)
 return G.held:delete(e.code)
 end end
-F[2928] = function(c) return function(_)
+F[2930] = function(c) return function(_)
 G.held:clear()
 G.dropAll(nil)
 if (((G.mode == "solo")) or ((G.mode == "duo"))) then
@@ -2240,40 +2242,16 @@ c.m.uniforms.sOn.value = (if __T(t) then 1 else 0)
 c.m.uniforms.sm.value = (if __T(t) then t else nil)
 c.m.uniforms.sM.value:copy(l.shadow.matrix)
 end end
-F[2835] = function(c) return function(_)
+F[2837] = function(c) return function(_)
 return (if (G.pointer(nil)) then "Drag to aim, then press <b>Attack</b> as the ring closes" else ("Aim with <b>" .. __S(G.moveLabel(nil, G.map(nil, 0))) .. "</b>, press <b>" .. __S(G.label(nil, "a")) .. "</b> as the ring closes"))
 end end
-F[2836] = function(c) return function(_)
+F[2838] = function(c) return function(_)
 return (if (G.pointer(nil)) then "Drag the marker, then hold <b>Standard</b>" else ("Move the marker, then hold <b>" .. __S(G.label(nil, "a")) .. "</b>"))
 end end
-F[2837] = function(c) return function(_)
+F[2839] = function(c) return function(_)
 return "Let go in the <b>green</b>"
 end end
-F[2838] = function(c) return function(_)
+F[2840] = function(c) return function(_)
 return (if (G.pointer(nil)) then "Press <b>Run</b> if there is time" else ("<b>" .. __S(G.label(nil, "run")) .. "</b> to run, <b>" .. __S(G.label(nil, "back")) .. "</b> to send back"))
-end end
-F[218] = function(c) return function(self, color, sourceColorSpace, targetColorSpace)
-if (((((self.enabled == false)) or ((sourceColorSpace == targetColorSpace))) or not __T(sourceColorSpace)) or not __T(targetColorSpace)) then
-do
-return color
-end
-end
-if ((self.spaces[sourceColorSpace].transfer == G.SRGBTransfer)) then
-color.r = G.SRGBToLinear(nil, color.r)
-color.g = G.SRGBToLinear(nil, color.g)
-color.b = G.SRGBToLinear(nil, color.b)
-end
-if ((self.spaces[sourceColorSpace].primaries ~= self.spaces[targetColorSpace].primaries)) then
-color:applyMatrix3(self.spaces[sourceColorSpace].toXYZ)
-color:applyMatrix3(self.spaces[targetColorSpace].fromXYZ)
-end
-if ((self.spaces[targetColorSpace].transfer == G.SRGBTransfer)) then
-color.r = G.LinearToSRGB(nil, color.r)
-color.g = G.LinearToSRGB(nil, color.g)
-color.b = G.LinearToSRGB(nil, color.b)
-end
-do
-return color
-end
 end end
 return {}

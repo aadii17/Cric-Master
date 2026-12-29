@@ -5,6 +5,126 @@
 local rt = require("rt")
 local G, F, W = rt.G, rt.F, rt.W
 local __T, __S, __N, __L, __A, __SET, __UNP, __CAT, __LIST, __ASSIGN, __NEW, __CM, __ITER, __ROUND, __HYPOT, __TRUNC, __IMUL, __MOD, __TYPE, __CTOR, __RE, __BIND, __KEYS, __SHL, __SHR, __USHR, __BAND, __BOR, __BXOR, __IN, __PACK, __CLASS, __ACC, __PROP, __EXT, __IS, __OMIT = rt.T, rt.S, rt.N, rt.L, rt.A, rt.SET, rt.UNP, rt.CAT, rt.LIST, rt.ASSIGN, rt.NEW, rt.CM, rt.ITER, rt.ROUND, rt.HYPOT, rt.TRUNC, rt.IMUL, rt.MOD, rt.TYPE, rt.CTOR, rt.RE, rt.BIND, rt.KEYS, rt.SHL, rt.SHR, rt.USHR, rt.BAND, rt.BOR, rt.BXOR, rt.IN, rt.PACK, rt.CLASS, rt.ACC, rt.PROP, rt.EXT, rt.IS, rt.OMIT
+G.Box3.copy = function(self, box4)
+self.min:copy(box4.min)
+self.max:copy(box4.max)
+do
+return self
+end
+end
+G.Box3.makeEmpty = function(self)
+do
+self.min.z = math.huge
+local _1 = math.huge
+self.min.y = _1
+self.min.x = _1
+end
+do
+local _2 = (-math.huge)
+self.max.z = _2
+local _3 = _2
+self.max.y = _3
+self.max.x = _3
+end
+do
+return self
+end
+end
+G.Box3.isEmpty = function(self)
+do
+return ((((self.max.x < self.min.x)) or ((self.max.y < self.min.y))) or ((self.max.z < self.min.z)))
+end
+end
+G.Box3.getCenter = function(self, target)
+do
+return (if __T(self:isEmpty()) then target:set(0, 0, 0) else target:addVectors(self.min, self.max):multiplyScalar(0.5))
+end
+end
+G.Box3.getSize = function(self, target)
+do
+return (if __T(self:isEmpty()) then target:set(0, 0, 0) else target:subVectors(self.max, self.min))
+end
+end
+G.Box3.expandByPoint = function(self, point)
+self.min:min(point)
+self.max:max(point)
+do
+return self
+end
+end
+G.Box3.union = function(self, box4)
+self.min:min(box4.min)
+self.max:max(box4.max)
+do
+return self
+end
+end
+G.Box3.applyMatrix4 = function(self, matrix)
+if __T(self:isEmpty()) then
+do
+return self
+end
+end
+G._points[0]:set(self.min.x, self.min.y, self.min.z):applyMatrix4(matrix)
+G._points[1]:set(self.min.x, self.min.y, self.max.z):applyMatrix4(matrix)
+G._points[2]:set(self.min.x, self.max.y, self.min.z):applyMatrix4(matrix)
+G._points[3]:set(self.min.x, self.max.y, self.max.z):applyMatrix4(matrix)
+G._points[4]:set(self.max.x, self.min.y, self.min.z):applyMatrix4(matrix)
+G._points[5]:set(self.max.x, self.min.y, self.max.z):applyMatrix4(matrix)
+G._points[6]:set(self.max.x, self.max.y, self.min.z):applyMatrix4(matrix)
+G._points[7]:set(self.max.x, self.max.y, self.max.z):applyMatrix4(matrix)
+self:setFromPoints(G._points)
+do
+return self
+end
+end
+G.Box3.translate = function(self, offset)
+self.min:add(offset)
+self.max:add(offset)
+do
+return self
+end
+end
+G.Box3.equals = function(self, box4)
+do
+local _1 = box4.min:equals(self.min)
+return (if __T(_1) then box4.max:equals(self.max) else _1)
+end
+end
+G.Source.__ctor = function(self, data)
+if data == nil then
+data = nil
+end
+self.isSource = true
+do
+local _1 = G._sourceId
+G._sourceId = _1 + 1
+W.Object:defineProperty(self, "id", {value = _1})
+end
+self.uuid = G.generateUUID(nil)
+self.data = data
+self.dataReady = true
+self.version = 0
+end
+G.Source.getSize = function(self, target)
+local data = self.data
+if (((__TYPE(W.HTMLVideoElement) ~= "undefined")) and (__IS(data, W.HTMLVideoElement))) then
+target:set(data.videoWidth, data.videoHeight, 0)
+else
+if (__IS(data, W.VideoFrame)) then
+target:set(data.displayHeight, data.displayWidth, 0)
+else
+if ((data ~= nil)) then
+target:set(data.width, data.height, (if __T(data.depth) then data.depth else 0))
+else
+target:set(0, 0, 0)
+end
+end
+end
+do
+return target
+end
+end
 __ACC(G.Source, "needsUpdate", 2, function(self, value)
 if ((value == true)) then
 self.version += 1

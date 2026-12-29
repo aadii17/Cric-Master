@@ -5,6 +5,100 @@
 local rt = require("rt")
 local G, F, W = rt.G, rt.F, rt.W
 local __T, __S, __N, __L, __A, __SET, __UNP, __CAT, __LIST, __ASSIGN, __NEW, __CM, __ITER, __ROUND, __HYPOT, __TRUNC, __IMUL, __MOD, __TYPE, __CTOR, __RE, __BIND, __KEYS, __SHL, __SHR, __USHR, __BAND, __BOR, __BXOR, __IN, __PACK, __CLASS, __ACC, __PROP, __EXT, __IS, __OMIT = rt.T, rt.S, rt.N, rt.L, rt.A, rt.SET, rt.UNP, rt.CAT, rt.LIST, rt.ASSIGN, rt.NEW, rt.CM, rt.ITER, rt.ROUND, rt.HYPOT, rt.TRUNC, rt.IMUL, rt.MOD, rt.TYPE, rt.CTOR, rt.RE, rt.BIND, rt.KEYS, rt.SHL, rt.SHR, rt.USHR, rt.BAND, rt.BOR, rt.BXOR, rt.IN, rt.PACK, rt.CLASS, rt.ACC, rt.PROP, rt.EXT, rt.IS, rt.OMIT
+G.CircleGeometry.copy = function(self, source)
+G.BufferGeometry.copy(self, source)
+self.parameters = W.Object:assign({}, source.parameters)
+do
+return self
+end
+end
+G.Paint.size = function(self)
+local w = W.innerWidth
+local h = W.innerHeight
+local L3 = self.level
+local fit = function(_, c_)
+return math.min(W.devicePixelRatio, 2, math.sqrt((c_ / (w * h))))
+end
+local p = fit(nil, (__A({[0]=600000, 950000, 1400000, 3700000}, 4)[L3] * self.res))
+local o = math.max(p, fit(nil, __A({[0]=1000000, 2100000, 2100000, 8300000}, 4)[L3]))
+self.r:setPixelRatio(o)
+self.r:setSize(w, h, false)
+local W2 = math.max(2, __TRUNC((w * p)))
+local H2 = math.max(2, __TRUNC((h * p)))
+self.rt:setSize(W2, H2)
+self.lo:setSize(W2, H2)
+self.up.uniforms.sz.value:set(W2, H2)
+self.m.uniforms.px.value:set((1 / W2), (1 / H2))
+end
+G.Paint.set = function(self, l, lock)
+self.lock = lock
+if ((self.res < 1)) then
+self.res = 1
+if ((l == self.level)) then
+self:size()
+end
+end
+if ((l == self.level)) then
+do return end
+end
+self.level = l
+self.slow = (-2)
+self.avg = 0.016
+self.m.uniforms.lv.value = l
+self.rt.samples = (if ((l > 2)) then 4 else (if ((l > 1)) then 2 else 0))
+self.rt:dispose()
+self:size()
+end
+G.Paint.watch = function(self, dt)
+if __T(self.lock) then
+do return end
+end
+self.avg = ((if self.avg ~= nil then self.avg else 0.016) + ((math.min(dt, 0.06) - (if self.avg ~= nil then self.avg else 0.016)) * 0.03))
+self.slow = (if ((self.avg > 0.0245)) then (self.slow + dt) else math.max(0, (self.slow - dt)))
+if (((self.slow > 1.8)) and ((self.res > 0.75))) then
+self.res *= 0.85
+self.slow = (-1)
+self.avg = 0.016
+self:size()
+do return end
+end
+if (((self.avg < 0.033)) and ((self.slow > 2.4))) then
+self.slow = 2.4
+end
+if (((self.slow > 2.5)) and ((self.level > 0))) then
+self:set((self.level - 1), false)
+do
+return self.level
+end
+end
+end
+G.Paint.render = function(self, scene2, cam2, focus2, night2, title2)
+if title2 == nil then
+title2 = 0
+end
+local u = self.m.uniforms
+u.fr.value = title2
+u.focus.value = focus2
+u.n.value = night2
+u.near.value = cam2.near
+u.far.value = cam2.far
+u.sl.value = self.lines
+u.fl.value = self.flash
+u.tm.value = math.fmod((W.performance:now() / 1000), 100)
+u.asp.value = (W.innerWidth / W.innerHeight)
+u.dof.value = (if __T(self.dof) then self.dof else 0)
+self.r:setRenderTarget(self.rt)
+self.r:render(scene2, cam2)
+local i = self.r.info.render
+self.stats = {calls = i.calls, tris = i.triangles}
+local q = self.scene.children[0]
+q.material = self.m
+self.r:setRenderTarget(self.lo)
+self.r:render(self.scene, self.cam)
+q.material = self.up
+self.r:setRenderTarget(nil)
+self.r:render(self.scene, self.cam)
+end
 G.OrthographicCamera.__ctor = function(self, left, right, top, bottom, near, far2)
 if left == nil then
 left = (-1)
@@ -1298,82 +1392,5 @@ self.view = nil
 self.filmGauge = 35
 self.filmOffset = 0
 self:updateProjectionMatrix()
-end
-G.PerspectiveCamera.copy = function(self, source, recursive)
-G.Camera.copy(self, source, recursive)
-self.fov = source.fov
-self.zoom = source.zoom
-self.near = source.near
-self.far = source.far
-self.focus = source.focus
-self.aspect = source.aspect
-self.view = (if ((source.view == nil)) then nil else W.Object:assign({}, source.view))
-self.filmGauge = source.filmGauge
-self.filmOffset = source.filmOffset
-do
-return self
-end
-end
-G.PerspectiveCamera.setViewOffset = function(self, fullWidth, fullHeight, x, y, width, height)
-self.aspect = (fullWidth / fullHeight)
-if ((self.view == nil)) then
-self.view = {enabled = true, fullWidth = 1, fullHeight = 1, offsetX = 0, offsetY = 0, width = 1, height = 1}
-end
-self.view.enabled = true
-self.view.fullWidth = fullWidth
-self.view.fullHeight = fullHeight
-self.view.offsetX = x
-self.view.offsetY = y
-self.view.width = width
-self.view.height = height
-self:updateProjectionMatrix()
-end
-G.PerspectiveCamera.clearViewOffset = function(self)
-if ((self.view ~= nil)) then
-self.view.enabled = false
-end
-self:updateProjectionMatrix()
-end
-G.PerspectiveCamera.updateProjectionMatrix = function(self)
-local near = self.near
-local top = ((near * math.tan(((G.DEG2RAD * 0.5) * self.fov))) / self.zoom)
-local height = (2 * top)
-local width = (self.aspect * height)
-local left = ((-0.5) * width)
-local view2 = self.view
-do
-if (((self.view ~= nil)) and __T(self.view.enabled)) then
-local fullWidth = view2.fullWidth
-local fullHeight = view2.fullHeight
-left += ((view2.offsetX * width) / fullWidth)
-top -= ((view2.offsetY * height) / fullHeight)
-width *= (view2.width / fullWidth)
-height *= (view2.height / fullHeight)
-end
-end
-local skew = self.filmOffset
-if ((skew ~= 0)) then
-left += ((near * skew) / self:getFilmWidth())
-end
-self.projectionMatrix:makePerspective(left, (left + width), top, (top - height), near, self.far, self.coordinateSystem, self.reversedDepth)
-self.projectionMatrixInverse:copy(self.projectionMatrix):invert()
-end
-G.Fog.__ctor = function(self, color, near, far2)
-if near == nil then
-near = 1
-end
-if far2 == nil then
-far2 = 1000
-end
-self.isFog = true
-self.name = ""
-self.color = __NEW(G.Color, color)
-self.near = near
-self.far = far2
-end
-G.Fog.clone = function(self)
-do
-return __NEW(G.Fog, self.color, self.near, self.far)
-end
 end
 return {}

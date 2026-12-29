@@ -950,7 +950,9 @@ end
 if _2 then
 local f = G.follow
 local far2 = __HYPOT((bx - 8.4), bz)
-local up = ((6.2 + math.min(9, (by * 0.42))) + (far2 * 0.04))
+local near = (G.clamp4(nil, ((far2 - 7) / 13), 0, 1) * (1 - G.clamp4(nil, ((by - 1.2) / 6), 0, 1)))
+local up = (((6.2 - (3.5 * near)) + math.min(9, (by * 0.42))) + (far2 * (0.04 - (0.035 * near))))
+local d = (16.5 - (7.3 * near))
 do
 if not __T(f.cut) then
 f.cut = 1
@@ -960,10 +962,10 @@ G.snap = true
 end
 end
 end
-e:set((bx - (f.x * 16.5)), up, (bz - (f.z * 16.5)))
-l:set((bx + (f.x * 2)), ((by * 0.72) + 0.5), (bz + (f.z * 2)))
+e:set((bx - (f.x * d)), up, (bz - (f.z * d)))
+l:set((bx + (f.x * (2 + (2 * near)))), (((by * 0.72) + 0.5) + (0.35 * near)), (bz + (f.z * (2 + (2 * near)))))
 fov2 = 40
-k = 6
+k = (6 - (1.5 * near))
 else
 do
 if __T(G.replay) then

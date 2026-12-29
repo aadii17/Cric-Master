@@ -1499,7 +1499,7 @@ end
 G.dusk = function(_, h)
 return G.want(nil, h, 0.3, 1)
 end
-F[2936] = function(c) return function(self, t)
+F[2938] = function(c) return function(self, t)
 W.requestAnimationFrame(nil, G.loop)
 if __T(G.hold) then
 G.t0 = t
@@ -1558,7 +1558,7 @@ do
 return G.cache:get(k)
 end
 end end
-F[2806] = function(c) return function(self)
+F[2808] = function(c) return function(self)
 if (((__T(G.replay) or ((G.mode == "demo"))) or ((G.sim.state == "over"))) or ((G.sim.state == "break"))) then
 do return end
 end
@@ -1670,7 +1670,7 @@ end
 end
 end
 end end
-F[2930] = function(c) return function(self)
+F[2932] = function(c) return function(self)
 local p = G.padList(nil)[0]
 if not __T(p) then
 do return end
@@ -1763,7 +1763,7 @@ G.padPrev = p.buttons:map(function(_, b)
 return b.pressed
 end)
 end end
-F[2909] = function(c) return function(self, s, keep)
+F[2911] = function(c) return function(self, s, keep)
 if (__T(G.intro) and ((s == "title"))) then
 s = "front"
 end
@@ -1797,14 +1797,14 @@ G.focus(nil, (if __T(keep) then math.min(G.sel, (__L(G.items) - 1)) else (if ((s
 G.held:clear()
 G.tapped:clear()
 end end
-F[2916] = function(c) return function(_)
+F[2918] = function(c) return function(_)
 local l = G.paint2.level
 G.lane.blades.geometry.instanceCount = __A({[0]=9000, 18000, 32000, 52000}, 4)[l]
 G.world.blades.geometry.instanceCount = __A({[0]=8000, 17000, 30000, 56000}, 4)[l]
 G.fx.motesOn = (l > 0)
 G.world.sun.castShadow = true
 end end
-F[2822] = function(c) return function(self, dt)
+F[2824] = function(c) return function(self, dt)
 if __T(G.intro) then
 G.clock += dt
 G.front:update((if __T(G.paused) then 0 else dt), (if (((G.input == "mouse")) or ((G.input == "keys"))) then G.mouse else nil))

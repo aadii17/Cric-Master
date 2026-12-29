@@ -5,6 +5,83 @@
 local rt = require("rt")
 local G, F, W = rt.G, rt.F, rt.W
 local __T, __S, __N, __L, __A, __SET, __UNP, __CAT, __LIST, __ASSIGN, __NEW, __CM, __ITER, __ROUND, __HYPOT, __TRUNC, __IMUL, __MOD, __TYPE, __CTOR, __RE, __BIND, __KEYS, __SHL, __SHR, __USHR, __BAND, __BOR, __BXOR, __IN, __PACK, __CLASS, __ACC, __PROP, __EXT, __IS, __OMIT = rt.T, rt.S, rt.N, rt.L, rt.A, rt.SET, rt.UNP, rt.CAT, rt.LIST, rt.ASSIGN, rt.NEW, rt.CM, rt.ITER, rt.ROUND, rt.HYPOT, rt.TRUNC, rt.IMUL, rt.MOD, rt.TYPE, rt.CTOR, rt.RE, rt.BIND, rt.KEYS, rt.SHL, rt.SHR, rt.USHR, rt.BAND, rt.BOR, rt.BXOR, rt.IN, rt.PACK, rt.CLASS, rt.ACC, rt.PROP, rt.EXT, rt.IS, rt.OMIT
+G.PerspectiveCamera.copy = function(self, source, recursive)
+G.Camera.copy(self, source, recursive)
+self.fov = source.fov
+self.zoom = source.zoom
+self.near = source.near
+self.far = source.far
+self.focus = source.focus
+self.aspect = source.aspect
+self.view = (if ((source.view == nil)) then nil else W.Object:assign({}, source.view))
+self.filmGauge = source.filmGauge
+self.filmOffset = source.filmOffset
+do
+return self
+end
+end
+G.PerspectiveCamera.setViewOffset = function(self, fullWidth, fullHeight, x, y, width, height)
+self.aspect = (fullWidth / fullHeight)
+if ((self.view == nil)) then
+self.view = {enabled = true, fullWidth = 1, fullHeight = 1, offsetX = 0, offsetY = 0, width = 1, height = 1}
+end
+self.view.enabled = true
+self.view.fullWidth = fullWidth
+self.view.fullHeight = fullHeight
+self.view.offsetX = x
+self.view.offsetY = y
+self.view.width = width
+self.view.height = height
+self:updateProjectionMatrix()
+end
+G.PerspectiveCamera.clearViewOffset = function(self)
+if ((self.view ~= nil)) then
+self.view.enabled = false
+end
+self:updateProjectionMatrix()
+end
+G.PerspectiveCamera.updateProjectionMatrix = function(self)
+local near = self.near
+local top = ((near * math.tan(((G.DEG2RAD * 0.5) * self.fov))) / self.zoom)
+local height = (2 * top)
+local width = (self.aspect * height)
+local left = ((-0.5) * width)
+local view2 = self.view
+do
+if (((self.view ~= nil)) and __T(self.view.enabled)) then
+local fullWidth = view2.fullWidth
+local fullHeight = view2.fullHeight
+left += ((view2.offsetX * width) / fullWidth)
+top -= ((view2.offsetY * height) / fullHeight)
+width *= (view2.width / fullWidth)
+height *= (view2.height / fullHeight)
+end
+end
+local skew = self.filmOffset
+if ((skew ~= 0)) then
+left += ((near * skew) / self:getFilmWidth())
+end
+self.projectionMatrix:makePerspective(left, (left + width), top, (top - height), near, self.far, self.coordinateSystem, self.reversedDepth)
+self.projectionMatrixInverse:copy(self.projectionMatrix):invert()
+end
+G.Fog.__ctor = function(self, color, near, far2)
+if near == nil then
+near = 1
+end
+if far2 == nil then
+far2 = 1000
+end
+self.isFog = true
+self.name = ""
+self.color = __NEW(G.Color, color)
+self.near = near
+self.far = far2
+end
+G.Fog.clone = function(self)
+do
+return __NEW(G.Fog, self.color, self.near, self.far)
+end
+end
 G.HemisphereLight.__ctor = function(self, skyColor, groundColor, intensity)
 G.Light.__ctor(self, skyColor, intensity)
 self.isHemisphereLight = true
@@ -1813,9 +1890,9 @@ local T = G.mix2(nil, G.mix2(nil, 1.3, 0.98, math.min(1, (v / 1.5))), (0.62 - (0
 local L3 = ((0.43 + 0.385) * k)
 local D = math.min(G.mix2(nil, 0.61, 0.36, r), ((1.12 * k) / math.max(0.01, (V6 * T))))
 local S4 = ((V6 * T) * D)
-local front2 = (S4 * G.mix2(nil, 0.5, 0.4, r))
-local G8 = (G.mix2(nil, 0.62, 0.95, r) * m)
-local up = (G.mix2(nil, 0.1, (0.33 + (0.12 * fast)), r) * m)
+local front2 = (S4 * G.mix2(nil, 0.47, 0.4, r))
+local G8 = (G.mix2(nil, 0.82, 0.95, r) * m)
+local up = (G.mix2(nil, 0.12, (0.33 + (0.12 * fast)), r) * m)
 self.phase += ((((dt * 2) * math.pi) / T) * (0.15 + (0.85 * m)))
 local c_ = ((self.phase / (2 * math.pi)) - 0.25)
 local w = math.sin(self.phase)
@@ -1823,7 +1900,7 @@ local F2 = __A({}, 0)
 do
 for _3, i in __ITER(__A({[0]=0, 1}, 2)) do
 local p = math.fmod((math.fmod((c_ + (i * 0.5)), 1) + 1), 1)
-local land = (G.mix2(nil, 0.2, 0.05, r) * m)
+local land = (G.mix2(nil, 0.42, 0.05, r) * m)
 local x
 local y
 local g
@@ -1857,14 +1934,15 @@ F2:push(__A({[0]=x, y, g, (p < D)}, 4))
 end
 end
 local own2 = (if __T(free) then (1 - m) else 0)
-local lazy = (math.tanh((math.sin(((time * 0.47) + (id * 2.1))) * 3.2)) * own2)
-local breath = math.sin(((time * 2.1) + id))
+local lazy = (math.tanh((math.sin(((time * 0.95) + (id * 2.1))) * 2.2)) * own2)
+local breath = math.sin(((time * 2.6) + id))
+local idly = (math.sin(((time * 1.37) + (id * 1.3))) * own2)
 local side = math.cos(((2 * math.pi) * (c_ - (D / 2))))
-local sway = (((side * G.mix2(nil, 0.021, 0.007, r)) * m) + (lazy * 0.055))
-local roll = (((side * G.mix2(nil, 0.055, 0.03, r)) * m) + (lazy * 0.1))
+local sway = (((side * G.mix2(nil, 0.036, 0.009, r)) * m) + (lazy * 0.055))
+local roll = (((side * G.mix2(nil, 0.09, 0.035, r)) * m) + (lazy * 0.1))
 local brake = G.clamp01(nil, ((-self.acc) / 14))
 local drive = G.clamp01(nil, (self.acc / 14))
-local H2 = (((((0.1 + (math.sqrt(math.max(0.1, ((L3 * L3) - ((S4 * 0.42) ^ 2)))) * G.mix2(nil, 0.992, 0.945, r))) - (0.022 * own2)) - ((0.1 * brake) * m)) - ((0.03 * drive) * m)) + ((math.cos(((4 * math.pi) * (c_ - (D / 2)))) * G.mix2(nil, 0.012, (-0.045), r)) * m))
+local H2 = (((((0.1 + (math.sqrt(math.max(0.1, ((L3 * L3) - ((S4 * 0.42) ^ 2)))) * G.mix2(nil, 0.992, 0.945, r))) - (0.022 * own2)) - ((0.1 * brake) * m)) - ((0.03 * drive) * m)) + ((math.cos(((4 * math.pi) * (c_ - (D / 2)))) * G.mix2(nil, 0.022, (-0.05), r)) * m))
 F2:forEach(function(_, _p0)
 local x = _p0[0]
 local y = _p0[1]
@@ -1875,7 +1953,7 @@ end
 end)
 local Y = (H2 + 0.03)
 b.position:set(0, Y, (-sway))
-b.rotation:set(roll, (((-w) * G.mix2(nil, 0.09, 0.17, r)) * m), 0)
+b.rotation:set(roll, (((-w) * G.mix2(nil, 0.15, 0.2, r)) * m), 0)
 __A({[0]=lL, lR}, 2):forEach(function(_, l, i)
 local _1 = F2[i]
 local x = _1[0]
@@ -1885,8 +1963,9 @@ local ease2 = math.max(0, (lazy * l[2]))
 local z = (l[2] * G.mix2(nil, (G.mix2(nil, wide, 0.075, m) + (ease2 * 0.045)), 0.05, r))
 self:foot(l, (x + (((0.035 - (0.07 * i)) + (ease2 * 0.1)) * (1 - m))), (y - Y), ((z + sway) + (roll * Y)), g, ((0.22 * (1 - m)) + (0.07 * m)))
 end)
-u.rotation:set(((-roll) * 1.25), ((w * G.mix2(nil, 0.17, 0.42, r)) * m), (((((-G.mix2(nil, 0.045, 0.06, m)) - (r * (0.23 + (0.17 * fast)))) - ((drive * 0.24) * m)) + ((brake * 0.3) * m)) + ((breath * 0.008) * (1 - r))))
-hd.rotation:set(((roll * 0.5) + (lazy * 0.03)), ((((-u.rotation.y) * 0.75) - (b.rotation.y * 0.8)) + ((math.sin(((time * 0.37) + (id * 1.7))) * 0.34) * own2)), ((((-u.rotation.z) * 0.8) + ((math.cos((((4 * math.pi) * (c_ - (D / 2))) + 0.7)) * G.mix2(nil, 0.012, 0.035, r)) * m)) + 0.02))
+u.rotation:set(((-roll) * 1.45), ((w * G.mix2(nil, 0.27, 0.46, r)) * m), (((((-G.mix2(nil, 0.045, 0.06, m)) - (r * (0.23 + (0.17 * fast)))) - ((drive * 0.24) * m)) + ((brake * 0.3) * m)) + (((breath * 0.018) + (idly * 0.022)) * (1 - r))))
+u.rotation.y += (idly * 0.09)
+hd.rotation:set(((roll * 0.5) + (lazy * 0.05)), ((((-u.rotation.y) * 0.75) - (b.rotation.y * 0.8)) + ((math.sin(((time * 0.37) + (id * 1.7))) * 0.34) * own2)), ((((-u.rotation.z) * 0.8) + ((math.cos((((4 * math.pi) * (c_ - (D / 2))) + 0.7)) * G.mix2(nil, 0.012, 0.035, r)) * m)) + 0.02))
 local late = math.sin((self.phase - 0.55))
 do
 for _7, _8 in __ITER(__A({[0]=__A({[0]=aL, (-w), (-late)}, 3), __A({[0]=aR, w, late}, 3)}, 2)) do
@@ -1898,7 +1977,7 @@ local hand2 = _9[3]
 local s = _8[1]
 local l = _8[2]
 local A3 = (G.mix2(nil, 0.36, 1, r) * m)
-h.rotation:set(((-((G.mix2(nil, 0.13, 0.2, r) + ((breath * 0.012) * (1 - m))) - ((math.max(0, s) * 0.16) * r))) * zz), 0, (((s * A3) - (0.12 * r)) + (0.03 * (1 - m))))
+h.rotation:set(((-((G.mix2(nil, 0.13, 0.2, r) + ((breath * 0.012) * (1 - m))) - ((math.max(0, s) * 0.16) * r))) * zz), 0, ((((s * A3) - (0.12 * r)) + (0.03 * (1 - m))) + ((((idly * 0.07) * zz) + (breath * 0.02)) * (1 - m))))
 f.rotation:set(0, (((math.max(0, s) * 0.35) * r) * zz), G.mix2(nil, ((0.2 + (0.14 * own2)) + ((math.max(0, l) * 0.3) * m)), (1.45 + (l * 0.42)), math.sqrt(r)))
 hand2.rotation:set(0, 0, (0.12 + ((l * 0.12) * m)))
 end
@@ -1932,9 +2011,9 @@ end
 local f = math.max((-0.4), math.min(0.8, F2[0]))
 self.tail.rotation:set(F2[2], 0, (f * self.hang))
 local q = ((math.sin(((self.phase * 2) - 0.8)) * r) + (math.sin(((time * 3.3) + id)) * 0.25))
-self.hem.rotation:set((F2[2] * 0.4), 0, ((((-0.05) * r) - (f * 0.12)) + (q * 0.035)))
-self.hem.scale:set(((1 + (0.1 * r)) + (q * 0.035)), (1 + (f * (-0.05))), (1 + (0.03 * r)))
-self.hem.position.x = ((-0.014) * r)
+self.hem.rotation:set((F2[2] * 0.4), 0, ((((-0.05) * r) - (f * 0.12)) + (q * (0.05 + (0.05 * r)))))
+self.hem.scale:set(((1.13 + (0.05 * r)) + (q * 0.04)), (1 + (f * (-0.05))), (1.05 + (0.02 * r)))
+self.hem.position.x = (0.012 - (0.018 * r))
 end
 G.OrthographicCamera.setViewOffset = function(self, fullWidth, fullHeight, x, y, width, height)
 if ((self.view == nil)) then
@@ -2328,126 +2407,6 @@ end
 G.Box3.clone = function(self)
 do
 return __NEW(__CTOR(self)):copy(self)
-end
-end
-G.Box3.copy = function(self, box4)
-self.min:copy(box4.min)
-self.max:copy(box4.max)
-do
-return self
-end
-end
-G.Box3.makeEmpty = function(self)
-do
-self.min.z = math.huge
-local _1 = math.huge
-self.min.y = _1
-self.min.x = _1
-end
-do
-local _2 = (-math.huge)
-self.max.z = _2
-local _3 = _2
-self.max.y = _3
-self.max.x = _3
-end
-do
-return self
-end
-end
-G.Box3.isEmpty = function(self)
-do
-return ((((self.max.x < self.min.x)) or ((self.max.y < self.min.y))) or ((self.max.z < self.min.z)))
-end
-end
-G.Box3.getCenter = function(self, target)
-do
-return (if __T(self:isEmpty()) then target:set(0, 0, 0) else target:addVectors(self.min, self.max):multiplyScalar(0.5))
-end
-end
-G.Box3.getSize = function(self, target)
-do
-return (if __T(self:isEmpty()) then target:set(0, 0, 0) else target:subVectors(self.max, self.min))
-end
-end
-G.Box3.expandByPoint = function(self, point)
-self.min:min(point)
-self.max:max(point)
-do
-return self
-end
-end
-G.Box3.union = function(self, box4)
-self.min:min(box4.min)
-self.max:max(box4.max)
-do
-return self
-end
-end
-G.Box3.applyMatrix4 = function(self, matrix)
-if __T(self:isEmpty()) then
-do
-return self
-end
-end
-G._points[0]:set(self.min.x, self.min.y, self.min.z):applyMatrix4(matrix)
-G._points[1]:set(self.min.x, self.min.y, self.max.z):applyMatrix4(matrix)
-G._points[2]:set(self.min.x, self.max.y, self.min.z):applyMatrix4(matrix)
-G._points[3]:set(self.min.x, self.max.y, self.max.z):applyMatrix4(matrix)
-G._points[4]:set(self.max.x, self.min.y, self.min.z):applyMatrix4(matrix)
-G._points[5]:set(self.max.x, self.min.y, self.max.z):applyMatrix4(matrix)
-G._points[6]:set(self.max.x, self.max.y, self.min.z):applyMatrix4(matrix)
-G._points[7]:set(self.max.x, self.max.y, self.max.z):applyMatrix4(matrix)
-self:setFromPoints(G._points)
-do
-return self
-end
-end
-G.Box3.translate = function(self, offset)
-self.min:add(offset)
-self.max:add(offset)
-do
-return self
-end
-end
-G.Box3.equals = function(self, box4)
-do
-local _1 = box4.min:equals(self.min)
-return (if __T(_1) then box4.max:equals(self.max) else _1)
-end
-end
-G.Source.__ctor = function(self, data)
-if data == nil then
-data = nil
-end
-self.isSource = true
-do
-local _1 = G._sourceId
-G._sourceId = _1 + 1
-W.Object:defineProperty(self, "id", {value = _1})
-end
-self.uuid = G.generateUUID(nil)
-self.data = data
-self.dataReady = true
-self.version = 0
-end
-G.Source.getSize = function(self, target)
-local data = self.data
-if (((__TYPE(W.HTMLVideoElement) ~= "undefined")) and (__IS(data, W.HTMLVideoElement))) then
-target:set(data.videoWidth, data.videoHeight, 0)
-else
-if (__IS(data, W.VideoFrame)) then
-target:set(data.displayHeight, data.displayWidth, 0)
-else
-if ((data ~= nil)) then
-target:set(data.width, data.height, (if __T(data.depth) then data.depth else 0))
-else
-target:set(0, 0, 0)
-end
-end
-end
-do
-return target
 end
 end
 return {}

@@ -1708,19 +1708,28 @@ end
 do
 if ((act2 == "ready")) then
 local k2 = E3(nil, (t * 3))
-crouch(nil, ((0.16 * k2) + (idle * 0.01)))
-u.rotation.z = ((-0.62) * k2)
-self.head.rotation.z = (0.5 * k2)
-arm(nil, aL, (0.75 * k2), 0.55, 0.3)
-arm(nil, aR, (0.75 * k2), 0.55, 0.3)
+local o = ((time * 3.4) + (r.id * 1.9))
+local n = math.sin(o)
+local up = function(_, v)
+return (((math.max(0, v) ^ 1.5) * 0.055) * k2)
+end
+plant(nil, (0.03 * n), ((-0.03) * n), ((0.15 + (0.028 * math.sin(((o * 2) + 0.6)))) * k2), 0.15, up(nil, n), up(nil, (-n)), ((((-0.5) * up(nil, n)) / 0.055) * 0.5), ((((-0.5) * up(nil, (-n))) / 0.055) * 0.5))
+b.position.z = ((n * 0.035) * k2)
+u.rotation:set(((n * 0.06) * k2), 0, (((-0.56) + (0.05 * math.sin((o * 2)))) * k2))
+self.head.rotation:set(((-n) * 0.05), (math.sin(__MOD((time * 0.6), r.id)) * 0.2), (0.46 * k2))
+arm(nil, aL, ((0.75 * k2) + (n * 0.13)), (0.6 + (0.12 * math.sin(((o * 2) + 1)))), 0.3)
+arm(nil, aR, ((0.75 * k2) - (n * 0.13)), (0.6 + (0.12 * math.sin((o * 2)))), 0.3)
 end
 end
 do
 if ((act2 == "squat")) then
-crouch(nil, (0.46 + (idle * 0.01)), 0.42)
-u.rotation.z = (-0.42)
-self.head.rotation.z = 0.38
-local y = (math.sin((time * 1.3)) * 0.02)
+local n = math.sin(__MOD((time * 1.7), r.id))
+local o = math.sin(((time * 3.4) + 0.7))
+plant(nil, 0.19, 0.19, (0.41 + (0.03 * o)), 0.31)
+b.position.z = (n * 0.04)
+u.rotation:set(((-n) * 0.08), (n * 0.07), ((-0.42) + (0.04 * o)))
+self.head.rotation:set((n * 0.05), ((-n) * 0.1), 0.38)
+local y = (o * 0.035)
 self:reach(aL_, G.V2(nil, 0.36, (0.08 + y), (-0.06)), G.P1)
 self:reach(aR_, G.V2(nil, 0.36, (0.08 + y), 0.06), G.P2)
 end
@@ -1806,9 +1815,12 @@ if (((act2 == "lean")) or ((act2 == "wait"))) then
 local f = (act2 == "lean")
 do
 if __T(f) then
-crouch(nil, (0.13 + (idle * 0.01)), 0.2)
-u.rotation.z = (-0.5)
-self.head.rotation.z = 0.42
+local n = math.sin((time * 1.5))
+local o = math.sin(((time * 3) + 0.5))
+crouch(nil, (0.13 + (0.03 * o)), 0.2)
+b.position.z = (n * 0.035)
+u.rotation:set(((-n) * 0.06), 0, ((-0.5) + (0.05 * o)))
+self.head.rotation:set(0, (math.sin((time * 0.55)) * 0.3), (0.42 - (0.04 * o)))
 self.root:updateMatrixWorld(true)
 do
 for _13, _14 in __ITER(__A({[0]=__A({[0]=lL, aL_, G.P1}, 3), __A({[0]=lR, aR_, G.P2}, 3)}, 2)) do
@@ -1819,13 +1831,16 @@ self:reach(a, u:worldToLocal(q[1]:getWorldPosition(__NEW(G.Vector3))):add(G.T8:s
 end
 end
 else
-b.position.y = (G.HIP - 0.012)
-leg(nil, lL, 0.04, 0.06, 0.1)
-leg(nil, lR, 0, 0.05, 0.1)
-u.rotation.z = (-0.04)
-self.head.rotation.z = (-0.02)
-arm(nil, aL, 0.04, 0.2, (0.36 + (idle * 0.05)))
-arm(nil, aR, 0, 0.2, (0.36 + (idle * 0.05)))
+local n = math.tanh((math.sin((time * 1.05)) * 2.6))
+local o = math.sin((time * 2.3))
+local e = math.max(0, n)
+local g = math.max(0, (-n))
+plant(nil, (0.02 + (0.1 * g)), (0 + (0.1 * e)), (0.035 + (0.008 * o)), 0.12, 0, 0, ((-0.3) * g), ((-0.3) * e))
+b.position.z = ((-n) * 0.05)
+u.rotation:set(((-n) * 0.1), 0, ((-0.05) + (0.02 * o)))
+self.head.rotation:set((n * 0.05), (math.sin(((time * 0.6) + 1)) * 0.35), 0)
+arm(nil, aL, (0.06 + (0.06 * o)), 0.3, 0.3)
+arm(nil, aR, (0.02 - (0.06 * o)), 0.3, 0.3)
 end
 end
 end
@@ -1954,6 +1969,15 @@ end)
 end
 end
 do
+local h = self.hem.rotation
+local c_ = function(_, v, l)
+return math.max((-l), math.min(l, v))
+end
+h.x += c_(nil, ((-u.rotation.x) * 0.7), 0.16)
+h.y = c_(nil, ((-u.rotation.y) * 0.6), 0.35)
+h.z += (c_(nil, ((-u.rotation.z) * 0.4), 0.26) + (0.2 * G.clamp01(nil, (math.max(lL[0].rotation.z, lR[0].rotation.z) - (b.rotation.z * 0.5)))))
+end
+do
 for _19, _20 in __ITER(self.mids) do
 local m = _20[0]
 local q = _20[1]
@@ -1983,19 +2007,44 @@ h.rotation.y = 1.25
 end
 do
 if ((act2 == "stance")) then
-local tap = (math.max(0, math.sin((t * 3.1))) * 0.05)
-b.position.y = ((G.HIP - 0.115) + (idle * 0.006))
-b.position.x = (-0.045)
-leg(nil, lL, 0.6, 0.86, 0.17)
-leg(nil, lR, 0.56, 0.8, 0.2)
-u.rotation.z = (-0.33)
-h.quaternion:setFromAxisAngle(G.FWD, 0.22):multiply(G.Q2:setFromAxisAngle(G.UP, 1.25))
 local q = (if (__T(s) and __T(s.lift)) then s.lift else 0)
-local d = (if (__T(s) and __T(s.low)) then s.low else 0)
-local m = (if ((d > 0)) then G.mixK(nil, "guard", "rest", d) else G.mixK(nil, "guard", "lift", q))
+local low2 = (if (__T(s) and __T(s.low)) then s.low else 0)
+local c_ = math.fmod((t * 0.19), 1)
+local d = (math.max(low2, (E3(nil, (c_ / 0.07)) * (1 - E3(nil, ((c_ - 0.34) / 0.08))))) * (1 - E3(nil, (q * 3))))
+local beat2 = (math.abs(math.sin((((if ((low2 > 0.5)) then math.fmod((t * 0.5), 1) else c_) * math.pi) / 0.105))) ^ 1.6)
+local rock = math.sin((t * 2.1))
+local bob = math.sin(((t * 4.2) + 0.6))
+local step2 = math.sin((G.clamp01(nil, q) * math.pi))
+b.position:set(((-0.045) + (0.012 * bob)), (((G.HIP - 0.12) - (0.022 * bob)) - (0.03 * q)), (((rock * 0.045) * (1 - (0.6 * q))) + (0.03 * q)))
+local Y = b.position.y
+local X = b.position.x
+local Z = b.position.z
+self:foot(lL, (0.1 - X), (((0.1 + (step2 * 0.05)) + ((math.max(0, rock) ^ 3) * 0.012)) - Y), (((-0.215) - (step2 * 0.03)) - Z), 0)
+self:foot(lR, (0.09 - X), ((0.1 + ((math.max(0, (-rock)) ^ 3) * 0.012)) - Y), (0.235 - Z), 0)
+u.rotation:set(((-rock) * 0.07), ((0.05 * math.sin(((t * 2.1) + 0.8))) + (0.12 * q)), (((-0.34) - (0.03 * bob)) - (0.05 * d)))
+h.quaternion:setFromAxisAngle(G.FWD, (0.22 + (0.05 * d))):multiply(G.Q2:setFromAxisAngle(G.UP, (1.25 - ((0.45 * E3(nil, ((math.sin(((t * 0.43) + 2)) - 0.72) / 0.2))) * (1 - E3(nil, (q * 3)))))))
+h.rotation.x += (rock * 0.05)
+local m = (if ((d > 0.001)) then G.mixK(nil, "guard", "rest", d) else G.mixK(nil, "guard", "lift", q))
+local wag = ((1 - d) * (1 - (0.35 * q)))
 do
 local _1 = m[0]
-_1.y += (tap * (1 - q))
+_1.y += (((beat2 * 0.075) * d) + ((wag * 0.022) * math.sin(((t * 4.2) + 1.4))))
+end
+do
+local _2 = m[0]
+_2.x += ((wag * 0.016) * math.sin((t * 4.2)))
+end
+do
+local _3 = m[0]
+_3.z += ((wag * 0.02) * math.sin(((t * 2.1) + 2)))
+end
+do
+local _4 = m[1]
+_4.x += ((wag * 0.17) * math.sin(((t * 4.2) + 0.4)))
+end
+do
+local _5 = m[1]
+_5.z += (((wag * 0.2) * math.sin(((t * 4.2) + 1.9))) + ((beat2 * 0.12) * d))
 end
 self:hold(__UNP(m))
 do return end
@@ -2031,8 +2080,8 @@ local m = (if ((t < 0.07)) then G.mixK(nil, "guard", "lift", (t / 0.07)) else (i
 do
 if (((t >= 0.07)) and ((t < T))) then
 do
-local _2 = m[0]
-_2.y -= 0.02
+local _6 = m[0]
+_6.y -= 0.02
 end
 end
 end
@@ -2142,99 +2191,5 @@ self:setIndex(indices)
 self:setAttribute("position", __NEW(G.Float32BufferAttribute, vertices, 3))
 self:setAttribute("normal", __NEW(G.Float32BufferAttribute, normals, 3))
 self:setAttribute("uv", __NEW(G.Float32BufferAttribute, uvs, 2))
-end
-G.CircleGeometry.copy = function(self, source)
-G.BufferGeometry.copy(self, source)
-self.parameters = W.Object:assign({}, source.parameters)
-do
-return self
-end
-end
-G.Paint.size = function(self)
-local w = W.innerWidth
-local h = W.innerHeight
-local L3 = self.level
-local fit = function(_, c_)
-return math.min(W.devicePixelRatio, 2, math.sqrt((c_ / (w * h))))
-end
-local p = fit(nil, (__A({[0]=600000, 950000, 1400000, 3700000}, 4)[L3] * self.res))
-local o = math.max(p, fit(nil, __A({[0]=1000000, 2100000, 2100000, 8300000}, 4)[L3]))
-self.r:setPixelRatio(o)
-self.r:setSize(w, h, false)
-local W2 = math.max(2, __TRUNC((w * p)))
-local H2 = math.max(2, __TRUNC((h * p)))
-self.rt:setSize(W2, H2)
-self.lo:setSize(W2, H2)
-self.up.uniforms.sz.value:set(W2, H2)
-self.m.uniforms.px.value:set((1 / W2), (1 / H2))
-end
-G.Paint.set = function(self, l, lock)
-self.lock = lock
-if ((self.res < 1)) then
-self.res = 1
-if ((l == self.level)) then
-self:size()
-end
-end
-if ((l == self.level)) then
-do return end
-end
-self.level = l
-self.slow = (-2)
-self.avg = 0.016
-self.m.uniforms.lv.value = l
-self.rt.samples = (if ((l > 2)) then 4 else (if ((l > 1)) then 2 else 0))
-self.rt:dispose()
-self:size()
-end
-G.Paint.watch = function(self, dt)
-if __T(self.lock) then
-do return end
-end
-self.avg = ((if self.avg ~= nil then self.avg else 0.016) + ((math.min(dt, 0.06) - (if self.avg ~= nil then self.avg else 0.016)) * 0.03))
-self.slow = (if ((self.avg > 0.0245)) then (self.slow + dt) else math.max(0, (self.slow - dt)))
-if (((self.slow > 1.8)) and ((self.res > 0.75))) then
-self.res *= 0.85
-self.slow = (-1)
-self.avg = 0.016
-self:size()
-do return end
-end
-if (((self.avg < 0.033)) and ((self.slow > 2.4))) then
-self.slow = 2.4
-end
-if (((self.slow > 2.5)) and ((self.level > 0))) then
-self:set((self.level - 1), false)
-do
-return self.level
-end
-end
-end
-G.Paint.render = function(self, scene2, cam2, focus2, night2, title2)
-if title2 == nil then
-title2 = 0
-end
-local u = self.m.uniforms
-u.fr.value = title2
-u.focus.value = focus2
-u.n.value = night2
-u.near.value = cam2.near
-u.far.value = cam2.far
-u.sl.value = self.lines
-u.fl.value = self.flash
-u.tm.value = math.fmod((W.performance:now() / 1000), 100)
-u.asp.value = (W.innerWidth / W.innerHeight)
-u.dof.value = (if __T(self.dof) then self.dof else 0)
-self.r:setRenderTarget(self.rt)
-self.r:render(scene2, cam2)
-local i = self.r.info.render
-self.stats = {calls = i.calls, tris = i.triangles}
-local q = self.scene.children[0]
-q.material = self.m
-self.r:setRenderTarget(self.lo)
-self.r:render(self.scene, self.cam)
-q.material = self.up
-self.r:setRenderTarget(nil)
-self.r:render(self.scene, self.cam)
 end
 return {}

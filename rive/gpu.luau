@@ -55,6 +55,10 @@ local function picture(c, t) -- colour and see-through part come as two pictures
 	local q = c:beginRenderPass({ color = { { view = t.top, loadOp = "clear", storeOp = "store", clearColor = { 0, 0, 0, 1 } } } }) q:setPipeline(m[2]) q:setBindGroup(0, GPUBindGroup.new({ layout = m[1], textures = tx })) q:draw(3) q:finish() runMips(c, t.mips)
 end
 M.picture = picture M.texs = texs
+-- the scoreboard standing in the ground: drawn with Rive's pen, then shown on its screen
+local pad, padV
+function M.board() local w = M.world if not w or not w.boardT or not M.ready then return end if w.boardT.version == padV then return end local t = texs[tostring(w.boardT.__gl)] if not t then if not M.toldB then M.toldB = true print("board picture missing", w.boardT.__gl) end return end
+	local g = rawget(w.boardC, "ctx") if not g then return end padV = w.boardT.version pad = pad or ctx:canvas({ width = t.w, height = t.h }) local sx, sy = t.w / (tonumber(w.boardC.attr.width) or t.w), t.h / (tonumber(w.boardC.attr.height) or t.h) local r = pad:beginFrame({ clearColor = 0xff000000 }) r:save() r:transform(Mat2D.values(sx, 0, 0, -sy, 0, t.h)) require("pen").play(r, g.list) r:restore() pad:endFrame() picture(screen, { img = pad.image, tex = t.tex, view = t.view, top = t.top, mips = t.mips, w = t.w, h = t.h, mip = t.mip }) end
 
 -- ---------- per frame numbers ----------
 local CAP = 1048576 local ub, ubuf, uo = nil, nil, 0

@@ -142,7 +142,7 @@ fn main_1() {
     ppm = ((_e87 * 441f) / max(-(_e90.z), 0.1f));
     let _e101 = ppm;
     let _e104 = ppm;
-    iw = (mix(1.05f, 1.95f, smoothstep(16f, 150f, _e101)) / _e104);
+    iw = (mix(0.95f, 1.35f, smoothstep(16f, 150f, _e101)) / _e104);
     let _e107 = transformed;
     let _e108 = objectNormal;
     let _e110 = iw;

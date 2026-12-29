@@ -5,7 +5,7 @@
 local rt = require("rt")
 local G, F, W = rt.G, rt.F, rt.W
 local __T, __S, __N, __L, __A, __SET, __UNP, __CAT, __LIST, __ASSIGN, __NEW, __CM, __ITER, __ROUND, __HYPOT, __TRUNC, __IMUL, __MOD, __TYPE, __CTOR, __RE, __BIND, __KEYS, __SHL, __SHR, __USHR, __BAND, __BOR, __BXOR, __IN, __PACK, __CLASS, __ACC, __PROP, __EXT, __IS, __OMIT = rt.T, rt.S, rt.N, rt.L, rt.A, rt.SET, rt.UNP, rt.CAT, rt.LIST, rt.ASSIGN, rt.NEW, rt.CM, rt.ITER, rt.ROUND, rt.HYPOT, rt.TRUNC, rt.IMUL, rt.MOD, rt.TYPE, rt.CTOR, rt.RE, rt.BIND, rt.KEYS, rt.SHL, rt.SHR, rt.USHR, rt.BAND, rt.BOR, rt.BXOR, rt.IN, rt.PACK, rt.CLASS, rt.ACC, rt.PROP, rt.EXT, rt.IS, rt.OMIT
-F[2882] = function(c) return function(_)
+F[2883] = function(c) return function(_)
 return ("<section class=\"sheet\"><h1>All nine done</h1><p>You know every shot and every ball. Go and use them.</p><ul class=\"list\">" .. __S(G.card(nil, "lv0", "Play a match", G.LEVELS[0].name)) .. __S(G.card(nil, "quit", "Back to menu")) .. "</ul></section>")
 end end
 F[1974] = function(c) return function(_)
@@ -80,99 +80,99 @@ return G.hit(nil, e, function(_, h)
 return (h.q > 0.3)
 end)
 end end
-F[2496] = function(c) return function(_, p)
+F[2497] = function(c) return function(_, p)
 G.tone(nil, (170 + (p * 60)), 55, 0.13, (0.35 + (p * 0.4)))
 G.hiss(nil, 1800, 0.05, (0.15 + (p * 0.2)))
 end end
-F[2497] = function(c) return function(_, v)
+F[2498] = function(c) return function(_, v)
 return G.tone(nil, 130, 60, 0.09, math.min(0.35, (v * 0.04)))
 end end
-F[2498] = function(c) return function(_, v)
+F[2499] = function(c) return function(_, v)
 G.tone(nil, 210, 90, 0.1, math.min(0.35, (v * 0.05)), "triangle")
 G.hiss(nil, 700, 0.08, 0.12)
 end end
-F[2499] = function(c) return function(_)
+F[2500] = function(c) return function(_)
 G.tone(nil, 880, 860, 0.5, 0.3, "triangle")
 G.tone(nil, 1320, 1300, 0.35, 0.15)
 G.cheer(nil, 0.16, 0.5)
 end end
-F[2500] = function(c) return function(_)
+F[2501] = function(c) return function(_)
 G.hiss(nil, 900, 0.12, 0.3)
 G.tone(nil, 240, 120, 0.1, 0.3, "triangle")
 end end
-F[2501] = function(c) return function(_)
+F[2502] = function(c) return function(_)
 return G.hiss(nil, 1400, 0.35, 0.22, 0.7)
 end end
-F[2502] = function(c) return function(_)
+F[2503] = function(c) return function(_)
 G.hiss(nil, 500, 0.12, 0.5)
 G.cheer(nil, 0.17, 0.7)
 end end
-F[2503] = function(c) return function(_)
+F[2504] = function(c) return function(_)
 G.hiss(nil, 3200, 0.4, 0.2, 0.6)
 G.cheer(nil, 0.42, 2.4)
 __A({[0]=523, 659, 784, 1047}, 4):forEach(function(_, f, i)
 return G.tone(nil, f, f, 0.24, 0.16, "triangle", (0.1 + (i * 0.1)))
 end)
 end end
-F[2505] = function(c) return function(_)
+F[2506] = function(c) return function(_)
 G.hiss(nil, 3200, 0.4, 0.2, 0.6)
 G.cheer(nil, 0.2, 1)
 G.tone(nil, 330, 220, 0.5, 0.15, "triangle")
 end end
-F[2506] = function(c) return function(_, p)
+F[2507] = function(c) return function(_, p)
 G.hiss(nil, 2600, 0.045, (0.25 + (p * 0.45)), 0.8)
 G.tone(nil, (520 + (p * 260)), 170, 0.09, (0.3 + (p * 0.35)), "triangle")
 G.tone(nil, 150, 70, 0.1, (0.2 + (p * 0.25)))
 end end
-F[2507] = function(c) return function(_)
+F[2508] = function(c) return function(_)
 G.hiss(nil, 4200, 0.03, 0.3)
 G.tone(nil, 900, 500, 0.04, 0.2, "triangle")
 end end
-F[2508] = function(c) return function(_)
+F[2509] = function(c) return function(_)
 G.hiss(nil, 1500, 0.08, 0.5)
 __A({[0]=410, 560, 330, 690}, 4):forEach(function(_, f, i)
 return G.tone(nil, f, (f * 0.6), 0.12, 0.28, "triangle", (i * 0.045))
 end)
 end end
-F[2510] = function(c) return function(_)
+F[2511] = function(c) return function(_)
 G.hiss(nil, 420, 0.07, 0.35)
 G.tone(nil, 120, 70, 0.07, 0.2)
 end end
-F[2511] = function(c) return function(_)
+F[2512] = function(c) return function(_)
 return G.hiss(nil, 1100, 0.16, 0.16, 0.6)
 end end
-F[2512] = function(c) return function(_)
+F[2513] = function(c) return function(_)
 G.cheer(nil, 0.32, 1.8)
 __A({[0]=523, 659, 784}, 3):forEach(function(_, f, i)
 return G.tone(nil, f, f, 0.2, 0.14, "triangle", (0.1 + (i * 0.09)))
 end)
 end end
-F[2514] = function(c) return function(_)
+F[2515] = function(c) return function(_)
 G.cheer(nil, 0.4, 2.2)
 __A({[0]=784, 659, 523}, 3):forEach(function(_, f, i)
 return G.tone(nil, f, f, 0.22, 0.14, "triangle", (0.15 + (i * 0.11)))
 end)
 end end
-F[2516] = function(c) return function(_)
+F[2517] = function(c) return function(_)
 return G.tone(nil, 990, 1240, 0.08, 0.14, "triangle")
 end end
-F[2517] = function(c) return function(_)
+F[2518] = function(c) return function(_)
 return G.whistle(nil, 0.28)
 end end
-F[2518] = function(c) return function(_)
+F[2519] = function(c) return function(_)
 G.whistle(nil, 0.2)
 G.whistle(nil, 0.2, 0.3)
 G.whistle(nil, 0.6, 0.6)
 G.cheer(nil, 0.3, 2)
 end end
-F[2519] = function(c) return function(_)
+F[2520] = function(c) return function(_)
 return G.tone(nil, 520, 560, 0.05, 0.1, "triangle")
 end end
-F[2520] = function(c) return function(_)
+F[2521] = function(c) return function(_)
 G.tone(nil, 620, 640, 0.07, 0.14, "triangle")
 G.tone(nil, 930, 940, 0.1, 0.12, "triangle", 0.06)
 end end
-F[2521] = function(c) return function(_)
+F[2522] = function(c) return function(_)
 return __A({[0]=784, 988, 1319}, 3):forEach(function(_, f, i)
 return G.tone(nil, f, f, 0.2, 0.16, "triangle", (i * 0.08))
 end)
@@ -380,7 +380,7 @@ do
 return G.tmpK
 end
 end end
-F[2562] = function(c) return function(_, at2, index, inst)
+F[2563] = function(c) return function(_, at2, index, inst)
 local g = (if __T(inst) then __NEW(G.InstancedBufferGeometry) else __NEW(G.BufferGeometry))
 for _1, k in __KEYS(at2) do
 g:setAttribute(k, __NEW(G.Float32BufferAttribute, at2[k][0], at2[k][1]))
@@ -403,7 +403,7 @@ do
 return g
 end
 end end
-F[2561] = function(c) return function(_, vs, fs, o, uniforms)
+F[2562] = function(c) return function(_, vs, fs, o, uniforms)
 if o == nil then
 o = {}
 end
@@ -412,12 +412,12 @@ uniforms = {}
 end
 return __NEW(G.ShaderMaterial, __ASSIGN({}, {fog = false, side = G.DoubleSide, uniforms = __ASSIGN({}, G.U, uniforms), vertexShader = (__S(G.HEAD) .. __S(vs)), fragmentShader = (__S(G.HEAD) .. __S(fs))}, o))
 end end
-F[2552] = function(c) return function(_, h)
+F[2553] = function(c) return function(_, h)
 return ("vec3(" .. __S(__CM(G.hexLin(nil, h):map(function(_, v)
 return __CM(v, "toFixed", 4)
 end), "join")) .. ")")
 end end
-F[2563] = function(c) return function(_, w, h, f, o)
+F[2564] = function(c) return function(_, w, h, f, o)
 if o == nil then
 o = {}
 end
@@ -434,10 +434,10 @@ do
 return t
 end
 end end
-F[2555] = function(c) return function(_, a, b, k)
+F[2556] = function(c) return function(_, a, b, k)
 return (a + ((b - a) * k))
 end end
-F[2573] = function(c) return function(self, L3, d, cols, n)
+F[2574] = function(c) return function(self, L3, d, cols, n)
 if n == nil then
 n = 26
 end
@@ -491,11 +491,11 @@ do
 return G.geom(nil, {position = __A({[0]=P3, 3}, 2), q = __A({[0]=Q5, 3}, 2), col = __A({[0]=C4, 3}, 2)}, I)
 end
 end end
-F[2558] = function(c) return function(_)
+F[2559] = function(c) return function(_)
 G.seed4 = math.fmod((G.seed4 * 16807), 2147483647)
 return (G.seed4 / 2147483647)
 end end
-F[2559] = function(c) return function(_, l)
+F[2560] = function(c) return function(_, l)
 return l[math.floor((G.rnd4(nil) * __L(l)))]
 end end
 F[1778] = function(c) return function(self, geometries, useGroups)
@@ -708,7 +708,7 @@ end end
 F[1980] = function(c) return function(_, g)
 return __NEW(G.Mesh, g, G.ink)
 end end
-F[2224] = function(c) return function(_, p, g, m, x, y, z, cast, recv)
+F[2225] = function(c) return function(_, p, g, m, x, y, z, cast, recv)
 if x == nil then
 x = 0
 end
@@ -733,7 +733,7 @@ do
 return o
 end
 end end
-F[2222] = function(c) return function(_)
+F[2223] = function(c) return function(_)
 G.seed3 = math.fmod((G.seed3 * 16807), 2147483647)
 do
 return (G.seed3 / 2147483647)
@@ -745,7 +745,7 @@ o = {}
 end
 return __NEW(G.MeshToonMaterial, __ASSIGN({}, {color = color, gradientMap = G.grad}, o))
 end end
-F[2223] = function(c) return function(_, w, h, draw, rep)
+F[2224] = function(c) return function(_, w, h, draw, rep)
 local c_ = W.document:createElement("canvas")
 c_.width = w
 c_.height = h
@@ -762,7 +762,7 @@ do
 return t
 end
 end end
-F[2225] = function(c) return function(_, w, h, d)
+F[2226] = function(c) return function(_, w, h, d)
 return __NEW(G.BoxGeometry, w, h, d)
 end end
 F[1842] = function(c) return function(self, i)
@@ -788,11 +788,11 @@ end
 end
 end
 end end
-F[2072] = function(c) return function(_, v, c_)
+F[2073] = function(c) return function(_, v, c_)
 G.look.uRim.value = v
 G.look.uRimC.value:set(c_.r, c_.g, c_.b)
 end end
-F[2107] = function(c) return function(self, c_, _p1)
+F[2108] = function(c) return function(self, c_, _p1)
 local team = _p1[0]
 local score = _p1[1]
 local ov = _p1[2]
@@ -839,7 +839,7 @@ g.fillStyle = K2(nil, "#fcc81e")
 g.font = "italic 700 64px \"Barlow Condensed\",Arial Narrow"
 g:fillText(__CM(__CM(__A({[0]=ov, note}, 2):filter(W.Boolean), "join", "   "), "toUpperCase"), (W2 / 2), 326, (W2 - 70))
 end end
-F[2836] = function(c) return function(_, x, y)
+F[2837] = function(c) return function(_, x, y)
 return G.TB:findIndex(function(_, t, i)
 local q = G.spot(nil, i)
 do
@@ -853,7 +853,7 @@ return (if __T(_1) then (__HYPOT((x - q.x), (y - q.y)) <= q.r) else _1)
 end
 end)
 end end
-F[2902] = function(c) return function(self, s)
+F[2903] = function(c) return function(self, s)
 local _1 = __CM(s, "split", ":")
 local n = _1[0]
 local v = _1[1]
@@ -882,35 +882,35 @@ end
 __SET(G._cache, message, true)
 W.console:warn(message)
 end end
-F[2682] = function(c) return function(_, logo, how, version)
+F[2683] = function(c) return function(_, logo, how, version)
 return ("<section class=\"front\" aria-label=\"Title screen\"><div class=\"f-mid\"><i class=\"f-dusk\"></i><h1><img src=\"" .. __S(logo) .. "\" alt=\"Cric Master\" width=\"870\" height=\"440\" draggable=\"false\"></h1>\n<svg class=\"f-art\" viewBox=\"0 0 1785 881\" aria-hidden=\"true\"><path d=\"" .. __S(G.TAG) .. "\" transform=\"translate(1.500 4.500)\" fill=\"#131a4c\" opacity=\".6\"/><path d=\"" .. __S(G.TAG) .. "\" fill=\"#fdf4e1\"/><text class=\"f-hand\" transform=\"translate(956 505.500) rotate(-3.700)\" textLength=\"302\" lengthAdjust=\"spacingAndGlyphs\">A 3D Anime Cricket Game</text></svg>\n<ul><li style=\"left:810px;width:102px\"><button data-a=\"solo?\"><svg viewBox=\"814 562 90 36\" aria-hidden=\"true\"><g fill=\"#fff\">" .. __S(G.ICON.bat) .. "</g><text x=\"857\" y=\"590.300\" textLength=\"45\" lengthAdjust=\"spacingAndGlyphs\">Play</text></svg><span>Play</span></button></li><li style=\"left:984px;width:108px\"><button data-a=\"train\"><svg viewBox=\"988 562 96 36\" aria-hidden=\"true\"><g fill=\"#fff\">" .. __S(G.ICON.chart) .. "</g><text x=\"1031\" y=\"590.300\" textLength=\"51\" lengthAdjust=\"spacingAndGlyphs\">Train</text></svg><span>Train</span></button></li><li style=\"left:1163px;width:144px\"><button data-a=\"duo?\"><svg viewBox=\"1167 562 132 36\" aria-hidden=\"true\"><g fill=\"#fff\">" .. __S(G.ICON.cup) .. "</g><text x=\"1211\" y=\"590.300\" textLength=\"87\" lengthAdjust=\"spacingAndGlyphs\">Compete</text></svg><span>Compete, two players</span></button></li></ul><i class=\"f-bar\" style=\"left:945.200px\"></i><i class=\"f-bar\" style=\"left:1124.200px\"></i>\n<button class=\"f-go\" data-a=\"go\"><svg viewBox=\"736 618 642 144\" aria-hidden=\"true\"><g class=\"f-sparks\">" .. __S(__CM(G.SPARKS:map(function(_, p)
 return ("<g><path d=\"" .. __S(p) .. "\" transform=\"translate(1.300 2)\" fill=\"#151b4b\"/><path d=\"" .. __S(p) .. "\" fill=\"#fccb2c\" stroke=\"#1a1f4e\" stroke-width=\"1.300\" stroke-linejoin=\"round\"/></g>")
 end), "join", "")) .. "</g><g class=\"f-plate\"><path d=\"" .. __S(G.PLATE) .. "\" transform=\"translate(3.500 6.500)\" fill=\"#11173f\"/><path d=\"" .. __S(G.PLATE) .. "\" fill=\"#fef5e2\"/><path d=\"M853.500 680q0-3.600 3.600-2.200L885.500 693.400q3.200 2 0 4L857.500 714.200q-3.800 1.800-3.900-2z\" fill=\"#0f1a50\"/><text x=\"900\" y=\"712.500\" textLength=\"362\" lengthAdjust=\"spacingAndGlyphs\">" .. __S(how) .. "</text></g></svg><span>" .. __S(__CM(how, "replace", __RE("<[^>]*>", "g"), "")) .. "</span></button></div>\n<div class=\"f-top\"><button data-a=\"help\"><svg viewBox=\"1632 16 62 62\" aria-hidden=\"true\"><path d=\"" .. __S(G.CARD(nil, 1637.5)) .. "\" transform=\"translate(1.500 5)\" fill=\"#141a44\" opacity=\".75\"/><path d=\"" .. __S(G.CARD(nil, 1637.5)) .. "\" fill=\"#fef5e2\"/><path d=\"" .. __S(G.gear) .. "\" fill=\"none\" stroke=\"#10205a\" stroke-width=\"2.300\" stroke-linejoin=\"round\"/><circle cx=\"1663.200\" cy=\"45.400\" r=\"2.800\" fill=\"#e4691c\" stroke=\"#5a2418\" stroke-width=\"1.500\"/></svg><span>Controls</span></button><button data-a=\"power\"><svg viewBox=\"1704 16 62 62\" aria-hidden=\"true\"><path d=\"" .. __S(G.CARD(nil, 1709.5)) .. "\" transform=\"translate(1.500 5)\" fill=\"#141a44\" opacity=\".75\"/><path d=\"" .. __S(G.CARD(nil, 1709.5)) .. "\" fill=\"#fef5e2\"/><path d=\"M1727.200 38.200a10.400 10.400 0 1 0 12 0\" fill=\"none\" stroke=\"#f1430f\" stroke-width=\"3.500\" stroke-linecap=\"round\"/><path d=\"M1733.200 34.200v8.600\" stroke=\"#cf3a14\" stroke-width=\"3.500\" stroke-linecap=\"round\"/></svg><span>Exit</span></button></div><p class=\"f-ver\">v" .. __S(version) .. "</p><p class=\"f-bye\" role=\"status\" hidden>You can close this tab now.</p></section>")
 end end
-F[2884] = function(c) return function(_)
+F[2885] = function(c) return function(_)
 return ("<div class=\"bar\"><span class=\"chip\"><button data-k=\"KeyK\"><kbd>K</kbd>Controls</button></span><span class=\"chip\"><button data-k=\"KeyG\" aria-label=\"Graphics " .. __S(G.GFX[G.opt.gfx]) .. ", change\"><kbd>G</kbd>" .. __S(G.GFX[G.opt.gfx]) .. " detail</button><button data-k=\"KeyV\" aria-label=\"Camera " .. __S(G.CAMS[G.opt.cam]) .. ", change\"><kbd>V</kbd>" .. __S(G.CAMS[G.opt.cam]) .. "</button><button data-k=\"KeyN\" aria-label=\"" .. __S((if __T(G.opt.night) then "Night" else "Day")) .. ", change\"><kbd>N</kbd>" .. __S((if __T(G.opt.night) then G.SUN2 else G.MOON)) .. "</button><button data-k=\"KeyM\" aria-label=\"Sound " .. __S((if __T(G.opt.mute) then "off" else "on")) .. ", change\"><kbd>M</kbd>" .. __S(G.SND(nil, (not __T(G.opt.mute)))) .. "</button></span></div>")
 end end
-F[2854] = function(c) return function(_, duo)
+F[2855] = function(c) return function(_, duo)
 return ("<div class=\"versus\">" .. __S(G.club(nil, 0, (if __T(duo) then "Player 1" else "You"))) .. "<em>vs</em>" .. __S(G.club(nil, 1, (if __T(duo) then "Player 2" else "Computer"))) .. "</div><button class=\"opt pick\" data-a=\"star\"><b>Opens the batting</b><span><i data-d=\"-1\">‹</i><em>" .. __S(G.CLUBS[G.opt.clubs[0]].players[G.opt.star]) .. "</em><i data-d=\"1\">›</i></span></button>")
 end end
-F[2860] = function(c) return function(_, duo)
+F[2861] = function(c) return function(_, duo)
 return (__S((__S((__S((__S(G.groundRow(nil)) .. "<div class=\"pair\">")) .. __S(G.pickRow(nil, "overs", __A({[0]=__A({[0]=2, "2 overs"}, 2), __A({[0]=5, "5 overs"}, 2), __A({[0]=10, "10 overs"}, 2)}, 3))))) .. __S(G.pickRow(nil, "first", (if __T(duo) then __A({[0]=__A({[0]="bat", (__S(G.nameOf(nil, 0)) .. " bat first")}, 2), __A({[0]="bowl", (__S(G.nameOf(nil, 1)) .. " bat first")}, 2)}, 2) else __A({[0]=__A({[0]="bat", "Bat first"}, 2), __A({[0]="bowl", "Bowl first"}, 2)}, 2)))))) .. "</div>")
 end end
-F[2849] = function(c) return function(_, id, t, s)
+F[2850] = function(c) return function(_, id, t, s)
 if s == nil then
 s = ""
 end
 return ("<li><button class=\"opt\" data-a=\"" .. __S(id) .. "\"><span><b>" .. __S(t) .. "</b>" .. __S((if __T(s) then ("<small>" .. __S(s) .. "</small>") else "")) .. "</span></button></li>")
 end end
-F[2852] = function(c) return function(_)
+F[2853] = function(c) return function(_)
 return ("<ul class=\"list\" style=\"margin-top:12px\">" .. __S(G.card(nil, "back", "Back")) .. "</ul>")
 end end
-F[2858] = function(c) return function(_)
+F[2859] = function(c) return function(_)
 return G.pickRow(nil, "ground", G.GROUNDS:map(function(_, g, i)
 return __A({[0]=i, g.name}, 2)
 end))
 end end
-F[2888] = function(c) return function(self)
+F[2889] = function(c) return function(self)
 local id = G.TABS[G.tab][0]
 local b = G.binds[id]
 local isPad = (id == "pad")
@@ -946,12 +946,12 @@ return ("<button role=\"tab\" aria-selected=\"" .. __S((i == G.tab)) .. "\" data
 end), "join", "")) .. "</div><p class=\"hint\" role=\"status\">" .. __S(hint) .. "</p>" .. __S(body) .. "<div class=\"foot\">" .. __S((if ((id == "solo")) then btn(nil, "scheme", (if ((G.binds.solo.u == "KeyW")) then "Use arrows" else "Use WASD")) else "")) .. __S(btn(nil, (if __T(two) then "reset2" else "reset"), (if __T(two) then "Reset both" else "Reset"))) .. __S(btn(nil, "back", "Done", "done")) .. "</div></section>")
 end
 end end
-F[2856] = function(c) return function(_)
+F[2857] = function(c) return function(_)
 return ("<div class=\"versus cards\">" .. __S(__CM(G.sim.inns:map(function(_, n)
 return ("<div class=\"club\" style=\"--c:" .. __S(G.TEAMS[n.team].css) .. "\">" .. __S(G.TEAMS[n.team].crest) .. "<b>" .. __S(G.flip(nil, n.runs)) .. "<u>/</u>" .. __S(G.flip(nil, n.wkts)) .. "</b></div>")
 end), "join", "<em>vs</em>")) .. "</div>")
 end end
-F[2862] = function(c) return function(_, n)
+F[2863] = function(c) return function(_, n)
 return ("<table><tr><th>" .. __S(G.made(nil, n)) .. " <small>(" .. __S(G.overs(nil, n.balls)) .. ")</small><th>Runs<th>Balls<th>4s<th>6s</tr>" .. __S(__CM(__CM(n.cards:filter(function(_, c_)
 return (if __T(c_.b) then c_.b else c_.out)
 end):sort(function(_, a, b)
@@ -979,7 +979,7 @@ local _1 = (e.type == "hit")
 return (if _1 then f(nil, e) else _1)
 end)
 end end
-F[2492] = function(c) return function(self, f0, f1, len, vol, type_, at2)
+F[2493] = function(c) return function(self, f0, f1, len, vol, type_, at2)
 if type_ == nil then
 type_ = "sine"
 end
@@ -1002,7 +1002,7 @@ o:connect(g):connect(G.out)
 o:start(t)
 o:stop(((t + len) + 0.02))
 end end
-F[2493] = function(c) return function(self, freq, len, vol, q)
+F[2494] = function(c) return function(self, freq, len, vol, q)
 if q == nil then
 q = 1
 end
@@ -1022,7 +1022,7 @@ g.gain:exponentialRampToValueAtTime(0.0001, (t + len))
 s:connect(f):connect(g):connect(G.out)
 s:start()
 end end
-F[2494] = function(c) return function(self, v, len)
+F[2495] = function(c) return function(self, v, len)
 if not __T(G.ac) then
 do return end
 end
@@ -1032,7 +1032,7 @@ g:cancelScheduledValues(t)
 g:setTargetAtTime(v, t, 0.08)
 g:setTargetAtTime(0.035, (t + len), 0.8)
 end end
-F[2495] = function(c) return function(_, len, at2)
+F[2496] = function(c) return function(_, len, at2)
 if at2 == nil then
 at2 = 0
 end
@@ -1081,7 +1081,7 @@ vertices:push(contour[i].y)
 end
 end
 end end
-F[2554] = function(c) return function(_, v, a, b)
+F[2555] = function(c) return function(_, v, a, b)
 if a == nil then
 a = 0
 end
@@ -1090,7 +1090,7 @@ b = 1
 end
 return math.min(b, math.max(a, v))
 end end
-F[2556] = function(c) return function(_, a, b, k)
+F[2557] = function(c) return function(_, a, b, k)
 return G.hexLin(nil, a):map(function(_, v, i)
 return G.mix2(nil, v, G.hexLin(nil, b)[i], k)
 end)
@@ -1212,7 +1212,7 @@ return ("#" .. __S(__CM(G.want(nil, hex, n, dof):map(function(_, v)
 return __CM(__CM(__ROUND((255 * math.min(1, (if ((v <= 0.0031308)) then (v * 12.92) else ((1.055 * (v ^ (1 / 2.4))) - 0.055))))), "toString", 16), "padStart", 2, "0")
 end), "join", "")))
 end end
-F[2677] = function(c) return function(_, x)
+F[2678] = function(c) return function(_, x)
 return G.rough(nil, __A({[0]=__A({[0]=40.6, 31.6, 0}, 3), __A({[0]=40.6, 58.6, 1}, 3), __A({[0]=10.2, 58.6, 2}, 3), __A({[0]=10.2, 31.6, 3}, 3)}, 4):flatMap(function(_, _p0)
 local a = _p0[0]
 local b = _p0[1]
@@ -1225,29 +1225,29 @@ end
 end)
 end), {step = 9, amp = 0.45, seed = __TRUNC(x)})
 end end
-F[2853] = function(c) return function(_, i, who)
+F[2854] = function(c) return function(_, i, who)
 local q = G.CLUBS[G.opt.clubs[i]]
 do
 return ("<button class=\"opt pick club\" data-a=\"club" .. __S(i) .. "\" style=\"--c:" .. __S(q.css) .. "\"><small>" .. __S(who) .. "</small>" .. __S(q.crest) .. "<b>" .. __S(q.name) .. "</b><span><i data-d=\"-1\">‹</i><i data-d=\"1\">›</i></span></button>")
 end
 end end
-F[2850] = function(c) return function(_, name, list)
+F[2851] = function(c) return function(_, name, list)
 return ("<div class=\"row\">" .. __S(__CM(list:map(function(_, _p0)
 local v = _p0[0]
 local t = _p0[1]
 return ("<button class=\"opt " .. __S((if ((G.opt[name] == v)) then "on" else "")) .. "\" data-s=\"" .. __S(name) .. ":" .. __S(v) .. "\" aria-pressed=\"" .. __S((G.opt[name] == v)) .. "\"><b>" .. __S(t) .. "</b></button>")
 end), "join", "")) .. "</div>")
 end end
-F[2855] = function(c) return function(_, i)
+F[2856] = function(c) return function(_, i)
 return G.CLUBS[G.opt.clubs[i]].name
 end end
-F[2861] = function(c) return function(_, n)
+F[2862] = function(c) return function(_, n)
 return (__S(G.TEAMS[n.team].name) .. " " .. __S(n.runs) .. " for " .. __S(n.wkts))
 end end
-F[2564] = function(c) return function(_, x)
+F[2565] = function(c) return function(_, x)
 return G.along(nil, G.EDGE2, x)
 end end
-F[2566] = function(c) return function(_, x, y)
+F[2567] = function(c) return function(_, x, y)
 local e = G.edge(nil, x)
 local k = ((y - e) / (G.PH - e))
 do
@@ -1313,7 +1313,7 @@ do
 return triangles
 end
 end end
-F[2674] = function(c) return function(_, P3, _p1)
+F[2675] = function(c) return function(_, P3, _p1)
 if _p1 == nil then
 _p1 = {}
 end
@@ -1355,7 +1355,7 @@ do
 return ((G.QuadraticBezierP0(nil, t, p0) + G.QuadraticBezierP1(nil, t, p1)) + G.QuadraticBezierP2(nil, t, p2))
 end
 end end
-F[2560] = function(c) return function(_, T, x)
+F[2561] = function(c) return function(_, T, x)
 local i = 0
 while (((i < (__L(T) - 2))) and ((x > T[(i + 1)][0]))) do
 i += 1
@@ -1366,7 +1366,7 @@ do
 return (a[1] + (((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0])))
 end
 end end
-F[2565] = function(c) return function(_, x)
+F[2566] = function(c) return function(_, x)
 return G.along(nil, G.FAR3, x)
 end end
 F[994] = function(c) return function(self, data, start2, end_, dim, clockwise)

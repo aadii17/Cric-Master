@@ -781,10 +781,10 @@ fn main_1() {
         let _e501 = s1_;
         warm = (smoothstep(-0.7f, -2.2f, _e495) * smoothstep(-10f, -7f, _e501));
         let _e515 = t;
-        sh = mix(vec3<f32>(0.0282f, 0.0231f, 0.0336f), vec3<f32>(0.067f, 0.048f, 0.0618f), vec3(smoothstep(0.12f, 0.62f, _e515)));
+        sh = mix(vec3<f32>(0.0294f, 0.0187f, 0.0261f), vec3<f32>(0.0733f, 0.0427f, 0.0472f), vec3(smoothstep(0.12f, 0.62f, _e515)));
         let _e520 = sh;
         let _e527 = t;
-        sh = mix(_e520, vec3<f32>(0.1473f, 0.0894f, 0.0955f), vec3(smoothstep(0.6f, 0.95f, _e527)));
+        sh = mix(_e520, vec3<f32>(0.1598f, 0.0857f, 0.0781f), vec3(smoothstep(0.6f, 0.95f, _e527)));
         let _e531 = sh;
         let _e532 = sh;
         let _e540 = tx;
@@ -794,10 +794,10 @@ fn main_1() {
         let _e558 = warm;
         sh = (_e551 * mix(vec3(1f), vec3<f32>(1.24f, 1.1f, 1.02f), vec3(_e558)));
         let _e572 = t;
-        li = mix(vec3<f32>(0.4587f, 0.1696f, 0.1099f), vec3<f32>(0.844f, 0.3547f, 0.2324f), vec3(smoothstep(0.08f, 0.42f, _e572)));
+        li = mix(vec3<f32>(0.3754f, 0.1118f, 0.0696f), vec3<f32>(0.611f, 0.2522f, 0.1714f), vec3(smoothstep(0.08f, 0.42f, _e572)));
         let _e577 = li;
         let _e584 = t;
-        li = mix(_e577, vec3<f32>(1.0697f, 0.6143f, 0.4213f), vec3(smoothstep(0.42f, 0.8f, _e584)));
+        li = mix(_e577, vec3<f32>(0.9055f, 0.4482f, 0.2968f), vec3(smoothstep(0.42f, 0.8f, _e584)));
         let _e588 = sh;
         let _e597 = t;
         let _e608 = t;

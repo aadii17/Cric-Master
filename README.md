@@ -33,6 +33,15 @@ Before a match, choose from four clubs (Gulls, Lanterns, Kites, Herons), who ope
 
 Other keys: `G` graphics detail and `K` controls (menus), `V` camera (batting and bowling each remember their own), `N` day or night, `M` sound, `C` arrows or WASD, `Esc` pause.
 
+## Rive edition
+
+The same game also runs in [Rive](https://rive.app), in the `rive` folder: same rules, grounds, characters, menus, controls and sound.
+
+1. Install the Rive command line tool once: <https://rive.app/docs/cli/getting-started>
+2. Double-click `rive/play.cmd`. The first start takes about ten seconds.
+
+The web edition is the source of both. After changing it, run `node rive/tools/all.mjs` to bring the Rive edition up to date; add `--ui` if menus or the scoreboard changed.
+
 ## Work on it
 
 ```

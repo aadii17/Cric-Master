@@ -1286,7 +1286,7 @@ end
 G.dusk = function(_, h)
 return G.want(nil, h, 0.3, 1)
 end
-F[2925] = function(c) return function(self, t)
+F[2926] = function(c) return function(self, t)
 W.requestAnimationFrame(nil, G.loop)
 if __T(G.hold) then
 G.t0 = t
@@ -1345,7 +1345,7 @@ do
 return G.cache:get(k)
 end
 end end
-F[2795] = function(c) return function(self)
+F[2796] = function(c) return function(self)
 if (((__T(G.replay) or ((G.mode == "demo"))) or ((G.sim.state == "over"))) or ((G.sim.state == "break"))) then
 do return end
 end
@@ -1457,7 +1457,7 @@ end
 end
 end
 end end
-F[2919] = function(c) return function(self)
+F[2920] = function(c) return function(self)
 local p = G.padList(nil)[0]
 if not __T(p) then
 do return end
@@ -1550,7 +1550,7 @@ G.padPrev = p.buttons:map(function(_, b)
 return b.pressed
 end)
 end end
-F[2898] = function(c) return function(self, s, keep)
+F[2899] = function(c) return function(self, s, keep)
 if (__T(G.intro) and ((s == "title"))) then
 s = "front"
 end
@@ -1584,14 +1584,14 @@ G.focus(nil, (if __T(keep) then math.min(G.sel, (__L(G.items) - 1)) else (if ((s
 G.held:clear()
 G.tapped:clear()
 end end
-F[2905] = function(c) return function(_)
+F[2906] = function(c) return function(_)
 local l = G.paint2.level
 G.lane.blades.geometry.instanceCount = __A({[0]=9000, 18000, 32000, 52000}, 4)[l]
 G.world.blades.geometry.instanceCount = __A({[0]=8000, 17000, 30000, 56000}, 4)[l]
 G.fx.motesOn = (l > 0)
 G.world.sun.castShadow = true
 end end
-F[2811] = function(c) return function(self, dt)
+F[2812] = function(c) return function(self, dt)
 if __T(G.intro) then
 G.clock += dt
 G.front:update((if __T(G.paused) then 0 else dt), (if (((G.input == "mouse")) or ((G.input == "keys"))) then G.mouse else nil))
@@ -1945,7 +1945,7 @@ do
 return x
 end
 end end
-F[2749] = function(c) return function(self, i)
+F[2750] = function(c) return function(self, i)
 local m = G.map(nil, i)
 local o = G.blankInput(nil)
 local on = function(_, c_)
@@ -2030,10 +2030,10 @@ end end
 F[1887] = function(c) return function(_)
 return {mx = 0, mz = 0, a = false, b = false, x = false, y = false, run = false, back = false}
 end end
-F[2735] = function(c) return function(_, id)
+F[2736] = function(c) return function(_, id)
 return W.document:getElementById(id)
 end end
-F[2791] = function(c) return function(self)
+F[2792] = function(c) return function(self)
 local w = G._S2(nil, "wipe")
 w.className = ""
 do
@@ -2043,7 +2043,7 @@ end
 end
 w.className = "go"
 end end
-F[2794] = function(c) return function(self, e, v)
+F[2795] = function(c) return function(self, e, v)
 if ((e.type == "release")) then
 e.kind = G.sim.kind
 G.kmh = e.kmh
@@ -2183,7 +2183,7 @@ G.world.hype = 1
 end
 end
 end end
-F[2761] = function(c) return function(_)
+F[2762] = function(c) return function(_)
 for _1, a in __ITER(__NEW(W.Set, __CAT(__LIST(G.avatars), __LIST(G.squad:values())))) do
 G.scene:remove(a.root)
 end
@@ -2209,7 +2209,7 @@ end)
 G.squad:clear()
 G.pair(nil)
 end end
-F[2783] = function(c) return function(self, i)
+F[2784] = function(c) return function(self, i)
 G.dress(nil, G.opt.clubs, G.opt.star)
 G.lesson = {i = i, won = 0}
 G.load(nil, G.LESSONS[i]:setup())
@@ -2220,7 +2220,7 @@ local _1 = G._S2(nil, "lesson")
 _1.className = ""
 end
 end end
-F[2738] = function(c) return function(_)
+F[2739] = function(c) return function(_)
 do
 W.localStorage:setItem("cric-master", W.JSON:stringify(G.opt))
 end

@@ -22,7 +22,6 @@ var<private> viewMatrix: mat4x4<f32>;
 var<private> uBend: vec2<f32>;
 var<private> diffuse: vec3<f32>;
 var<private> opacity: f32;
-var<private> vColor_1: vec4<f32>;
 var<private> pc_fragColor: vec4<f32>;
 
 fn asinh_(x: f32) -> f32 {
@@ -60,19 +59,19 @@ fn LinearTransferOETF(value: vec4<f32>) -> vec4<f32> {
     var value_1: vec4<f32>;
 
     value_1 = value;
-    let _e13 = value_1;
-    return _e13;
+    let _e12 = value_1;
+    return _e12;
 }
 
 fn linearToOutputTexel(value_2: vec4<f32>) -> vec4<f32> {
     var value_3: vec4<f32>;
 
     value_3 = value_2;
-    let _e13 = value_3;
-    let _e31 = (_e13.xyz * mat3x3<f32>(vec3<f32>(1f, -0f, -0f), vec3<f32>(-0f, 1f, 0f), vec3<f32>(0f, 0f, 1f)));
-    let _e32 = value_3;
-    let _e38 = LinearTransferOETF(vec4<f32>(_e31.x, _e31.y, _e31.z, _e32.w));
-    return _e38;
+    let _e12 = value_3;
+    let _e30 = (_e12.xyz * mat3x3<f32>(vec3<f32>(1f, -0f, -0f), vec3<f32>(-0f, 1f, 0f), vec3<f32>(0f, 0f, 1f)));
+    let _e31 = value_3;
+    let _e37 = LinearTransferOETF(vec4<f32>(_e30.x, _e30.y, _e30.z, _e31.w));
+    return _e37;
 }
 
 fn main_1() {
@@ -81,42 +80,38 @@ fn main_1() {
     var reflectedLight: ReflectedLight = ReflectedLight(vec3(0f), vec3(0f), vec3(0f), vec3(0f));
     var outgoingLight: vec3<f32>;
 
-    let _e11 = diffuse;
-    let _e12 = opacity;
-    diffuseColor = vec4<f32>(_e11.x, _e11.y, _e11.z, _e12);
-    let _e18 = diffuseColor;
-    let _e19 = vColor_1;
-    diffuseColor = (_e18 * _e19);
+    let _e10 = diffuse;
+    let _e11 = opacity;
+    diffuseColor = vec4<f32>(_e10.x, _e10.y, _e10.z, _e11);
     specularStrength = 1f;
-    let _e34 = reflectedLight;
-    reflectedLight.indirectDiffuse = (_e34.indirectDiffuse + vec3(1f));
-    let _e40 = reflectedLight;
-    let _e42 = diffuseColor;
-    reflectedLight.indirectDiffuse = (_e40.indirectDiffuse * _e42.xyz);
-    let _e45 = reflectedLight;
-    outgoingLight = _e45.indirectDiffuse;
-    let _e48 = outgoingLight;
-    let _e49 = diffuseColor;
-    pc_fragColor = vec4<f32>(_e48.x, _e48.y, _e48.z, _e49.w);
-    let _e55 = pc_fragColor;
-    let _e56 = linearToOutputTexel(_e55);
-    pc_fragColor = _e56;
+    let _e30 = reflectedLight;
+    reflectedLight.indirectDiffuse = (_e30.indirectDiffuse + vec3(1f));
+    let _e36 = reflectedLight;
+    let _e38 = diffuseColor;
+    reflectedLight.indirectDiffuse = (_e36.indirectDiffuse * _e38.xyz);
+    let _e41 = reflectedLight;
+    outgoingLight = _e41.indirectDiffuse;
+    let _e44 = outgoingLight;
+    let _e45 = diffuseColor;
+    pc_fragColor = vec4<f32>(_e44.x, _e44.y, _e44.z, _e45.w);
+    let _e51 = pc_fragColor;
+    let _e52 = linearToOutputTexel(_e51);
+    pc_fragColor = _e52;
     return;
 }
 
 fn main_2() {
-    let _e13 = global.u[17];
-    diffuse = _e13.xyz;
-    let _e17 = global.u[17];
-    opacity = _e17.w;
+    let _e12 = global.u[17];
+    diffuse = _e12.xyz;
+    let _e16 = global.u[17];
+    opacity = _e16.w;
     main_1();
     return;
 }
 
 @fragment
-fn main(@location(0) vColor: vec4<f32>) -> FragmentOutput {
-    vColor_1 = vColor;
+fn main() -> FragmentOutput {
     main_2();
-    let _e23 = pc_fragColor;
-    return FragmentOutput(_e23);
+    let _e19 = pc_fragColor;
+    return FragmentOutput(_e19);
 }

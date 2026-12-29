@@ -33,7 +33,7 @@ local function parse(e, h)
 		else
 			local q = a + 1 local s, z = string.find(h, "^[%w%-]+", q) local x = make(string.lower(string.sub(h, s, z))) q = z + 1 local shut = false
 			-- cells and list items close the one before them
-			if x.tag == "td" or x.tag == "th" then while at ~= e and at.tag ~= "tr" do at = at.up end elseif x.tag == "tr" then while at ~= e and at.tag ~= "table" do at = at.up end elseif x.tag == "li" then local u = at while u ~= e and u.tag ~= "ul" do u = u.up end if u.tag == "ul" then at = u end end
+			if x.tag == "td" or x.tag == "th" then while at ~= e and at.tag ~= "tr" do at = at.up end elseif x.tag == "tr" then while at ~= e and at.tag ~= "table" do at = at.up end if at.tag == "table" then local b = at.kids[#at.kids] if not b or b.tag ~= "tbody" then b = make("tbody") rawset(b, "up", at) at.kids[#at.kids + 1] = b end at = b end elseif x.tag == "li" then local u = at while u ~= e and u.tag ~= "ul" do u = u.up end if u.tag == "ul" then at = u end end
 			while true do
 				local _, w = string.find(h, "^%s*", q) q = w + 1 local c = string.sub(h, q, q) if c == ">" then q += 1 break elseif c == "/" then shut = true q += 1 elseif c == "" then break
 				else local s1, e1 = string.find(h, "^[%w%-:@]+", q) if not s1 then q += 1 else local k, v = string.sub(h, s1, e1), "" q = e1 + 1 if string.sub(h, q, q) == "=" then local d = string.sub(h, q + 1, q + 1) if d == '"' or d == "'" then local z2 = string.find(h, d, q + 2, true) or n v = string.sub(h, q + 2, z2 - 1) q = z2 + 1 else local s2, z2 = string.find(h, "^[^%s>]+", q + 1) v = string.sub(h, s2, z2) q = z2 + 1 end end

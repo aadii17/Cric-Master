@@ -1,25 +1,25 @@
 struct UBO {
-    u: array<vec4<f32>, 10>,
+    u: array<vec4<f32>, 13>,
 }
 
 struct VertexOutput {
-    @location(0) a: f32,
-    @location(1) pc: vec2<f32>,
+    @location(0) u: vec2<f32>,
+    @location(1) b: vec2<f32>,
     @builtin(position) gl_Position: vec4<f32>,
 }
 
 @group(0) @binding(0)
 var<uniform> global: UBO;
+var<private> modelMatrix: mat4x4<f32>;
 var<private> projectionMatrix: mat4x4<f32>;
 var<private> viewMatrix: mat4x4<f32>;
-var<private> t: f32;
-var<private> c: vec3<f32>;
-var<private> k: f32;
+var<private> uBend: vec2<f32>;
+var<private> uDusk: f32;
 var<private> position_1: vec3<f32>;
-var<private> a: f32;
-var<private> pc: vec2<f32>;
-var<private> ps: f32;
-var<private> gl_VertexIndex_1: u32;
+var<private> q_1: vec2<f32>;
+var<private> a_1: vec2<f32>;
+var<private> u_1: vec2<f32>;
+var<private> b: vec2<f32>;
 var<private> gl_Position: vec4<f32>;
 
 fn asinh_(x: f32) -> f32 {
@@ -53,71 +53,55 @@ fn modf_(x_2: f32, i: ptr<function, f32>) -> f32 {
     return (_e12 - _e13);
 }
 
-fn main_1() {
-    var w: vec3<f32>;
-    var v: vec4<f32>;
-    var d: f32;
-    var local: f32;
-    var local_1: f32;
+fn bendAt(x_4: f32) -> f32 {
+    var x_5: f32;
+    var u: f32;
 
-    let _e11 = position_1;
-    let _e12 = t;
-    let _e15 = t;
+    x_5 = x_4;
+    let _e14 = x_5;
+    let _e15 = uBend;
+    u = ((_e14 - _e15.x) - 4f);
+    let _e21 = uBend;
+    let _e25 = u;
+    let _e26 = u;
+    let _e27 = u;
+    return ((_e21.y * 0.0535f) * (_e25 + sqrt(((_e26 * _e27) + 16f))));
+}
+
+fn main_1() {
+    var w: vec4<f32>;
+    var v: vec4<f32>;
+
+    let _e12 = q_1;
+    u_1 = (normalize(_e12) * 1.41421f);
+    let _e16 = a_1;
+    b = _e16;
+    let _e17 = modelMatrix;
     let _e18 = position_1;
-    let _e24 = t;
-    w = (_e11 + vec3<f32>((_e12 * 0.35f), (sin(((_e15 * 0.5f) + _e18.z)) * 0.4f), (_e24 * 0.12f)));
-    let _e30 = w;
-    let _e31 = c;
-    let _e35 = ((_e30 - _e31) + vec3(8f));
-    let _e37 = vec3(16f);
-    let _e45 = c;
-    w = (((_e35 - (floor((_e35 / _e37)) * _e37)) - vec3(8f)) + _e45);
-    let _e48 = w;
-    w.y = max(_e48.y, 0.15f);
-    let _e52 = viewMatrix;
-    let _e53 = w;
-    v = (_e52 * vec4<f32>(_e53.x, _e53.y, _e53.z, 1f));
-    let _e61 = v;
-    d = -(_e61.z);
-    let _e67 = d;
-    let _e71 = d;
-    let _e76 = t;
-    let _e79 = position_1;
-    a = ((smoothstep(1f, 3f, _e67) * smoothstep(9f, 6f, _e71)) * (0.35f + (0.65f * abs(sin(((_e76 * 0.9f) + (_e79.x * 3f)))))));
-    let _e90 = gl_VertexIndex_1;
-    let _e94 = gl_VertexIndex_1;
-    let _e99 = gl_VertexIndex_1;
-    if (((_e90 == 1u) || (_e94 == 2u)) || (_e99 == 4u)) {
-        local = 1f;
-    } else {
-        local = 0f;
-    }
-    let _e107 = local;
-    let _e108 = gl_VertexIndex_1;
-    let _e112 = gl_VertexIndex_1;
-    let _e117 = gl_VertexIndex_1;
-    if (((_e108 == 2u) || (_e112 == 4u)) || (_e117 == 5u)) {
-        local_1 = 1f;
-    } else {
-        local_1 = 0f;
-    }
-    let _e125 = local_1;
-    pc = vec2<f32>(_e107, _e125);
-    let _e129 = d;
-    ps = min(7f, (26f / max(_e129, 0.5f)));
-    let _e135 = projectionMatrix;
-    let _e136 = v;
-    gl_Position = (_e135 * _e136);
-    let _e138 = gl_Position;
-    let _e140 = gl_Position;
-    let _e142 = pc;
-    let _e152 = projectionMatrix[0][0];
-    let _e157 = projectionMatrix[1][1];
-    let _e162 = ps;
-    let _e167 = gl_Position;
-    let _e170 = (_e140.xy + ((((((_e142 * 2f) - vec2(1f)) * vec2<f32>((_e152 / _e157), 1f)) * _e162) / vec2(882f)) * _e167.w));
-    gl_Position.x = _e170.x;
-    gl_Position.y = _e170.y;
+    w = (_e17 * vec4<f32>(_e18.x, _e18.y, _e18.z, 1f));
+    let _e27 = b;
+    let _e31 = w;
+    let _e33 = uBend;
+    b.x = (_e27.x * smoothstep(47f, 44f, (_e31.x - _e33.x)));
+    let _e39 = w;
+    let _e41 = w;
+    let _e43 = bendAt(_e41.x);
+    w.z = (_e39.z - _e43);
+    let _e45 = viewMatrix;
+    let _e46 = w;
+    v = (_e45 * _e46);
+    let _e49 = v;
+    let _e51 = v;
+    let _e53 = q_1;
+    let _e54 = (_e51.xy + _e53);
+    v.x = _e54.x;
+    v.y = _e54.y;
+    let _e60 = v;
+    let _e62 = b;
+    v.z = (_e60.z + _e62.y);
+    let _e66 = projectionMatrix;
+    let _e67 = v;
+    gl_Position = (_e66 * _e67);
     return;
 }
 
@@ -126,30 +110,34 @@ fn main_2() {
     let _e18 = global.u[1];
     let _e21 = global.u[2];
     let _e24 = global.u[3];
-    projectionMatrix = mat4x4<f32>(vec4<f32>(_e15.x, _e15.y, _e15.z, _e15.w), vec4<f32>(_e18.x, _e18.y, _e18.z, _e18.w), vec4<f32>(_e21.x, _e21.y, _e21.z, _e21.w), vec4<f32>(_e24.x, _e24.y, _e24.z, _e24.w));
+    modelMatrix = mat4x4<f32>(vec4<f32>(_e15.x, _e15.y, _e15.z, _e15.w), vec4<f32>(_e18.x, _e18.y, _e18.z, _e18.w), vec4<f32>(_e21.x, _e21.y, _e21.z, _e21.w), vec4<f32>(_e24.x, _e24.y, _e24.z, _e24.w));
     let _e48 = global.u[4];
     let _e51 = global.u[5];
     let _e54 = global.u[6];
     let _e57 = global.u[7];
-    viewMatrix = mat4x4<f32>(vec4<f32>(_e48.x, _e48.y, _e48.z, _e48.w), vec4<f32>(_e51.x, _e51.y, _e51.z, _e51.w), vec4<f32>(_e54.x, _e54.y, _e54.z, _e54.w), vec4<f32>(_e57.x, _e57.y, _e57.z, _e57.w));
+    projectionMatrix = mat4x4<f32>(vec4<f32>(_e48.x, _e48.y, _e48.z, _e48.w), vec4<f32>(_e51.x, _e51.y, _e51.z, _e51.w), vec4<f32>(_e54.x, _e54.y, _e54.z, _e54.w), vec4<f32>(_e57.x, _e57.y, _e57.z, _e57.w));
     let _e81 = global.u[8];
-    t = _e81.x;
-    let _e85 = global.u[9];
-    c = _e85.xyz;
+    let _e84 = global.u[9];
+    let _e87 = global.u[10];
+    let _e90 = global.u[11];
+    viewMatrix = mat4x4<f32>(vec4<f32>(_e81.x, _e81.y, _e81.z, _e81.w), vec4<f32>(_e84.x, _e84.y, _e84.z, _e84.w), vec4<f32>(_e87.x, _e87.y, _e87.z, _e87.w), vec4<f32>(_e90.x, _e90.y, _e90.z, _e90.w));
+    let _e114 = global.u[12];
+    uBend = _e114.xy;
     main_1();
-    let _e88 = gl_Position;
-    let _e90 = gl_Position;
-    gl_Position.z = ((_e88.z + _e90.w) * 0.5f);
+    let _e117 = gl_Position;
+    let _e119 = gl_Position;
+    gl_Position.z = ((_e117.z + _e119.w) * 0.5f);
     return;
 }
 
 @vertex
-fn main(@location(0) position: vec3<f32>, @builtin(vertex_index) gl_VertexIndex: u32) -> VertexOutput {
+fn main(@location(0) position: vec3<f32>, @location(1) q: vec2<f32>, @location(2) a: vec2<f32>) -> VertexOutput {
     position_1 = position;
-    gl_VertexIndex_1 = gl_VertexIndex;
+    q_1 = q;
+    a_1 = a;
     main_2();
-    let _e25 = a;
-    let _e27 = pc;
-    let _e29 = gl_Position;
-    return VertexOutput(_e25, _e27, _e29);
+    let _e29 = u_1;
+    let _e31 = b;
+    let _e33 = gl_Position;
+    return VertexOutput(_e29, _e31, _e33);
 }

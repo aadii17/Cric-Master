@@ -1304,6 +1304,22 @@ G.M1:makeBasis(x, y, z)
 G.Q1:setFromRotationMatrix(G.M1)
 a[3].quaternion:copy(a[0].quaternion):multiply(a[1].quaternion):invert():multiply(G.Q1)
 end
+G.Avatar.grasp = function(self, a, P3, X, pole)
+local s = a[2]
+local x = G.G1:copy(X):normalize()
+local F2 = G.G2:copy(P3):sub(a[0].position)
+do
+for i = 0, 1 do
+local y = G.G3:copy(F2):addScaledVector(x, (-F2:dot(x))):normalize():negate()
+local z = G.G4:copy(x):cross(y)
+G.M1:makeBasis(x, y, z)
+self:reach(a, G.G5:copy(P3):addScaledVector(y, 0.064):addScaledVector(z, (s * 0.022)), pole)
+F2:copy(G.T5)
+end
+end
+G.Q1:setFromRotationMatrix(G.M1)
+a[3].quaternion:copy(a[0].quaternion):multiply(a[1].quaternion):invert():multiply(G.Q1)
+end
 G.Avatar.hold = function(self, H2, D, N3)
 local y = G.T6:copy(D):normalize():negate()
 local x = G.T7:copy(N3):addScaledVector(y, (-N3:dot(y))):normalize()
@@ -2500,19 +2516,6 @@ end
 self.samples = source.samples
 do
 return self
-end
-end
-G.RenderTarget.dispose = function(self)
-self:dispatchEvent({type = "dispose"})
-end
-G.Color.equals = function(self, c_)
-do
-return ((((c_.r == self.r)) and ((c_.g == self.g))) and ((c_.b == self.b)))
-end
-end
-G.Vector3.setLength = function(self, length)
-do
-return self:normalize():multiplyScalar(length)
 end
 end
 return {}

@@ -53,8 +53,8 @@ const plate = (pts, d = 0) => { const s = new THREE.Shape(pts.map(p => new THREE
 // ---------- the ground: slabs, kerbs, verge, road, pavement
 const EDGE = [-2.15, 0.78], WIDE = EDGE[1] - EDGE[0], TILE = 5.12; // the path runs between these two lines; one picture of slabs covers TILE metres of it
 const slabs = () => { const t = picture(2048, 1088, (g, w, h) => { // red: tone of the stone, green: seams, blue: brown or purple
-  g.fillStyle = 'rgb(60,255,120)'; g.fillRect(0, 0, w, h); const R = 5, n = 12, rh = h / R, q = w / n;
-  for (let r = 0; r < R; r++) for (let i = 0; i < n; i++) { const x = i * q, one = rnd(), v = 84 + one * 92 | 0, b = 40 + rnd() * 180 | 0; for (const dx of x + q > w ? [0, -w] : [0]) {
+  g.fillStyle = 'rgb(60,255,120)'; g.fillRect(0, 0, w, h); const R = 7, n = 14, rh = h / R, q = w / n;
+  for (let r = 0; r < R; r++) for (let i = 0; i < n; i++) { const x = (i + (r % 2) * 0.5) * q, one = rnd(), v = 84 + one * 92 | 0, b = 40 + rnd() * 180 | 0; for (const dx of x + q > w ? [0, -w] : [0]) {
     let sd = r * 31 + i * 17 + 5; const rr = () => { sd = (sd * 16807) % 2147483647; return (sd % 1000) / 1000; }; g.save(); g.translate(x + dx, r * rh); g.fillStyle = `rgb(${v},0,${b})`; g.beginPath(); { const k = () => 2 + rr() * 2.4; g.moveTo(k() + 4, k()); g.quadraticCurveTo(q / 2, k(), q - k() - 4, k()); g.lineTo(q - k(), k() + 4); g.quadraticCurveTo(q - k(), rh / 2, q - k(), rh - k() - 4); g.lineTo(q - k() - 4, rh - k()); g.quadraticCurveTo(q / 2, rh - k(), k() + 4, rh - k()); g.lineTo(k(), rh - k() - 4); g.quadraticCurveTo(k(), rh / 2, k(), k() + 4); g.closePath(); } g.fill(); g.clip();
     for (let k = 0; k < 34; k++) { const c = k % 3; g.fillStyle = c === 0 ? 'rgba(255,0,150,.06)' : c === 1 ? 'rgba(0,0,60,.08)' : 'rgba(150,0,220,.05)'; g.beginPath(); g.ellipse(rr() * q, rr() * rh, 10 + rr() * 46, 5 + rr() * 24, rr() * 3, 0, 7); g.fill(); }
     g.strokeStyle = 'rgba(255,0,170,.3)'; g.lineWidth = 4; g.beginPath(); g.moveTo(6, rh - 8); g.lineTo(6, 6); g.lineTo(q - 8, 6); g.stroke(); g.strokeStyle = 'rgba(20,0,120,.34)'; g.beginPath(); g.moveTo(q - 6, 8); g.lineTo(q - 6, rh - 6); g.lineTo(8, rh - 6); g.stroke();
@@ -68,8 +68,8 @@ function pathMat(duskU) {
     float shd=clamp(directLight.color.g/max(directionalLights[0].color.g,.001),0.,1.), sun=openL, kerb=vColor.r, top=vColor.g; vec3 vd=normalize(vViewPosition), wp=transpose(mat3(viewMatrix))*(-vViewPosition)+cameraPosition; float gz=1.-abs(dot(vd,normal)),dist=length(vViewPosition); vec3 rd=reflect(normalize(wp-cameraPosition),vec3(0.,1.,0.)); wp.z+=bendAt(wp.x);
     float br=texture2D(uShadeMap,wp.xz/vec2(2.3,1.7)).b, wide=texture2D(uShadeMap,wp.xz/vec2(9.,5.)+.2).r, t=clamp(tx.r*1.15+(br-.5)*.34+(wide-.5)*.4-.04,0.,1.);
     float s1=mod(wp.x,51.2)-8.,warm=smoothstep(-.7,-2.2,s1)*smoothstep(-10.,-7.,s1); // the shop warms this end of the path
-    vec3 sh=mix(${H3('#2f2c42')},${H3('#4a4159')},smoothstep(.12,.62,t)); sh=mix(sh,${H3('#6f5a6c')},smoothstep(.6,.95,t)); sh=mix(sh,sh*vec3(.88,.94,1.22),smoothstep(.35,.7,tx.b)*.6*(1.-warm)); sh*=mix(vec3(1.),vec3(1.24,1.1,1.02),warm);
-    vec3 li=mix(${H3('#c77f68')},${H3('#f6b18c')},smoothstep(.08,.42,t)); li=mix(li,${H3('#ffdcb4')},smoothstep(.42,.8,t));
+    vec3 sh=mix(${H3('#30273a')},${H3('#4d3d4e')},smoothstep(.12,.62,t)); sh=mix(sh,${H3('#735862')},smoothstep(.6,.95,t)); sh=mix(sh,sh*vec3(.88,.94,1.22),smoothstep(.35,.7,tx.b)*.6*(1.-warm)); sh*=mix(vec3(1.),vec3(1.24,1.1,1.02),warm);
+    vec3 li=mix(${H3('#b06655')},${H3('#e59a7c')},smoothstep(.08,.42,t)); li=mix(li,${H3('#f9c39c')},smoothstep(.42,.8,t));
     sh=mix(sh,mix(mix(${H3('#403c50')},${H3('#605969')},t),mix(${H3('#7d6a77')},${H3('#b3959a')},t),top),kerb); li=mix(li,mix(${H3('#b88b80')},${H3('#f4cbae')},top),kerb);
     float far=smoothstep(10.,30.,dist); sh=mix(sh,${H3('#8d6d84')},smoothstep(8.,30.,dist)*.6); li=mix(li,${H3('#f7a592')},far*.6); // the pink of the sky lies on the stones further off
     float hole=1.-(1.-shd)*mix(.5,1.,sun); vec3 c=mix(sh*mix(vec3(.5,.52,.66),vec3(1.),shd),li,sun*shd);

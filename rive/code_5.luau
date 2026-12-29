@@ -5,6 +5,19 @@
 local rt = require("rt")
 local G, F, W = rt.G, rt.F, rt.W
 local __T, __S, __N, __L, __A, __SET, __UNP, __CAT, __LIST, __ASSIGN, __NEW, __CM, __ITER, __ROUND, __HYPOT, __TRUNC, __IMUL, __MOD, __TYPE, __CTOR, __RE, __BIND, __KEYS, __SHL, __SHR, __USHR, __BAND, __BOR, __BXOR, __IN, __PACK, __CLASS, __ACC, __PROP, __EXT, __IS, __OMIT = rt.T, rt.S, rt.N, rt.L, rt.A, rt.SET, rt.UNP, rt.CAT, rt.LIST, rt.ASSIGN, rt.NEW, rt.CM, rt.ITER, rt.ROUND, rt.HYPOT, rt.TRUNC, rt.IMUL, rt.MOD, rt.TYPE, rt.CTOR, rt.RE, rt.BIND, rt.KEYS, rt.SHL, rt.SHR, rt.USHR, rt.BAND, rt.BOR, rt.BXOR, rt.IN, rt.PACK, rt.CLASS, rt.ACC, rt.PROP, rt.EXT, rt.IS, rt.OMIT
+G.RenderTarget.dispose = function(self)
+self:dispatchEvent({type = "dispose"})
+end
+G.Color.equals = function(self, c_)
+do
+return ((((c_.r == self.r)) and ((c_.g == self.g))) and ((c_.b == self.b)))
+end
+end
+G.Vector3.setLength = function(self, length)
+do
+return self:normalize():multiplyScalar(length)
+end
+end
 G.Vector3.setFromMatrixColumn = function(self, m, index)
 do
 return self:fromArray(m.elements, (index * 4))
@@ -128,22 +141,6 @@ self.quaternion:multiply(G._q1)
 do
 return self
 end
-end
-G.Avatar.grasp = function(self, a, P3, X, pole)
-local s = a[2]
-local x = G.G1:copy(X):normalize()
-local F2 = G.G2:copy(P3):sub(a[0].position)
-do
-for i = 0, 1 do
-local y = G.G3:copy(F2):addScaledVector(x, (-F2:dot(x))):normalize():negate()
-local z = G.G4:copy(x):cross(y)
-G.M1:makeBasis(x, y, z)
-self:reach(a, G.G5:copy(P3):addScaledVector(y, 0.064):addScaledVector(z, (s * 0.022)), pole)
-F2:copy(G.T5)
-end
-end
-G.Q1:setFromRotationMatrix(G.M1)
-a[3].quaternion:copy(a[0].quaternion):multiply(a[1].quaternion):invert():multiply(G.Q1)
 end
 G.Front.ground = function(self)
 local P3 = __A({}, 0)

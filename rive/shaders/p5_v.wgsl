@@ -90,7 +90,7 @@ fn main_1() {
     ppm = ((_e31 * 441f) / max(-(_e34.z), 0.1f));
     let _e45 = ppm;
     let _e48 = ppm;
-    iw = (mix(1.05f, 1.95f, smoothstep(16f, 150f, _e45)) / _e48);
+    iw = (mix(0.95f, 1.35f, smoothstep(16f, 150f, _e45)) / _e48);
     let _e51 = transformed;
     let _e52 = normal_1;
     let _e54 = iw;

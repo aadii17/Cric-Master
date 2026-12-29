@@ -8,8 +8,8 @@ const cache = new Map(); export const paint = c => { const k = typeof c === 'str
 export const look = { uLit: { value: new THREE.Vector3(1, 1, 1) }, uShd: { value: new THREE.Vector3(1, 1, 1) }, uRimC: { value: new THREE.Vector3(1, 0.86, 0.6) }, uRim: { value: 0.6 } };
 
 // Outline: the same width on screen near and far, a little finer on small figures.
-export const ink = new THREE.MeshBasicMaterial({ side: THREE.BackSide }); ink.color.setRGB(...want('#1b151c'));
-const WIDE = 'vec4 iq=modelViewMatrix*vec4(transformed,1.); float ppm=projectionMatrix[1][1]*441./max(-iq.z,.1); float iw=mix(1.05,1.95,smoothstep(16.,150.,ppm))/ppm; transformed+=NRM*iw/length(modelViewMatrix[0].xyz);';
+export const ink = new THREE.MeshBasicMaterial({ side: THREE.BackSide }); ink.color.setRGB(...want('#24171b'));
+const WIDE = 'vec4 iq=modelViewMatrix*vec4(transformed,1.); float ppm=projectionMatrix[1][1]*441./max(-iq.z,.1); float iw=mix(.95,1.35,smoothstep(16.,150.,ppm))/ppm; transformed+=NRM*iw/length(modelViewMatrix[0].xyz);';
 ink.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#ifdef USE_SKINNING\n' + WIDE.replace('NRM', 'normalize(objectNormal)') + '\n#else\n' + WIDE.replace('NRM', 'normalize(normal)') + '\n#endif\n#include <project_vertex>\n vec4 ib=projectionMatrix*vec4(mvPosition.xy,mvPosition.z-iw*1.15,1.); gl_Position.z=ib.z/ib.w*gl_Position.w;'); };
 export const inkOf = g => new THREE.Mesh(g, ink);
 // gives a plain geometry the attributes this paint reads: one colour, and how much it shines
@@ -20,11 +20,11 @@ const CEL = THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color 
 const SHADE = `
 #if NUM_DIR_LIGHTS > 0
 {
-	vec3 cn=normal, cv=normalize(vViewPosition), sd=directionalLights[0].direction, cl=normalize(sd+vec3(0.,.12,.85-.36*uLane)), b=diffuseColor.rgb; if(cGl>.9) cl=normalize(sd+vec3(0.,.1,.42));
+	vec3 cn=normal, cv=normalize(vViewPosition), sd=directionalLights[0].direction, cl=normalize(sd+vec3(0.,.12+.1*uLane,.85-.5*uLane)), b=diffuseColor.rgb; if(cGl>.9) cl=normalize(sd+vec3(0.,.1,.42));
 	float nl=dot(cn,cl), vis=min(mix(1.,clamp(directLight.color.g/max(directionalLights[0].color.g*max(openL,.05),1e-4),0.,1.),smoothstep(.02,.3,dot(cn,sd))),mix(.1,1.,openL)), shiny=step(.9,cGl), edge=mix(.2+(1.-smoothstep(.35,.95,cAo))*.4,.5,shiny), sf=mix(.085,.05,shiny), skin=step(-.75,cGl)*step(cGl,-.25), hair=step(.15,cGl)*step(cGl,.22);
 	float k=smoothstep(edge-sf,edge+sf,nl)*smoothstep(.2,.75,vis), wood=step(.25,cGl)*step(cGl,.35), warm=smoothstep(.05,.6,(b.r-b.b)/max(max(b.r,b.b),1e-3)), up=cn.y*.5+.5, top=max(b.r,max(b.g,b.b)), pale=smoothstep(.5,.78,min(b.r,min(b.g,b.b))/max(top,1e-3))*smoothstep(.25,.6,top);
-	vec3 sh=(b*mix(mix(vec3(.35,.385,.45),vec3(.6,.44,.37),warm),vec3(.6,.56,.7),pale)+.0025)*uShd*mix(mix(.8,.92,pale),1.14,up)*mix(mix(.5,.66,pale),1.,smoothstep(.1,.85,cAo))*mix(vec3(1.),vec3(.62,.6,.72),hair*uLane), li=b*uLit*(.94+.1*nl)*mix(vec3(.5,.48,.52),vec3(1.),smoothstep(.12,.62,cAo));
-	k=max(k,max(wood*.72,max(cFace,skin)*.6)); vec3 c=mix(sh,li,k); float fr=1.-abs(dot(cv,cn)), rm=smoothstep(.56-.05*uLane,.74-.07*uLane,fr)*smoothstep(-.05,.3,dot(cn,sd))*mix(smoothstep(.2,.7,vis),1.,uLane)*mix(smoothstep(.4,.8,cAo),1.,uLane*.7); c=mix(c,b*1.3*uLit+uRimC*mix(.2,.7,uLane),rm*uRim); // on the evening street the low sun draws a warm line down that side of everybody
+	vec3 sh=(b*mix(mix(vec3(.35,.385,.45),vec3(.6,.44,.37),warm),vec3(.64,.6,.66),pale)+.0025)*uShd*mix(mix(.8,.92,pale),1.14,up)*mix(mix(.5,.66,pale),1.,smoothstep(.1,.85,cAo))*mix(vec3(1.),vec3(.62,.6,.72),hair*uLane), li=b*uLit*(.94+.1*nl)*mix(vec3(.5,.48,.52),vec3(1.),smoothstep(.12,.62,cAo));
+	k=max(k,max(wood*.72,max(cFace,skin)*.6)); vec3 c=mix(sh,li,k); float fr=1.-abs(dot(cv,cn)), rm=smoothstep(.56-.05*uLane,.74-.07*uLane,fr)*smoothstep(-.05,.3,dot(cn,sd))*mix(smoothstep(.2,.7,vis),1.,uLane)*mix(smoothstep(.4,.8,cAo),1.,uLane*.7); c=mix(c,b*1.3*uLit+uRimC*mix(.2,.34,uLane)*(1.-hair*.7),rm*uRim*(1.-.45*uLane)); // on the evening street the low sun draws a warm line down that side of everybody
 	if(cGl>.05){ float sp=dot(cn,normalize(cl+cv)); c+=(b*b/max(max(b.r,max(b.g,b.b)),1e-3)*.34*smoothstep(.62,.97,sp)*shiny+uRimC*(b*.5+.16)*smoothstep(.972,.999,sp)*mix(.3,.5,shiny))*min(cGl,1.)*smoothstep(.15,.6,vis); }
 	outgoingLight=c+lampL;
 }

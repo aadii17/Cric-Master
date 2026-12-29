@@ -12,7 +12,6 @@ var<uniform> global: UBO;
 var<private> modelViewMatrix: mat4x4<f32>;
 var<private> projectionMatrix: mat4x4<f32>;
 var<private> u_1: vec2<f32>;
-var<private> s_1: f32;
 var<private> pc_fragColor: vec4<f32>;
 var<private> dist: vec4<f32>;
 var<private> gl_FragCoord_1: vec4<f32>;
@@ -49,56 +48,43 @@ fn modf_(x_2: f32, i: ptr<function, f32>) -> f32 {
 }
 
 fn main_1() {
-    var d: f32;
+    var q: vec2<f32>;
     var a: f32;
     var c: vec3<f32>;
 
-    let _e8 = u_1;
-    d = length((_e8 * vec2<f32>(1f, 1.06f)));
-    let _e17 = s_1;
-    if (_e17 > 100f) {
-        {
-            let _e20 = d;
-            let _e22 = d;
-            let _e29 = d;
-            a = ((exp(((-(_e20) * _e22) / 2300f)) * 0.26f) + (exp((-(_e29) / 62f)) * 0.08f));
-            let _e37 = a;
-            let _e40 = d;
-            a = (_e37 * smoothstep(165f, 90f, _e40));
-            c = vec3<f32>(1f, 0.624f, 0.4233f);
-        }
-    } else {
-        {
-            let _e49 = d;
-            let _e51 = d;
-            let _e64 = d;
-            a = max(smoothstep(11.6f, 8.4f, _e49), ((exp((-(max((_e51 - 9f), 0f)) / 3.4f)) * 0.42f) * smoothstep(27f, 16f, _e64)));
-            let _e78 = d;
-            c = mix(vec3<f32>(1f, 0.5776f, 0.2789f), vec3<f32>(1.08f, 1.06f, 0.99f), vec3(smoothstep(13.5f, 9f, _e78)));
-        }
-    }
-    let _e82 = c;
-    let _e83 = a;
-    let _e84 = (_e82 * _e83);
-    let _e85 = a;
-    pc_fragColor = vec4<f32>(_e84.x, _e84.y, _e84.z, (_e85 * 0.72f));
+    let _e7 = u_1;
+    let _e11 = u_1;
+    let _e16 = u_1;
+    let _e20 = u_1;
+    q = vec2<f32>(((_e7.x * 0.9f) + (_e11.y * 0.42f)), ((_e16.y * 0.9f) - (_e20.x * 0.42f)));
+    let _e27 = q;
+    let _e29 = q;
+    let _e34 = q;
+    let _e36 = q;
+    a = exp(-((((_e27.x * _e29.x) * 0.0035f) + ((_e34.y * _e36.y) * 0.0052f))));
+    let _e55 = a;
+    c = mix(vec3<f32>(1f, 0.3231f, 0.0976f), vec3<f32>(1f, 0.9216f, 0.6867f), vec3(smoothstep(0.25f, 0.75f, _e55)));
+    let _e60 = c;
+    let _e61 = a;
+    let _e62 = (_e60 * _e61);
+    let _e63 = a;
+    pc_fragColor = vec4<f32>(_e62.x, _e62.y, _e62.z, (_e63 * 0.9f));
     return;
 }
 
 fn main_2() {
     main_1();
-    let _e9 = gl_FragCoord_1;
-    dist = vec4(_e9.w);
+    let _e8 = gl_FragCoord_1;
+    dist = vec4(_e8.w);
     return;
 }
 
 @fragment
-fn main(@location(0) u: vec2<f32>, @location(1) s: f32, @builtin(position) gl_FragCoord: vec4<f32>) -> FragmentOutput {
+fn main(@location(0) u: vec2<f32>, @builtin(position) gl_FragCoord: vec4<f32>) -> FragmentOutput {
     u_1 = u;
-    s_1 = s;
     gl_FragCoord_1 = gl_FragCoord;
     main_2();
-    let _e21 = pc_fragColor;
-    let _e23 = dist;
-    return FragmentOutput(_e21, _e23);
+    let _e17 = pc_fragColor;
+    let _e19 = dist;
+    return FragmentOutput(_e17, _e19);
 }

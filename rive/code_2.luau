@@ -1580,7 +1580,7 @@ end
 end
 do
 if ((act2 == "hug")) then
-b.position.y = 0.03
+b.position.y = (-0.01)
 u.rotation.z = (-0.1)
 self.head.rotation:set((math.sin((time * 0.4)) * 0.05), (math.sin(__MOD((time * 0.5), r.id)) * 0.12), 0.05)
 leg(nil, lL, 2.265, 1.438, 0.142)
@@ -1598,8 +1598,8 @@ end
 end
 end
 local y = (math.sin((time * 1.6)) * 0.004)
-self:reach(aL_, G.V2(nil, 0.197, (0.231 + y), (-0.087)), G.V2(nil, (-0.23), (-0.66), (-0.41)))
-self:reach(aR_, G.V2(nil, 0.257, (0.232 + y), 0.012), G.V2(nil, (-0.32), (-0.67), 0.48))
+self:reach(aL_, G.V2(nil, 0.15, (0.2 + y), (-0.035)), G.V2(nil, (-0.23), (-0.5), (-0.7)))
+self:reach(aR_, G.V2(nil, 0.19, (0.2 + y), 0.03), G.V2(nil, (-0.32), (-0.5), 0.75))
 end
 end
 do

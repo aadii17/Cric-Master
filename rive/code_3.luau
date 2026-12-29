@@ -694,7 +694,7 @@ end
 end
 A3:pose(__A({[0]=(x + 2.11), (-0.76), 0.03, v, "walk", 0, 0, 1, 0}, 9), dt, t)
 B2:pose(__A({[0]=(x - 0.22), (-0.625), (-0.02), v, "offer", 0, 0, 1, 0}, 9), dt, t)
-C4:pose(__A({[0]=(x - 1.23), 0.46, 0, v, "push", 0, 0, 1, 0}, 9), dt, t)
+C4:pose(__A({[0]=(x - 1.23), 0.27, 0, v, "push", 0, 0, 1, 0}, 9), dt, t)
 A3.head.rotation.y = (0.12 - ((math.max(0, math.sin(((t * 0.45) + 3.6))) ^ 3) * 0.5))
 C4.head.rotation.y = (0.33 + ((math.max(0, math.sin(((t * 0.37) + 3.6))) ^ 3) * 0.3))
 B2.head.rotation.y = (0.09 - ((math.max(0, math.sin(((t * 0.3) + 4))) ^ 3) * 0.4))
@@ -712,8 +712,9 @@ self.bike.position:set((x - 1.68), 0, (-0.52))
 self.bike.rotation:set(0.03, 0, 0)
 self.bike:updateMatrixWorld(true)
 C4.root:updateMatrixWorld(true)
-C4.up:worldToLocal(self.bike:localToWorld(G.GRIP:set(0.375, 1.04, 0.315)))
-C4:reach(C4.arms[0], G.GRIP, G.OUT)
+C4.up:worldToLocal(self.bike:localToWorld(G.GRIP:set(0.393, 1.012, 0.345)))
+C4.up:worldToLocal(self.bike:localToWorld(G.BAR:set(0.41, 1.008, 0.275))):sub(G.GRIP)
+C4:grasp(C4.arms[0], G.GRIP, G.BAR, G.OUT)
 for _2, w in __ITER(self.wheels) do
 w.rotation.z = ((-x) / 0.356)
 end

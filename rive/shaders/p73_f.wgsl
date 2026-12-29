@@ -1,5 +1,5 @@
 struct UBO {
-    u: array<vec4<f32>, 10>,
+    u: array<vec4<f32>, 13>,
 }
 
 struct FragmentOutput {
@@ -8,13 +8,13 @@ struct FragmentOutput {
 
 @group(0) @binding(0)
 var<uniform> global: UBO;
+var<private> modelMatrix: mat4x4<f32>;
 var<private> projectionMatrix: mat4x4<f32>;
 var<private> viewMatrix: mat4x4<f32>;
-var<private> t: f32;
-var<private> c: vec3<f32>;
-var<private> k: f32;
-var<private> a_1: f32;
-var<private> pc_1: vec2<f32>;
+var<private> uBend: vec2<f32>;
+var<private> uDusk: f32;
+var<private> u_1: vec2<f32>;
+var<private> b_1: vec2<f32>;
 var<private> pc_fragColor: vec4<f32>;
 
 fn asinh_(x: f32) -> f32 {
@@ -49,33 +49,31 @@ fn modf_(x_2: f32, i: ptr<function, f32>) -> f32 {
 }
 
 fn main_1() {
-    var r: f32;
+    var d: f32;
 
-    let _e10 = pc_1;
-    let _e13 = pc_1;
-    r = length((vec2<f32>(_e10.x, (1f - _e13.y)) - vec2(0.5f)));
-    let _e22 = r;
-    if (_e22 > 0.5f) {
-        discard;
-    }
-    let _e28 = a_1;
-    let _e29 = k;
-    let _e33 = r;
-    pc_fragColor = vec4<f32>(1f, 0.93f, 0.7f, ((_e28 * _e29) * smoothstep(0.5f, 0.15f, _e33)));
+    let _e12 = u_1;
+    d = max(0f, (1f - length(_e12)));
+    let _e21 = d;
+    let _e22 = d;
+    let _e26 = d;
+    let _e33 = b_1;
+    let _e38 = uDusk;
+    let _e40 = (((vec3<f32>(0.799f, 0.2574f, 0.0547f) * (((_e21 * _e22) * 0.8f) + (pow(_e26, 5f) * 1.2f))) * _e33.x) * mix(1.35f, 1f, _e38));
+    pc_fragColor = vec4<f32>(_e40.x, _e40.y, _e40.z, 1f);
     return;
 }
 
 fn main_2() {
-    let _e12 = global.u[9];
-    k = _e12.w;
+    let _e12 = global.u[12];
+    uDusk = _e12.z;
     main_1();
     return;
 }
 
 @fragment
-fn main(@location(0) a: f32, @location(1) pc: vec2<f32>) -> FragmentOutput {
-    a_1 = a;
-    pc_1 = pc;
+fn main(@location(0) u: vec2<f32>, @location(1) b: vec2<f32>) -> FragmentOutput {
+    u_1 = u;
+    b_1 = b;
     main_2();
     let _e23 = pc_fragColor;
     return FragmentOutput(_e23);

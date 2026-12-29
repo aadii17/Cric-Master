@@ -1,0 +1,47 @@
+// Modelling tools: solids are described by a distance function f(x, y, z) (negative inside) and turned into smooth meshes when the game is built.
+import { MeshoptSimplifier } from 'meshoptimizer';
+const { sqrt, min, max, abs, exp, sin, cos, PI } = Math;
+export const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), step = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
+export const smin = (a, b, k) => { const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * 0.25; }, smax = (a, b, k) => -smin(-a, -b, k);
+
+// ---------- solids
+export const ellipsoid = (cx, cy, cz, rx, ry, rz) => (x, y, z) => { x = (x - cx) / rx; y = (y - cy) / ry; z = (z - cz) / rz; const k = sqrt(x * x + y * y + z * z), q = sqrt((x / rx) ** 2 + (y / ry) ** 2 + (z / rz) ** 2); return q < 1e-6 ? -min(rx, ry, rz) : k * (k - 1) / q; };
+export const cone = (a, b, ra, rb = ra) => { const [ax, ay, az] = a, dx = b[0] - ax, dy = b[1] - ay, dz = b[2] - az, l = dx * dx + dy * dy + dz * dz || 1e-9; return (x, y, z) => { x -= ax; y -= ay; z -= az; const t = clamp((x * dx + y * dy + z * dz) / l); return sqrt((x - dx * t) ** 2 + (y - dy * t) ** 2 + (z - dz * t) ** 2) - (ra + (rb - ra) * t); }; };
+// a bent tube through points [x, y, z, radius]
+export const tube = (p, k = 0.01) => { const c = p.slice(1).map((q, i) => cone(p[i], q, p[i][3], q[3])); return (x, y, z) => { let d = c[0](x, y, z); for (let i = 1; i < c.length; i++) d = smin(d, c[i](x, y, z), k); return d; }; };
+export const box = (cx, cy, cz, hx, hy, hz, r = 0.01) => (x, y, z) => { x = abs(x - cx) - hx + r; y = abs(y - cy) - hy + r; z = abs(z - cz) - hz + r; return sqrt(max(x, 0) ** 2 + max(y, 0) ** 2 + max(z, 0) ** 2) + min(max(x, y, z), 0) - r; };
+// smooth curve through rows [t, v1, v2, ...]
+export const curve = rows => { const n = rows.length, w = rows[0].length - 1, out = new Float64Array(w); return t => { let i = 0; while (i < n - 2 && t > rows[i + 1][0]) i++; const p1 = rows[i], p2 = rows[i + 1], h = p2[0] - p1[0], q = clamp((t - p1[0]) / h), p0 = rows[max(0, i - 1)], p3 = rows[min(n - 1, i + 2)]; for (let k = 1; k <= w; k++) { const m1 = i ? (p2[k] - p0[k]) / (p2[0] - p0[0]) * h : p2[k] - p1[k], m2 = i < n - 2 ? (p3[k] - p1[k]) / (p3[0] - p1[0]) * h : p2[k] - p1[k], q2 = q * q, q3 = q2 * q; out[k - 1] = (2 * q3 - 3 * q2 + 1) * p1[k] + (q3 - 2 * q2 + q) * m1 + (3 * q2 - 2 * q3) * p2[k] + (q3 - q2) * m2; } return out; }; };
+// an upright body with oval rings [height, half depth, half width, offset x, offset z]; e: 2 = oval, more = squarer
+export const loft = (rows, e = 2, r = 0.01) => { const c = curve(rows.map(q => [q[0], q[1], q[2], q[3] || 0, q[4] || 0])), lo = rows[0][0], hi = rows.at(-1)[0]; return (x, y, z) => { const [a, b, ox, oz] = c(clamp(y, lo, hi)), u = (x - ox) / a, v = (z - oz) / b, k = e === 2 ? sqrt(u * u + v * v) : (abs(u) ** e + abs(v) ** e) ** (1 / e), q = sqrt((u / a) ** 2 + (v / b) ** 2), d = q < 1e-6 ? -min(a, b) : (e === 2 ? k * (k - 1) / q : (k - 1) * min(a, b)); return smax(smax(d, y - hi, r), lo - y, r); }; };
+export const turnX = (f, a, ox = 0, oy = 0, oz = 0) => { const c = cos(a), s = sin(a); return (x, y, z) => { y -= oy; z -= oz; return f(x - ox, y * c + z * s, z * c - y * s); }; }; // f is turned by a around x, then moved to o
+export const turnZ = (f, a, ox = 0, oy = 0, oz = 0) => { const c = cos(a), s = sin(a); return (x, y, z) => { x -= ox; y -= oy; return f(x * c + y * s, y * c - x * s, z - oz); }; };
+export const turnY = (f, a, ox = 0, oy = 0, oz = 0) => { const c = cos(a), s = sin(a); return (x, y, z) => { x -= ox; z -= oz; return f(x * c - z * s, y - oy, z * c + x * s); }; };
+export const join = (k, ...f) => (x, y, z) => { let d = f[0](x, y, z); for (let i = 1; i < f.length; i++) d = k ? smin(d, f[i](x, y, z), k) : min(d, f[i](x, y, z)); return d; };
+export const cut = (f, g, k = 0.006) => (x, y, z) => smax(f(x, y, z), -g(x, y, z), k);
+// folds: soft ridges (h > 0) or grooves (h < 0) along lines of points, thinning out at both ends
+export const folds = list => { const L = list.map(([p, w, h]) => { const seg = p.slice(1).map((q, i) => [p[i], q]), n = seg.length; return [seg, w, h, n]; }); return (x, y, z) => { let o = 0; for (const [seg, w, h, n] of L) { let b = 1e9, at = 0; for (let i = 0; i < n; i++) { const [a, c] = seg[i], dx = c[0] - a[0], dy = c[1] - a[1], dz = c[2] - a[2], px = x - a[0], py = y - a[1], pz = z - a[2], t = clamp((px * dx + py * dy + pz * dz) / (dx * dx + dy * dy + dz * dz)), d = (px - dx * t) ** 2 + (py - dy * t) ** 2 + (pz - dz * t) ** 2; if (d < b) { b = d; at = (i + t) / n; } } if (b < w * w * 9) o += h * exp(-b / (w * w)) * sqrt(max(0, sin(PI * (0.06 + at * 0.88)))); } return o; }; };
+
+// ---------- mesh
+const grad = (f, x, y, z, e, o) => { o[0] = f(x + e, y, z) - f(x - e, y, z); o[1] = f(x, y + e, z) - f(x, y - e, z); o[2] = f(x, y, z + e) - f(x, y, z - e); return o; };
+// Surface nets over the cells the surface passes through, then every point is moved exactly onto the surface.
+export function surface(f, [lo, hi], h, soft = 1) {
+  const n = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / h) + 1), [nx, ny, nz] = n, sx = nx + 1, sy = ny + 1, sz = nz + 1, v = new Float32Array(sx * sy * sz).fill(1), id = (i, j, k) => i + sx * (j + sy * k), B = 6, live = [];
+  for (let k = 0; k < sz; k += B) for (let j = 0; j < sy; j += B) for (let i = 0; i < sx; i += B) { const d = f(lo[0] + (i + B / 2) * h, lo[1] + (j + B / 2) * h, lo[2] + (k + B / 2) * h), near = abs(d) < h * B * 1.9; if (near) live.push([i, j, k]); for (let c = k; c < min(k + B, sz); c++) for (let b = j; b < min(j + B, sy); b++) for (let a = i; a < min(i + B, sx); a++) v[id(a, b, c)] = near ? f(lo[0] + a * h, lo[1] + b * h, lo[2] + c * h) : d; }
+  const at = new Int32Array(sx * sy * sz).fill(-1), P = [], I = [], E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], c = new Float32Array(8), cells = [];
+  for (const [bi, bj, bk] of live) for (let k = bk; k < min(bk + B, nz); k++) for (let j = bj; j < min(bj + B, ny); j++) for (let i = bi; i < min(bi + B, nx); i++) { let m = 0; for (let q = 0; q < 8; q++) { c[q] = v[id(i + (q & 1), j + (q >> 1 & 1), k + (q >> 2))]; if (c[q] < 0) m |= 1 << q; } if (!m || m === 255) continue; let x = 0, y = 0, z = 0, w = 0; for (const [a, b] of E) if ((m >> a & 1) !== (m >> b & 1)) { const t = c[a] / (c[a] - c[b]); x += mix(a & 1, b & 1, t); y += mix(a >> 1 & 1, b >> 1 & 1, t); z += mix(a >> 2, b >> 2, t); w++; } at[id(i, j, k)] = P.length / 3; P.push(lo[0] + (i + x / w) * h, lo[1] + (j + y / w) * h, lo[2] + (k + z / w) * h); cells.push([i, j, k]); }
+  const quad = (a, b, c, d, flip) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; flip ? I.push(a, c, b, b, c, d) : I.push(a, b, c, b, d, c); };
+  for (const [i, j, k] of cells) { const s = v[id(i, j, k)] < 0; if (j && k && s !== v[id(i + 1, j, k)] < 0) quad(at[id(i, j - 1, k - 1)], at[id(i, j, k - 1)], at[id(i, j - 1, k)], at[id(i, j, k)], !s); if (i && k && s !== v[id(i, j + 1, k)] < 0) quad(at[id(i - 1, j, k - 1)], at[id(i, j, k - 1)], at[id(i - 1, j, k)], at[id(i, j, k)], s); if (i && j && s !== v[id(i, j, k + 1)] < 0) quad(at[id(i - 1, j - 1, k)], at[id(i, j - 1, k)], at[id(i - 1, j, k)], at[id(i, j, k)], !s); }
+  const g = [0, 0, 0], N = new Float32Array(P.length); for (let i = 0; i < P.length; i += 3) { let [x, y, z] = [P[i], P[i + 1], P[i + 2]]; for (let q = 0; q < 3; q++) { const d = f(x, y, z); grad(f, x, y, z, h * 0.3, g); const l = (g[0] ** 2 + g[1] ** 2 + g[2] ** 2) / (h * 0.6) ** 2 || 1; const s = clamp(d / l, -h * 0.5, h * 0.5) / (h * 0.6); x -= g[0] * s; y -= g[1] * s; z -= g[2] * s; } P[i] = x; P[i + 1] = y; P[i + 2] = z; grad(f, x, y, z, h * soft, g); const l = sqrt(g[0] ** 2 + g[1] ** 2 + g[2] ** 2) || 1; N[i] = g[0] / l; N[i + 1] = g[1] / l; N[i + 2] = g[2] / l; }
+  return { P: new Float32Array(P), N, I: new Uint32Array(I) };
+}
+// how closed in a point is: 1 = open, 0 = deep in a corner
+export const openness = (f, P, N, reach = [0.008, 0.02, 0.045]) => { const o = new Float32Array(P.length / 3); for (let i = 0; i < o.length; i++) { let s = 0; for (const r of reach) s += clamp((r - f(P[i * 3] + N[i * 3] * r, P[i * 3 + 1] + N[i * 3 + 1] * r, P[i * 3 + 2] + N[i * 3 + 2] * r)) / r); o[i] = 1 - s / reach.length; } return o; };
+await MeshoptSimplifier.ready;
+// Fewer triangles, same shape: the error allowed is in metres. A holds extra values per point [stride] that must survive.
+export function lighter({ P, N, I }, A, stride, weights, error, ratio = 0) {
+  const n = P.length / 3, w = 3 + stride, T = new Float32Array(n * w); for (let i = 0; i < n; i++) { T.set(N.subarray(i * 3, i * 3 + 3), i * w); T.set(A.subarray(i * stride, (i + 1) * stride), i * w + 3); }
+  let ext = 0; for (let a = 0; a < 3; a++) { let l = 1e9, h = -1e9; for (let i = a; i < P.length; i += 3) { l = min(l, P[i]); h = max(h, P[i]); } ext = max(ext, h - l); }
+  const [J] = MeshoptSimplifier.simplifyWithAttributes(I, P, 3, T, w, weights, null, max(12, Math.floor(I.length * ratio / 3) * 3), error / ext); const map = new Int32Array(n).fill(-1), keep = []; const K = new Uint32Array(J.length); for (let i = 0; i < J.length; i++) { if (map[J[i]] < 0) { map[J[i]] = keep.length; keep.push(J[i]); } K[i] = map[J[i]]; }
+  const pick = (S, s) => { const o = new Float32Array(keep.length * s); keep.forEach((q, i) => o.set(S.subarray(q * s, q * s + s), i * s)); return o; }; return { P: pick(P, 3), N: pick(N, 3), A: pick(A, stride), I: K };
+}

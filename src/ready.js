@@ -4,7 +4,7 @@ const pictures = roots => { const s = new Set(); for (const q of roots) q.traver
 const within = (jobs, ms) => Promise.race([Promise.all(jobs), new Promise(d => setTimeout(d, ms))]);
 
 export class Ready {
-  constructor(r, paint, scene, cam, world) { Object.assign(this, { r, paint, scene, cam, world, done: false, hurry: false }); }
+  constructor(r, paint, scene, cam, world, street) { Object.assign(this, { r, paint, scene, cam, world, street, done: false, hurry: false }); this.open = new Promise(f => { this.opened = () => { this.walk = true; f(); }; }); }
   // one step per picture, or straight on when a match is already waiting
   step() { return this.hurry ? new Promise(r => setTimeout(r, 0)) : new Promise(r => { const t = setTimeout(r, 250); requestAnimationFrame(() => { clearTimeout(t); r(); }); }); }
   // Drawing programs are built side by side by the graphics driver, and pictures travel over while it works.
@@ -16,11 +16,10 @@ export class Ready {
   // extras: makes a few players so their look is ready too; returns how to clear them away.
   async match(extras) {
     const { r, paint: p, scene, cam, world: w } = this; await this.step(); const clear = extras.map(make => make()); r.setRenderTarget(p.rt); const job = r.compileAsync(scene, cam); r.setRenderTarget(null);
-    for (;;) { const t = performance.now(); let more = true; while (more && performance.now() - t < (this.hurry ? 60 : 8)) more = !w.turfing.next().done; if (!more) break; await this.step(); } w.turf.needsUpdate = true;
-    const rest = scene.children.filter(o => !o.isLight && (o === w.scene || !o.visible));
+    const rest = scene.children.filter(o => !o.isLight && (o === w.scene || !o.visible)).sort((a, b) => (b === this.street) - (a === this.street)); w.paintSky(r);
     for (const t of pictures(rest)) { await this.step(); r.initTexture(t); } await within([job], 8000);
     // draw everything once where nobody sees it, a handful of things per frame
-    const parts = rest.flatMap(o => (o === w.scene ? o.children : [o])); for (let i = 0; i < parts.length; i += 2) { await this.step(); this.unseen(parts.slice(i, i + 2)); }
+    const parts = rest.flatMap(o => (o === w.scene ? o.children : [o])); for (let i = 0; i < parts.length; i += 2) { await this.step(); this.unseen(parts.slice(i, i + 2)); if (!i) this.opened(); }
     clear.forEach(f => f()); this.done = true;
   }
   unseen(few) {

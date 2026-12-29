@@ -106,6 +106,6 @@ vec3 turfCol(float t){ vec3 c=mix(uTurf[0],uTurf[1],smoothstep(-.02,.2,t)); c=mi
 float turfTone(float open,float band,vec2 w,vec4 soft){ float s=1.-2.*uLaneV.y, left=smoothstep(-15.,7.,w.y*s+(w.x*s)*.16)+smoothstep(4.,-20.,w.x*s)*smoothstep(-2.,14.,w.y*s)*.7; float m=soft.r*.6+soft.b*.4-.5,far=smoothstep(9.,34.,distance(w,lo)); return mix(.2+m*.34+band*.2+far*.12, mix(.62,.82,left)+far*.1+m*.62+band*.42, open); }
 `;
 export const BENDGL = BEND;
-export const turf = new Ramp(['#0d2c22', '#1c4530', '#3a6620', '#6e8d23', '#a9b22a', '#ded840'], ['#071b26', '#0d2f30', '#174a34', '#2c6a3a', '#5c9246', '#a9c26a'], ['#14251f', '#23422a', '#3c5c29', '#687f2a', '#a3a82a', '#eee138']);
+export const turf = new Ramp(['#0d2c22', '#1c4530', '#3a6620', '#6e8d23', '#a9b22a', '#ded840'], ['#071b26', '#0d2f30', '#174a34', '#2c6a3a', '#5c9246', '#a9c26a'], ['#14251f', '#23422a', '#3c5c29', '#6f8427', '#b7b427', '#f8ea2c']);
 // Bounce light for the scenery: by day a share of the painted colour shows even on the side away from the sun.
 export const sunny = (m, k) => { m.onBeforeCompile = s => { s.uniforms.uDay = shade.p; s.fragmentShader = 'uniform vec4 uDay;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight+=diffuseColor.rgb*vec3(1.05,1.,.92)*${k.toFixed(3)}*(1.-uDay.w);\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'sunny' + k; return m; };

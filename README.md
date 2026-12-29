@@ -27,7 +27,7 @@ Before a match, choose from four clubs (Gulls, Lanterns, Kites, Herons), who ope
 
 **Graphics:** Auto, Low, Medium, High or Ultra. Auto lowers the detail when frames run slow. Ultra is meant for a desktop graphics card.
 
-Other keys: `G` graphics detail and `K` controls (menus), `V` camera, `N` day or night, `M` sound, `C` arrows or WASD, `Esc` pause.
+Other keys: `G` graphics detail and `K` controls (menus), `V` camera (batting and bowling each remember their own), `N` day or night, `M` sound, `C` arrows or WASD, `Esc` pause.
 
 ## Work on it
 

@@ -5,7 +5,7 @@ const FORMS = (() => {
   for (const r of head) { r.lod = r.lod.map(([nv, ni]) => { const p = new Int16Array(words(nv * 3).buffer), P = new Float32Array(nv * 3), N = new Int8Array(nv * 3), I = new Uint16Array(ni); for (let k = 0; k < 3; k++) { let v = 0; for (let i = 0; i < nv; i++) { v += p[k * nv + i]; v = v << 16 >> 16; P[i * 3 + k] = v / 20000; } } const d = words(ni); let v = 0; for (let i = 0; i < ni; i++) { v += d[i] & 1 ? -(d[i] + 1 >> 1) : d[i] >> 1; I[i] = v; } const q = bytes(nv * 3); for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) N[i * 3 + k] = q[k * nv + i] << 24 >> 24; return { nv, ni, P, N, I, X: bytes(nv * 5) }; }); out[r.n] = r; } return out;
 })();
 export const form = (n, far) => FORMS[n].lod[far ? 1 : 0];
-const LEFT = 6, N = 21, joint = (c, left) => { const b = c & 15; return b < 3 ? b : b === 9 ? 15 : b > 9 ? 17 + (b - 10) * 2 + ((c > 15) !== left ? 1 : 0) : b + ((c > 15) !== left ? LEFT : 0); }; // joints: body up head | arm fore hand leg shank foot (right, then left) | bat tail | elbow and knee, right and left
+const LEFT = 6, N = 22, joint = (c, left) => { const b = c & 15; return b < 3 ? b : b > 11 ? (b === 12 ? 16 : 21) : b === 9 ? 15 : b > 9 ? 17 + (b - 10) * 2 + ((c > 15) !== left ? 1 : 0) : b + ((c > 15) !== left ? LEFT : 0); }; // joints: body up head | arm fore hand leg shank foot (right, then left) | bat tail | elbow and knee, right and left | hem
 export class Figure {
   constructor(far) { this.far = far; this.list = []; }
   // a sculpted piece; left = its mirror image

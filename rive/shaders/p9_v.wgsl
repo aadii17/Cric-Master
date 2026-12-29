@@ -18,7 +18,7 @@ struct HemisphereLight {
 }
 
 struct UBO {
-    u: array<vec4<f32>, 214>,
+    u: array<vec4<f32>, 222>,
 }
 
 struct VertexOutput {
@@ -294,20 +294,20 @@ fn main_2() {
     let _e219 = global.u[22];
     let _e222 = global.u[23];
     bindMatrixInverse = mat4x4<f32>(vec4<f32>(_e213.x, _e213.y, _e213.z, _e213.w), vec4<f32>(_e216.x, _e216.y, _e216.z, _e216.w), vec4<f32>(_e219.x, _e219.y, _e219.z, _e219.w), vec4<f32>(_e222.x, _e222.y, _e222.z, _e222.w));
-    let _e248 = global.u[192];
-    let _e251 = global.u[193];
-    let _e254 = global.u[194];
-    let _e257 = global.u[195];
+    let _e248 = global.u[200];
+    let _e251 = global.u[201];
+    let _e254 = global.u[202];
+    let _e257 = global.u[203];
     directionalShadowMatrix[0i] = mat4x4<f32>(vec4<f32>(_e248.x, _e248.y, _e248.z, _e248.w), vec4<f32>(_e251.x, _e251.y, _e251.z, _e251.w), vec4<f32>(_e254.x, _e254.y, _e254.z, _e254.w), vec4<f32>(_e257.x, _e257.y, _e257.z, _e257.w));
-    let _e284 = global.u[196];
+    let _e284 = global.u[204];
     directionalLightShadows[0i].shadowIntensity = _e284.x;
-    let _e291 = global.u[196];
+    let _e291 = global.u[204];
     directionalLightShadows[0i].shadowBias = _e291.y;
-    let _e298 = global.u[196];
+    let _e298 = global.u[204];
     directionalLightShadows[0i].shadowNormalBias = _e298.z;
-    let _e305 = global.u[196];
+    let _e305 = global.u[204];
     directionalLightShadows[0i].shadowRadius = _e305.w;
-    let _e312 = global.u[197];
+    let _e312 = global.u[205];
     directionalLightShadows[0i].shadowMapSize = _e312.xy;
     main_1();
     let _e315 = gl_Position;

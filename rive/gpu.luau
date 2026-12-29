@@ -97,7 +97,7 @@ built = {
 	["hemisphereLights[0].direction"] = function(b, o) local d = cur.hemi v3(b, o, d[1], d[2], d[3]) end, ["hemisphereLights[0].skyColor"] = function(b, o) local d = cur.hemi v3(b, o, d[4], d[5], d[6]) end, ["hemisphereLights[0].groundColor"] = function(b, o) local d = cur.hemi v3(b, o, d[7], d[8], d[9]) end,
 	["directionalLightShadows[0].shadowIntensity"] = function(b, o) wf(b, o, cur.sh.intensity) end, ["directionalLightShadows[0].shadowBias"] = function(b, o) wf(b, o, cur.sh.bias) end, ["directionalLightShadows[0].shadowNormalBias"] = function(b, o) wf(b, o, cur.sh.normalBias) end, ["directionalLightShadows[0].shadowRadius"] = function(b, o) wf(b, o, cur.sh.radius) end, ["directionalLightShadows[0].shadowMapSize"] = function(b, o) wf(b, o, 2048) wf(b, o + 4, 2048) end,
 	directionalShadowMatrix = function(b, o) local m = cur.shM for i = 1, 16 do wf(b, o + i * 4 - 4, m[i]) end end,
-	uBones = function(b, o, q) local s = q.skeleton if s.at ~= M.frame then s.at = M.frame s.buf = s.buf or buffer.create(42 * 64) local B, I = s.bones, s.boneInverses for i = 0, B.n - 1 do mulBone(s.buf, i * 64, B[i].matrixWorld.elements, I[i].elements) end end buffer.copy(b, o, s.buf, 0, 2688) end,
+	uBones = function(b, o, q) local s = q.skeleton if s.at ~= M.frame then s.at = M.frame s.buf = s.buf or buffer.create(44 * 64) local B, I = s.bones, s.boneInverses for i = 0, B.n - 1 do mulBone(s.buf, i * 64, B[i].matrixWorld.elements, I[i].elements) end end buffer.copy(b, o, s.buf, 0, 2816) end,
 }
 -- values kept by the material itself
 local own = {

@@ -5,6 +5,310 @@
 local rt = require("rt")
 local G, F, W = rt.G, rt.F, rt.W
 local __T, __S, __N, __L, __A, __SET, __UNP, __CAT, __LIST, __ASSIGN, __NEW, __CM, __ITER, __ROUND, __HYPOT, __TRUNC, __IMUL, __MOD, __TYPE, __CTOR, __RE, __BIND, __KEYS, __SHL, __SHR, __USHR, __BAND, __BOR, __BXOR, __IN, __PACK, __CLASS, __ACC, __PROP, __EXT, __IS, __OMIT = rt.T, rt.S, rt.N, rt.L, rt.A, rt.SET, rt.UNP, rt.CAT, rt.LIST, rt.ASSIGN, rt.NEW, rt.CM, rt.ITER, rt.ROUND, rt.HYPOT, rt.TRUNC, rt.IMUL, rt.MOD, rt.TYPE, rt.CTOR, rt.RE, rt.BIND, rt.KEYS, rt.SHL, rt.SHR, rt.USHR, rt.BAND, rt.BOR, rt.BXOR, rt.IN, rt.PACK, rt.CLASS, rt.ACC, rt.PROP, rt.EXT, rt.IS, rt.OMIT
+F[1000] = function(c) return function(self, start2, triangles, dim, minX, minY, invSize)
+local a = start2
+do
+local _1 = false
+while true do
+if _1 then
+if not ((a ~= start2)) then break end
+end
+_1 = true
+local b = a.next.next
+while ((b ~= a.prev)) do
+do
+if (((a.i ~= b.i)) and __T(G.isValidDiagonal(nil, a, b))) then
+local c_ = G.splitPolygon(nil, a, b)
+a = G.filterPoints(nil, a, a.next)
+c_ = G.filterPoints(nil, c_, c_.next)
+G.earcutLinked(nil, a, triangles, dim, minX, minY, invSize, 0)
+G.earcutLinked(nil, c_, triangles, dim, minX, minY, invSize, 0)
+do return end
+end
+end
+b = b.next
+end
+a = a.next
+end
+end
+end end
+F[1024] = function(c) return function(self, i, x, y)
+do
+return {i = i, x = x, y = y, prev = nil, next = nil, z = 0, prevZ = nil, nextZ = nil, steiner = false}
+end
+end end
+F[1004] = function(c) return function(self, hole, outerNode)
+local p = outerNode
+local hx = hole.x
+local hy = hole.y
+local qx = (-math.huge)
+local m
+if __T(G.equals(nil, hole, p)) then
+do
+return p
+end
+end
+do
+local _1 = false
+while true do
+if _1 then
+if not ((p ~= outerNode)) then break end
+end
+_1 = true
+do
+if __T(G.equals(nil, hole, p.next)) then
+do
+return p.next
+end
+else
+do
+if ((((hy <= p.y)) and ((hy >= p.next.y))) and ((p.next.y ~= p.y))) then
+local x = (p.x + (((hy - p.y) * (p.next.x - p.x)) / (p.next.y - p.y)))
+if (((x <= hx)) and ((x > qx))) then
+qx = x
+m = (if ((p.x < p.next.x)) then p else p.next)
+if ((x == hx)) then
+do
+return m
+end
+end
+end
+end
+end
+end
+end
+p = p.next
+end
+end
+if not __T(m) then
+do
+return nil
+end
+end
+local stop = m
+local mx = m.x
+local my = m.y
+local tanMin = math.huge
+p = m
+do
+local _2 = false
+while true do
+if _2 then
+if not ((p ~= stop)) then break end
+end
+_2 = true
+do
+if (((((hx >= p.x)) and ((p.x >= mx))) and ((hx ~= p.x))) and __T(G.pointInTriangle(nil, (if ((hy < my)) then hx else qx), hy, mx, my, (if ((hy < my)) then qx else hx), hy, p.x, p.y))) then
+local tan2 = (math.abs((hy - p.y)) / (hx - p.x))
+if (__T(G.locallyInside(nil, p, hole)) and (((tan2 < tanMin)) or (((tan2 == tanMin)) and (((p.x > m.x)) or (((p.x == m.x)) and __T(G.sectorContainsSector(nil, m, p))))))) then
+m = p
+tanMin = tan2
+end
+end
+end
+p = p.next
+end
+end
+do
+return m
+end
+end end
+F[1021] = function(c) return function(self, a, b)
+local a2 = G.createNode(nil, a.i, a.x, a.y)
+local b2 = G.createNode(nil, b.i, b.x, b.y)
+local an = a.next
+local bp = b.prev
+a.next = b
+b.prev = a
+a2.next = an
+an.prev = a2
+b2.next = a2
+a2.prev = b2
+bp.next = b2
+b2.prev = bp
+do
+return b2
+end
+end end
+F[1008] = function(c) return function(self, x, y, minX, minY, invSize)
+x = __TRUNC(((x - minX) * invSize))
+y = __TRUNC(((y - minY) * invSize))
+x = __BAND(__BOR(x, __SHL(x, 8)), 16711935)
+x = __BAND(__BOR(x, __SHL(x, 4)), 252645135)
+x = __BAND(__BOR(x, __SHL(x, 2)), 858993459)
+x = __BAND(__BOR(x, __SHL(x, 1)), 1431655765)
+y = __BAND(__BOR(y, __SHL(y, 8)), 16711935)
+y = __BAND(__BOR(y, __SHL(y, 4)), 252645135)
+y = __BAND(__BOR(y, __SHL(y, 2)), 858993459)
+y = __BAND(__BOR(y, __SHL(y, 1)), 1431655765)
+do
+return __BOR(x, __SHL(y, 1))
+end
+end end
+F[1007] = function(c) return function(self, list)
+local numMerges
+local inSize = 1
+do
+local _1 = false
+while true do
+if _1 then
+if not ((numMerges > 1)) then break end
+end
+_1 = true
+local p = list
+local e
+list = nil
+local tail = nil
+numMerges = 0
+while __T(p) do
+numMerges += 1
+local q = p
+local pSize = 0
+do
+local i = 0
+local _2 = false
+while true do
+if _2 then
+i += 1
+end
+_2 = true
+if not ((i < inSize)) then break end
+pSize += 1
+q = q.nextZ
+if not __T(q) then
+do break end
+end
+end
+end
+local qSize = inSize
+while (((pSize > 0)) or (((qSize > 0)) and __T(q))) do
+if (((pSize ~= 0)) and ((((qSize == 0)) or not __T(q)) or ((p.z <= q.z)))) then
+e = p
+p = p.nextZ
+pSize -= 1
+else
+e = q
+q = q.nextZ
+qSize -= 1
+end
+if __T(tail) then
+tail.nextZ = e
+else
+list = e
+end
+e.prevZ = tail
+tail = e
+end
+p = q
+end
+tail.nextZ = nil
+inSize *= 2
+end
+end
+do
+return list
+end
+end end
+F[1013] = function(c) return function(self, p, q, r)
+do
+return (((q.y - p.y) * (r.x - q.x)) - ((q.x - p.x) * (r.y - q.y)))
+end
+end end
+F[1011] = function(c) return function(self, ax2, ay, bx, by, cx, cy, px2, py2)
+do
+local _1 = (not (((ax2 == px2)) and ((ay == py2))))
+return (if _1 then G.pointInTriangle(nil, ax2, ay, bx, by, cx, cy, px2, py2) else _1)
+end
+end end
+F[1015] = function(c) return function(self, p1, q1, p2, q2)
+local o1 = G.sign(nil, G.area(nil, p1, q1, p2))
+local o2 = G.sign(nil, G.area(nil, p1, q1, q2))
+local o3 = G.sign(nil, G.area(nil, p2, q2, p1))
+local o4 = G.sign(nil, G.area(nil, p2, q2, q1))
+if (((o1 ~= o2)) and ((o3 ~= o4))) then
+do
+return true
+end
+end
+if (((o1 == 0)) and __T(G.onSegment(nil, p1, p2, q1))) then
+do
+return true
+end
+end
+if (((o2 == 0)) and __T(G.onSegment(nil, p1, q2, q1))) then
+do
+return true
+end
+end
+if (((o3 == 0)) and __T(G.onSegment(nil, p2, p1, q2))) then
+do
+return true
+end
+end
+if (((o4 == 0)) and __T(G.onSegment(nil, p2, q1, q2))) then
+do
+return true
+end
+end
+do
+return false
+end
+end end
+F[1019] = function(c) return function(self, a, b)
+do
+return (if ((G.area(nil, a.prev, a, a.next) < 0)) then (((G.area(nil, a, b, a.next) >= 0)) and ((G.area(nil, a, a.prev, b) >= 0))) else (((G.area(nil, a, b, a.prev) < 0)) or ((G.area(nil, a, a.next, b) < 0))))
+end
+end end
+F[1012] = function(c) return function(self, a, b)
+do
+local _9 = ((((a.next.i ~= b.i)) and ((a.prev.i ~= b.i))) and not __T(G.intersectsPolygon(nil, a, b)))
+local _10
+if _9 then
+local _4 = G.locallyInside(nil, a, b)
+local _5 = (if __T(_4) then G.locallyInside(nil, b, a) else _4)
+local _6 = (if __T(_5) then G.middleInside(nil, a, b) else _5)
+local _7
+if __T(_6) then
+local _3 = G.area(nil, a.prev, a, b.prev)
+_7 = (if __T(_3) then _3 else G.area(nil, a, b.prev, b))
+else
+_7 = _6
+end
+local _8
+if __T(_7) then
+_8 = _7
+else
+local _1 = G.equals(nil, a, b)
+local _2 = (if __T(_1) then (G.area(nil, a.prev, a, a.next) > 0) else _1)
+_8 = (if __T(_2) then (G.area(nil, b.prev, b, b.next) > 0) else _2)
+end
+_10 = _8
+else
+_10 = _9
+end
+return _10
+end
+end end
+F[1010] = function(c) return function(self, ax2, ay, bx, by, cx, cy, px2, py2)
+do
+return ((((((cx - px2) * (ay - py2)) >= ((ax2 - px2) * (cy - py2)))) and ((((ax2 - px2) * (by - py2)) >= ((bx - px2) * (ay - py2))))) and ((((bx - px2) * (cy - py2)) >= ((cx - px2) * (by - py2)))))
+end
+end end
+F[1005] = function(c) return function(self, m, p)
+do
+return (((G.area(nil, m.prev, m, p.prev) < 0)) and ((G.area(nil, p.next, m, m.next) < 0)))
+end
+end end
+F[1017] = function(c) return function(self, num)
+do
+return (if ((num > 0)) then 1 else (if ((num < 0)) then (-1) else 0))
+end
+end end
+F[1016] = function(c) return function(self, p, q, r)
+do
+return (((((q.x <= math.max(p.x, r.x))) and ((q.x >= math.min(p.x, r.x)))) and ((q.y <= math.max(p.y, r.y)))) and ((q.y >= math.min(p.y, r.y))))
+end
+end end
 F[1020] = function(c) return function(self, a, b)
 local p = a
 local inside = false
@@ -106,7 +410,7 @@ end end
 F[1873] = function(c) return function(_)
 return "lawn"
 end end
-F[2328] = function(c) return function(_, s)
+F[2338] = function(c) return function(_, s)
 s.uniforms.uDusk = c.duskU
 s.fragmentShader = ("uniform float uDusk;\n" .. __S(__CM(__CM(__CM(s.fragmentShader, "replace", "#include <map_fragment>", "vec3 tx=texture2D(map,vMapUv).rgb;"), "replace", "#include <color_fragment>", ""), "replace", "#include <opaque_fragment>", ("{\n    float shd=clamp(directLight.color.g/max(directionalLights[0].color.g,.001),0.,1.), sun=openL, kerb=vColor.r, top=vColor.g; vec3 vd=normalize(vViewPosition), wp=transpose(mat3(viewMatrix))*(-vViewPosition)+cameraPosition; float gz=1.-abs(dot(vd,normal)),dist=length(vViewPosition); vec3 rd=reflect(normalize(wp-cameraPosition),vec3(0.,1.,0.)); wp.z+=bendAt(wp.x);\n    float br=texture2D(uShadeMap,wp.xz/vec2(2.3,1.7)).b, wide=texture2D(uShadeMap,wp.xz/vec2(9.,5.)+.2).r, t=clamp(tx.r*1.15+(br-.5)*.34+(wide-.5)*.4-.04,0.,1.);\n    float s1=mod(wp.x,51.2)-8.,warm=smoothstep(-.7,-2.2,s1)*smoothstep(-10.,-7.,s1); // the shop warms this end of the path\n    vec3 sh=mix(" .. __S(G.H3(nil, "#30273a")) .. "," .. __S(G.H3(nil, "#4d3d4e")) .. ",smoothstep(.12,.62,t)); sh=mix(sh," .. __S(G.H3(nil, "#735862")) .. ",smoothstep(.6,.95,t)); sh=mix(sh,sh*vec3(.88,.94,1.22),smoothstep(.35,.7,tx.b)*.6*(1.-warm)); sh*=mix(vec3(1.),vec3(1.24,1.1,1.02),warm);\n    vec3 li=mix(" .. __S(G.H3(nil, "#b06655")) .. "," .. __S(G.H3(nil, "#e59a7c")) .. ",smoothstep(.08,.42,t)); li=mix(li," .. __S(G.H3(nil, "#f9c39c")) .. ",smoothstep(.42,.8,t));\n    sh=mix(sh,mix(mix(" .. __S(G.H3(nil, "#403c50")) .. "," .. __S(G.H3(nil, "#605969")) .. ",t),mix(" .. __S(G.H3(nil, "#7d6a77")) .. "," .. __S(G.H3(nil, "#b3959a")) .. ",t),top),kerb); li=mix(li,mix(" .. __S(G.H3(nil, "#b88b80")) .. "," .. __S(G.H3(nil, "#f4cbae")) .. ",top),kerb);\n    float far=smoothstep(10.,30.,dist); sh=mix(sh," .. __S(G.H3(nil, "#8d6d84")) .. ",smoothstep(8.,30.,dist)*.6); li=mix(li," .. __S(G.H3(nil, "#f7a592")) .. ",far*.6); // the pink of the sky lies on the stones further off\n    float hole=1.-(1.-shd)*mix(.5,1.,sun); vec3 c=mix(sh*mix(vec3(.5,.52,.66),vec3(1.),shd),li,sun*shd);\n    c*=mix(1.,.34,tx.g*(1.-kerb)*(1.-far*.7)); c*=1.-.62*vColor.b;\n    // light of the shop and the windows, mirrored where the stone is polished\n    if(dist<16.){ vec2 hp=vec2(wp.x,0.)+rd.xy*(8.6-wp.z)/max(rd.z,.02); hp.x+=(tx.b-.5)*.16+(br-.5)*.24; float s0=mod(hp.x,51.2),g=0.; " .. __S(__CM(G.LIT:map(function(_, _p0)
 local a = _p0[0]
@@ -117,19 +421,19 @@ local k = _p0[4]
 return ("g+=smoothstep(" .. __S(__CM((a - 0.12), "toFixed", 2)) .. "," .. __S(__CM((a + 0.1), "toFixed", 2)) .. ",s0)*smoothstep(" .. __S(__CM((b + 0.12), "toFixed", 2)) .. "," .. __S(__CM((b - 0.1), "toFixed", 2)) .. ",s0)*smoothstep(" .. __S(__CM((c_ - 0.5), "toFixed", 2)) .. "," .. __S(__CM((c_ + 0.3), "toFixed", 2)) .. ",hp.y)*smoothstep(" .. __S(__CM((d + 0.7), "toFixed", 2)) .. "," .. __S(__CM((d - 0.2), "toFixed", 2)) .. ",hp.y)*" .. __S(__CM(k, "toFixed", 2)) .. ";")
 end), "join", "")) .. " c+=" .. __S(G.H3(nil, "#f58f48")) .. "*g*gz*(.3+.9*smoothstep(.3,.62,br*.55+tx.r*.55+(wide-.5)*.5))*mix(.35,1.,shd)*(1.-kerb)*(1.-tx.g*.7)*.62*step(.02,rd.z)*smoothstep(16.,8.,dist); }\n    c+=lampL*1.1; c*=mix(vec3(.42,.5,.88),vec3(1.),uDusk); outgoingLight=c; }\n#include <opaque_fragment>"))))
 end end
-F[2330] = function(c) return function(_)
+F[2340] = function(c) return function(_)
 return "path"
 end end
-F[2240] = function(c) return function(_, s)
+F[2250] = function(c) return function(_, s)
 s.uniforms.uL = c.this.flatU
 s.uniforms.uC = {value = __NEW(W.Float32Array, c.U2)}
 s.vertexShader = ("varying vec3 fN;\n" .. __S(__CM(s.vertexShader, "replace", "#include <begin_vertex>", "#include <begin_vertex>\n fN=mat3(modelMatrix)*normal;")))
 s.fragmentShader = ("uniform vec4 uL;uniform vec3 uC[3];varying vec3 fN;\n" .. __S(__CM(s.fragmentShader, "replace", "#include <opaque_fragment>", "{ float l=dot(normalize(fN),uL.xyz); outgoingLight=mix(mix(uC[0],uC[1],smoothstep(-.75,.05,l)),uC[2],smoothstep(.12,.62,l))*mix(vec3(1.),vec3(.3,.34,.62),uL.w); }\n#include <opaque_fragment>")))
 end end
-F[2241] = function(c) return function(_)
+F[2251] = function(c) return function(_)
 return "round"
 end end
-F[2236] = function(c) return function(_, s)
+F[2246] = function(c) return function(_, s)
 s.uniforms.uL = c.this.flatU
 if __T(c.glow) then
 s.uniforms.uG = {value = c.glow}
@@ -140,10 +444,10 @@ if __T(c.glow) then
 s.fragmentShader = ("uniform sampler2D uG;\n" .. __S(s.fragmentShader))
 end
 end end
-F[2237] = function(c) return function(_)
+F[2247] = function(c) return function(_)
 return (if __T(c.glow) then "flat-glow" else "flat")
 end end
-F[2149] = function(c) return function(_, s)
+F[2159] = function(c) return function(_, s)
 do
 s.uniforms.gr = {value = c.grain}
 s.uniforms.uC = G.CLAY.u
@@ -154,10 +458,10 @@ end
 s.vertexShader = ("varying vec2 gw;\n" .. __S(__CM(s.vertexShader, "replace", "#include <begin_vertex>", "#include <begin_vertex>\n gw=position.xy;")))
 s.fragmentShader = ("uniform sampler2D gr;uniform vec3 uC[4],uS[3],uW[1];varying vec2 gw;\n" .. __S(__CM(__CM(s.fragmentShader, "replace", "#include <map_fragment>", "vec4 ck=texture2D(map,vMapUv); diffuseColor=vec4(1.,1.,1.,ck.a);"), "replace", "#include <opaque_fragment>", ("{\n      float open=clamp(dot(directLight.color,vec3(1.))/max(dot(directionalLights[0].color,vec3(1.)),.001),0.,1.),g1=texture2D(gr,gw/2.3,-.7).r-.5,g2=texture2D(gr,gw.yx/7.1+.3).r-.5,t=ck.r+g1*.44+g2*.3+uLaneV.y*(.05+.16*smoothstep(1.7,.2,abs(gw.y))*smoothstep(9.,-3.,gw.x))-(1.-uLaneV.y)*(.075+.13*smoothstep(3.,9.5,abs(gw.x))*smoothstep(-.25,.2,g2+g1*.6));\n      vec3 c=mix(uC[0],uC[1],smoothstep(.05,.3,t)); c=mix(c,uC[2],smoothstep(.3,.5,t)); c=mix(c,uC[3],smoothstep(.56,.86,t)); vec3 d=mix(uS[0],uS[1],smoothstep(.15,.62,t)); float w=ck.g*(.92+g1*.5); c=mix(c,uW[0],w); d=mix(d,uS[2],w); outgoingLight=mix(d,c,open); }\n#include <opaque_fragment>"))))
 end end
-F[2150] = function(c) return function(_)
+F[2160] = function(c) return function(_)
 return "clay"
 end end
-F[2082] = function(c) return function(self, w, d, h)
+F[2092] = function(c) return function(self, w, d, h)
 local r = math.max(0.6, (((w - d) / 2) + 0.6))
 local A3 = __A({[0]=((-w) / 2), 0, (d / 2)}, 3)
 local B2 = __A({[0]=(w / 2), 0, (d / 2)}, 3)
@@ -197,7 +501,7 @@ do
 return g
 end
 end end
-F[2100] = function(c) return function(_, k2, v, n2, roof)
+F[2110] = function(c) return function(_, k2, v, n2, roof)
 if roof == nil then
 roof = (2.3 + (math.fmod(n2, 3) * 0.35))
 end
@@ -234,16 +538,16 @@ end
 end
 end
 end end
-F[2325] = function(c) return function(_, h, k)
+F[2335] = function(c) return function(_, h, k)
 if k == nil then
 k = 1
 end
 return G.G32(nil, G.dusk(nil, h), k)
 end end
-F[2080] = function(c) return function(_, w, h, d)
+F[2090] = function(c) return function(_, w, h, d)
 return __NEW(G.BoxGeometry, w, h, d)
 end end
-F[2323] = function(c) return function(_, l, k)
+F[2333] = function(c) return function(_, l, k)
 if k == nil then
 k = 1
 end
@@ -251,7 +555,7 @@ return ("vec3(" .. __S(__CM(l:map(function(_, v)
 return __CM((v * k), "toFixed", 4)
 end), "join")) .. ")")
 end end
-F[2283] = function(c) return function(_, h)
+F[2293] = function(c) return function(_, h)
 return G.want(nil, h, 0.3, 1)
 end end
 F[902] = function(c) return function(self, x03, x1, x2, x3, tension)

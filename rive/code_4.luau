@@ -5,6 +5,442 @@
 local rt = require("rt")
 local G, F, W = rt.G, rt.F, rt.W
 local __T, __S, __N, __L, __A, __SET, __UNP, __CAT, __LIST, __ASSIGN, __NEW, __CM, __ITER, __ROUND, __HYPOT, __TRUNC, __IMUL, __MOD, __TYPE, __CTOR, __RE, __BIND, __KEYS, __SHL, __SHR, __USHR, __BAND, __BOR, __BXOR, __IN, __PACK, __CLASS, __ACC, __PROP, __EXT, __IS, __OMIT = rt.T, rt.S, rt.N, rt.L, rt.A, rt.SET, rt.UNP, rt.CAT, rt.LIST, rt.ASSIGN, rt.NEW, rt.CM, rt.ITER, rt.ROUND, rt.HYPOT, rt.TRUNC, rt.IMUL, rt.MOD, rt.TYPE, rt.CTOR, rt.RE, rt.BIND, rt.KEYS, rt.SHL, rt.SHR, rt.USHR, rt.BAND, rt.BOR, rt.BXOR, rt.IN, rt.PACK, rt.CLASS, rt.ACC, rt.PROP, rt.EXT, rt.IS, rt.OMIT
+G.HemisphereLight.__ctor = function(self, skyColor, groundColor, intensity)
+G.Light.__ctor(self, skyColor, intensity)
+self.isHemisphereLight = true
+self.type = "HemisphereLight"
+self.position:copy(G.Object3D.DEFAULT_UP)
+self:updateMatrix()
+self.groundColor = __NEW(G.Color, groundColor)
+end
+G.HemisphereLight.copy = function(self, source, recursive)
+G.Light.copy(self, source, recursive)
+self.groundColor:copy(source.groundColor)
+do
+return self
+end
+end
+G.Color.clone = function(self)
+do
+return __NEW(__CTOR(self), self.r, self.g, self.b)
+end
+end
+G.Color.multiply = function(self, color)
+self.r *= color.r
+self.g *= color.g
+self.b *= color.b
+do
+return self
+end
+end
+G.Color.applyMatrix3 = function(self, m)
+local r = self.r
+local g = self.g
+local b = self.b
+local e = m.elements
+self.r = (((e[0] * r) + (e[3] * g)) + (e[6] * b))
+self.g = (((e[1] * r) + (e[4] * g)) + (e[7] * b))
+self.b = (((e[2] * r) + (e[5] * g)) + (e[8] * b))
+do
+return self
+end
+end
+G.Color.fromArray = function(self, array, offset)
+if offset == nil then
+offset = 0
+end
+self.r = array[offset]
+self.g = array[(offset + 1)]
+self.b = array[(offset + 2)]
+do
+return self
+end
+end
+G.Color.toArray = function(self, array, offset)
+if array == nil then
+array = __A({}, 0)
+end
+if offset == nil then
+offset = 0
+end
+__SET(array, offset, self.r)
+do
+local _1 = (offset + 1)
+__SET(array, _1, self.g)
+end
+do
+local _2 = (offset + 2)
+__SET(array, _2, self.b)
+end
+do
+return array
+end
+end
+G.Color.fromBufferAttribute = function(self, attribute, index)
+self.r = attribute:getX(index)
+self.g = attribute:getY(index)
+self.b = attribute:getZ(index)
+do
+return self
+end
+end
+G.Vector3.setZ = function(self, z)
+self.z = z
+do
+return self
+end
+end
+G.Vector3.getComponent = function(self, index)
+do
+local _1 = false
+repeat
+if _1 or index == 0 then
+_1 = true
+do
+return self.x
+end
+end
+if _1 or index == 1 then
+_1 = true
+do
+return self.y
+end
+end
+if _1 or index == 2 then
+_1 = true
+do
+return self.z
+end
+end
+do
+error("thrown")
+end
+until true
+end
+end
+G.Vector3.clone = function(self)
+do
+return __NEW(__CTOR(self), self.x, self.y, self.z)
+end
+end
+G.Vector3.addVectors = function(self, a, b)
+self.x = (a.x + b.x)
+self.y = (a.y + b.y)
+self.z = (a.z + b.z)
+do
+return self
+end
+end
+G.Vector3.addScaledVector = function(self, v, s)
+self.x += (v.x * s)
+self.y += (v.y * s)
+self.z += (v.z * s)
+do
+return self
+end
+end
+G.Vector3.multiply = function(self, v)
+self.x *= v.x
+self.y *= v.y
+self.z *= v.z
+do
+return self
+end
+end
+G.Vector3.applyMatrix3 = function(self, m)
+local x = self.x
+local y = self.y
+local z = self.z
+local e = m.elements
+self.x = (((e[0] * x) + (e[3] * y)) + (e[6] * z))
+self.y = (((e[1] * x) + (e[4] * y)) + (e[7] * z))
+self.z = (((e[2] * x) + (e[5] * y)) + (e[8] * z))
+do
+return self
+end
+end
+G.Vector3.applyNormalMatrix = function(self, m)
+do
+return self:applyMatrix3(m):normalize()
+end
+end
+G.Vector3.applyMatrix4 = function(self, m)
+local x = self.x
+local y = self.y
+local z = self.z
+local e = m.elements
+local w = (1 / ((((e[3] * x) + (e[7] * y)) + (e[11] * z)) + e[15]))
+self.x = (((((e[0] * x) + (e[4] * y)) + (e[8] * z)) + e[12]) * w)
+self.y = (((((e[1] * x) + (e[5] * y)) + (e[9] * z)) + e[13]) * w)
+self.z = (((((e[2] * x) + (e[6] * y)) + (e[10] * z)) + e[14]) * w)
+do
+return self
+end
+end
+G.Vector3.transformDirection = function(self, m)
+local x = self.x
+local y = self.y
+local z = self.z
+local e = m.elements
+self.x = (((e[0] * x) + (e[4] * y)) + (e[8] * z))
+self.y = (((e[1] * x) + (e[5] * y)) + (e[9] * z))
+self.z = (((e[2] * x) + (e[6] * y)) + (e[10] * z))
+do
+return self:normalize()
+end
+end
+G.Vector3.divideScalar = function(self, scalar)
+do
+return self:multiplyScalar((1 / scalar))
+end
+end
+G.Vector3.round = function(self)
+self.x = __ROUND(self.x)
+self.y = __ROUND(self.y)
+self.z = __ROUND(self.z)
+do
+return self
+end
+end
+G.Vector3.negate = function(self)
+self.x = (-self.x)
+self.y = (-self.y)
+self.z = (-self.z)
+do
+return self
+end
+end
+G.Vector3.lengthSq = function(self)
+do
+return (((self.x * self.x) + (self.y * self.y)) + (self.z * self.z))
+end
+end
+G.Vector3.lerpVectors = function(self, v1, v2, alpha)
+self.x = (v1.x + ((v2.x - v1.x) * alpha))
+self.y = (v1.y + ((v2.y - v1.y) * alpha))
+self.z = (v1.z + ((v2.z - v1.z) * alpha))
+do
+return self
+end
+end
+G.Vector3.cross = function(self, v)
+do
+return self:crossVectors(self, v)
+end
+end
+G.Vector3.crossVectors = function(self, a, b)
+local ax2 = a.x
+local ay = a.y
+local az = a.z
+local bx = b.x
+local by = b.y
+local bz = b.z
+self.x = ((ay * bz) - (az * by))
+self.y = ((az * bx) - (ax2 * bz))
+self.z = ((ax2 * by) - (ay * bx))
+do
+return self
+end
+end
+G.Vector3.setFromMatrixPosition = function(self, m)
+local e = m.elements
+self.x = e[12]
+self.y = e[13]
+self.z = e[14]
+do
+return self
+end
+end
+G.Vector3.setFromEuler = function(self, e)
+self.x = e._x
+self.y = e._y
+self.z = e._z
+do
+return self
+end
+end
+G.Vector3.fromArray = function(self, array, offset)
+if offset == nil then
+offset = 0
+end
+self.x = array[offset]
+self.y = array[(offset + 1)]
+self.z = array[(offset + 2)]
+do
+return self
+end
+end
+G.Vector3.toArray = function(self, array, offset)
+if array == nil then
+array = __A({}, 0)
+end
+if offset == nil then
+offset = 0
+end
+__SET(array, offset, self.x)
+do
+local _1 = (offset + 1)
+__SET(array, _1, self.y)
+end
+do
+local _2 = (offset + 2)
+__SET(array, _2, self.z)
+end
+do
+return array
+end
+end
+G.Vector3.fromBufferAttribute = function(self, attribute, index)
+self.x = attribute:getX(index)
+self.y = attribute:getY(index)
+self.z = attribute:getZ(index)
+do
+return self
+end
+end
+G.BufferGeometry.setIndex = function(self, index)
+if __T(W.Array:isArray(index)) then
+self.index = __NEW((if __T(G.arrayNeedsUint32(nil, index)) then G.Uint32BufferAttribute else G.Uint16BufferAttribute), index, 1)
+else
+self.index = index
+end
+do
+return self
+end
+end
+G.BufferGeometry.getAttribute = function(self, name)
+do
+return self.attributes[name]
+end
+end
+G.BufferGeometry.setAttribute = function(self, name, attribute)
+__SET(self.attributes, name, attribute)
+do
+return self
+end
+end
+G.BufferGeometry.addGroup = function(self, start2, count, materialIndex)
+if materialIndex == nil then
+materialIndex = 0
+end
+self.groups:push({start = start2, count = count, materialIndex = materialIndex})
+end
+G.BufferGeometry.rotateX = function(self, angle)
+G._m1:makeRotationX(angle)
+self:applyMatrix4(G._m1)
+do
+return self
+end
+end
+G.BufferGeometry.rotateZ = function(self, angle)
+G._m1:makeRotationZ(angle)
+self:applyMatrix4(G._m1)
+do
+return self
+end
+end
+G.BufferGeometry.translate = function(self, x, y, z)
+G._m1:makeTranslation(x, y, z)
+self:applyMatrix4(G._m1)
+do
+return self
+end
+end
+G.BufferGeometry.clone = function(self)
+do
+return __NEW(__CTOR(self)):copy(self)
+end
+end
+G.BufferGeometry.dispose = function(self)
+self:dispatchEvent({type = "dispose"})
+end
+G.Sphere.isEmpty = function(self)
+do
+return (self.radius < 0)
+end
+end
+G.Sphere.union = function(self, sphere)
+if __T(sphere:isEmpty()) then
+do
+return self
+end
+end
+if __T(self:isEmpty()) then
+self:copy(sphere)
+do
+return self
+end
+end
+if ((self.center:equals(sphere.center) == true)) then
+self.radius = math.max(self.radius, sphere.radius)
+else
+G._v2_S3:subVectors(sphere.center, self.center):setLength(sphere.radius)
+self:expandByPoint(G._v1_S6:copy(sphere.center):add(G._v2_S3))
+self:expandByPoint(G._v1_S6:copy(sphere.center):sub(G._v2_S3))
+end
+do
+return self
+end
+end
+G.Sphere.equals = function(self, sphere)
+do
+local _1 = sphere.center:equals(self.center)
+return (if __T(_1) then (sphere.radius == self.radius) else _1)
+end
+end
+G.BufferAttribute.applyMatrix3 = function(self, m)
+do
+if ((self.itemSize == 2)) then
+do
+local i = 0
+local l = self.count
+local _1 = false
+while true do
+if _1 then
+i += 1
+end
+_1 = true
+if not ((i < l)) then break end
+G._vector2_S1:fromBufferAttribute(self, i)
+G._vector2_S1:applyMatrix3(m)
+self:setXY(i, G._vector2_S1.x, G._vector2_S1.y)
+end
+end
+else
+do
+if ((self.itemSize == 3)) then
+do
+local i = 0
+local l = self.count
+local _2 = false
+while true do
+if _2 then
+i += 1
+end
+_2 = true
+if not ((i < l)) then break end
+G._vector_S9:fromBufferAttribute(self, i)
+G._vector_S9:applyMatrix3(m)
+self:setXYZ(i, G._vector_S9.x, G._vector_S9.y, G._vector_S9.z)
+end
+end
+end
+end
+end
+end
+do
+return self
+end
+end
+G.BufferAttribute.getComponent = function(self, index, component)
+local value = self.array[((index * self.itemSize) + component)]
+if __T(self.normalized) then
+value = G.denormalize(nil, value, self.array)
+end
+do
+return value
+end
+end
 G.BufferAttribute.getX = function(self, index)
 local x = self.array[(index * self.itemSize)]
 if __T(self.normalized) then
@@ -1333,44 +1769,172 @@ local low2 = H2:clone():addScaledVector(y, 0.076)
 self:grasp(self.arms[0], top, D2, G.P1)
 self:grasp(self.arms[1], low2, D2, G.P2)
 end
-G.Avatar.stroll = function(self, leg, lL, lR, q)
-local p = self.phase
-local w = math.sin(p)
+G.Avatar.foot = function(self, _p0, x, y, z, g, o)
+local h = _p0[0]
+local s = _p0[1]
+local zz = _p0[2]
+local ft = _p0[3]
+if g == nil then
+g = 0
+end
+if o == nil then
+o = 0
+end
+local A3 = (0.43 * self.legK)
+local B2 = (0.385 * self.legK)
+local dx = (x - h.position.x)
+local dy = (h.position.y - y)
+local dz = ((z - h.position.z) * zz)
+local f = __HYPOT(dy, dz)
+local d = math.min(__HYPOT(dx, f), ((A3 + B2) * 0.999))
+local a = (math.atan2(dx, f) + math.acos(G.clamp1(nil, ((((A3 * A3) + (d * d)) - (B2 * B2)) / ((2 * A3) * d)))))
+local n = (math.pi - math.acos(G.clamp1(nil, ((((A3 * A3) + (B2 * B2)) - (d * d)) / ((2 * A3) * B2)))))
+h.rotation:set(((-math.atan2(dz, dy)) * zz), 0, a)
+s.rotation:set(0, 0, (-n))
+ft.rotation:set(0, ((-o) * zz), ((n - a) + g), "ZYX")
+end
+G.Avatar.gait = function(self, v, dt, time, free, wide)
+local b = self.body
+local u = self.up
+local hd = self.head
+local _1 = self.legs
+local lL = _1[0]
+local lR = _1[1]
+local _2 = self.arms
+local aL = _2[0]
+local aR = _2[1]
+local id = self.root.id
 local k = self.legK
-local low2 = 0
+local V6 = (v / self.root.scale.x)
+local m = G.E01(nil, (v / 0.7))
+local r = G.E01(nil, ((v - 1.5) / 2.6))
+local fast = G.clamp01(nil, ((v - 4) / 4))
+local T = G.mix2(nil, G.mix2(nil, 1.3, 0.98, math.min(1, (v / 1.5))), (0.62 - (0.07 * fast)), r)
+local L3 = ((0.43 + 0.385) * k)
+local D = math.min(G.mix2(nil, 0.61, 0.36, r), ((1.12 * k) / math.max(0.01, (V6 * T))))
+local S4 = ((V6 * T) * D)
+local front2 = (S4 * G.mix2(nil, 0.5, 0.4, r))
+local G8 = (G.mix2(nil, 0.62, 0.95, r) * m)
+local up = (G.mix2(nil, 0.1, (0.33 + (0.12 * fast)), r) * m)
+self.phase += ((((dt * 2) * math.pi) / T) * (0.15 + (0.85 * m)))
+local c_ = ((self.phase / (2 * math.pi)) - 0.25)
+local w = math.sin(self.phase)
+local F2 = __A({}, 0)
 do
-for _1, _2 in __ITER(__A({[0]=__A({[0]=lL, w, math.sin((p - 1.9)), 0}, 4), __A({[0]=lR, (-w), (-math.sin((p - 1.9))), 1}, 4)}, 2)) do
-local l = _2[0]
-local s = _2[1]
-local c_ = _2[2]
-local i = _2[3]
-local a = (((s * q) + 0.05) + (if __T(self.back) then self.back else 0))
-local up = math.max(0, c_)
-local bend2 = (0.08 + (up * ((0.1 + (if __T(self.flex) then self.flex else 0)) + (q * 1.3))))
-local g = (-math.min(1.15, ((up ^ 1.5) * ((if self.lift ~= nil then self.lift else 0.35) + (q * 0.9)))))
-do
-local _3
-repeat
-local _4 = self.out
-if _4 == nil then break end
-_3 = _4[i]
-until true
-leg(nil, l, a, bend2, _3)
+for _3, i in __ITER(__A({[0]=0, 1}, 2)) do
+local p = math.fmod((math.fmod((c_ + (i * 0.5)), 1) + 1), 1)
+local land = (G.mix2(nil, 0.2, 0.05, r) * m)
+local x
+local y
+local g
+local tip = function(_, cx, g2)
+return (if ((g2 < 0)) then __A({[0]=(((cx + 0.15) - (0.15 * math.cos(g2))) - (0.1 * math.sin(g2))), ((0.1 * math.cos(g2)) - (0.15 * math.sin(g2)))}, 2) else __A({[0]=(((cx - 0.05) + (0.05 * math.cos(g2))) - (0.1 * math.sin(g2))), ((0.1 * math.cos(g2)) + (0.05 * math.sin(g2)))}, 2))
 end
 do
-local _7 = l[3].rotation
-local _5
-repeat
-local _6 = self.toes
-if _6 == nil then break end
-_5 = _6[i]
-until true
-_7:set(0, (if __T(_5) then _5 else 0), ((bend2 - a) + g), "ZYX")
+if ((p < D)) then
+local q = (p / D)
+g = (if ((q < 0.18)) then (land * (1 - (q / 0.18))) else ((-G8) * (G.E01(nil, ((q - 0.5) / 0.5)) ^ 1.3)))
+do
+local _4 = tip(nil, (front2 - (S4 * q)), g)
+x = _4[0]
+y = _4[1]
 end
-low2 = math.max(low2, (((k * ((0.43 * math.cos(a)) + (0.385 * math.cos((a - bend2))))) + (0.1 * math.cos(g))) - (0.15 * math.sin(g))))
+else
+local q = ((p - D) / (1 - D))
+local _5 = tip(nil, (front2 - S4), (-G8))
+local x03 = _5[0]
+local y0 = _5[1]
+local _6 = tip(nil, front2, land)
+local x1 = _6[0]
+local y1 = _6[1]
+local e = G.E01(nil, (q ^ G.mix2(nil, 1, 1.12, r)))
+x = G.mix2(nil, x03, x1, e)
+y = (G.mix2(nil, y0, y1, G.E01(nil, q)) + (up * math.sin((math.pi * (q ^ G.mix2(nil, 0.8, 0.72, r))))))
+g = G.mix2(nil, ((-G8) * (1 + (0.35 * math.sin((math.pi * math.min(1, (q * 1.6))))))), land, G.E01(nil, ((q - 0.25) / 0.7)))
 end
 end
-self.body.position.y = (0.03 + low2)
+F2:push(__A({[0]=x, y, g, (p < D)}, 4))
+end
+end
+local own2 = (if __T(free) then (1 - m) else 0)
+local lazy = (math.tanh((math.sin(((time * 0.47) + (id * 2.1))) * 3.2)) * own2)
+local breath = math.sin(((time * 2.1) + id))
+local side = math.cos(((2 * math.pi) * (c_ - (D / 2))))
+local sway = (((side * G.mix2(nil, 0.021, 0.007, r)) * m) + (lazy * 0.055))
+local roll = (((side * G.mix2(nil, 0.055, 0.03, r)) * m) + (lazy * 0.1))
+local brake = G.clamp01(nil, ((-self.acc) / 14))
+local drive = G.clamp01(nil, (self.acc / 14))
+local H2 = (((((0.1 + (math.sqrt(math.max(0.1, ((L3 * L3) - ((S4 * 0.42) ^ 2)))) * G.mix2(nil, 0.992, 0.945, r))) - (0.022 * own2)) - ((0.1 * brake) * m)) - ((0.03 * drive) * m)) + ((math.cos(((4 * math.pi) * (c_ - (D / 2)))) * G.mix2(nil, 0.012, (-0.045), r)) * m))
+F2:forEach(function(_, _p0)
+local x = _p0[0]
+local y = _p0[1]
+local down = _p0[3]
+if __T(down) then
+H2 = math.min(H2, (y + math.sqrt(math.max(0.05, (((L3 * 0.997) ^ 2) - (x * x))))))
+end
+end)
+local Y = (H2 + 0.03)
+b.position:set(0, Y, (-sway))
+b.rotation:set(roll, (((-w) * G.mix2(nil, 0.09, 0.17, r)) * m), 0)
+__A({[0]=lL, lR}, 2):forEach(function(_, l, i)
+local _1 = F2[i]
+local x = _1[0]
+local y = _1[1]
+local g = _1[2]
+local ease2 = math.max(0, (lazy * l[2]))
+local z = (l[2] * G.mix2(nil, (G.mix2(nil, wide, 0.075, m) + (ease2 * 0.045)), 0.05, r))
+self:foot(l, (x + (((0.035 - (0.07 * i)) + (ease2 * 0.1)) * (1 - m))), (y - Y), ((z + sway) + (roll * Y)), g, ((0.22 * (1 - m)) + (0.07 * m)))
+end)
+u.rotation:set(((-roll) * 1.25), ((w * G.mix2(nil, 0.17, 0.42, r)) * m), (((((-G.mix2(nil, 0.045, 0.06, m)) - (r * (0.23 + (0.17 * fast)))) - ((drive * 0.24) * m)) + ((brake * 0.3) * m)) + ((breath * 0.008) * (1 - r))))
+hd.rotation:set(((roll * 0.5) + (lazy * 0.03)), ((((-u.rotation.y) * 0.75) - (b.rotation.y * 0.8)) + ((math.sin(((time * 0.37) + (id * 1.7))) * 0.34) * own2)), ((((-u.rotation.z) * 0.8) + ((math.cos((((4 * math.pi) * (c_ - (D / 2))) + 0.7)) * G.mix2(nil, 0.012, 0.035, r)) * m)) + 0.02))
+local late = math.sin((self.phase - 0.55))
+do
+for _7, _8 in __ITER(__A({[0]=__A({[0]=aL, (-w), (-late)}, 3), __A({[0]=aR, w, late}, 3)}, 2)) do
+local _9 = _8[0]
+local h = _9[0]
+local f = _9[1]
+local zz = _9[2]
+local hand2 = _9[3]
+local s = _8[1]
+local l = _8[2]
+local A3 = (G.mix2(nil, 0.36, 1, r) * m)
+h.rotation:set(((-((G.mix2(nil, 0.13, 0.2, r) + ((breath * 0.012) * (1 - m))) - ((math.max(0, s) * 0.16) * r))) * zz), 0, (((s * A3) - (0.12 * r)) + (0.03 * (1 - m))))
+f.rotation:set(0, (((math.max(0, s) * 0.35) * r) * zz), G.mix2(nil, ((0.2 + (0.14 * own2)) + ((math.max(0, l) * 0.3) * m)), (1.45 + (l * 0.42)), math.sqrt(r)))
+hand2.rotation:set(0, 0, (0.12 + ((l * 0.12) * m)))
+end
+end
+do
+return w
+end
+end
+G.Avatar.trail = function(self, v, dt, time, turn)
+local y = self.body.position.y
+local d = math.min(dt, 0.033)
+if self.flow == nil then
+self.flow = __A({[0]=0, 0, 0, 0, y}, 5)
+end
+local F2 = self.flow
+local id = self.root.id
+local r = G.clamp01(nil, (v / 5))
+local wind2 = ((math.sin(((time * 2.3) + id)) * 0.03) + ((math.sin(((time * 5.1) + (id * 2))) * 0.018) * (0.6 + r)))
+do
+if ((d > 0)) then
+local vy = math.max((-2), math.min(2, ((y - F2[4]) / d)))
+__SET(F2, 4, y)
+local a = (((0.05 + (r * 0.42)) - ((vy * 0.2) * (0.5 + (r * 0.5)))) + wind2)
+local s = (math.max((-0.35), math.min(0.35, ((-turn) * 2.2))) + (wind2 * 0.5))
+F2[1] += ((((a - F2[0]) * 130) - (F2[1] * 9)) * d)
+F2[0] += (F2[1] * d)
+F2[3] += ((((s - F2[2]) * 110) - (F2[3] * 8)) * d)
+F2[2] += (F2[3] * d)
+end
+end
+local f = math.max((-0.4), math.min(0.8, F2[0]))
+self.tail.rotation:set(F2[2], 0, (f * self.hang))
+local q = ((math.sin(((self.phase * 2) - 0.8)) * r) + (math.sin(((time * 3.3) + id)) * 0.25))
+self.hem.rotation:set((F2[2] * 0.4), 0, ((((-0.05) * r) - (f * 0.12)) + (q * 0.035)))
+self.hem.scale:set(((1 + (0.1 * r)) + (q * 0.035)), (1 + (f * (-0.05))), (1 + (0.03 * r)))
+self.hem.position.x = ((-0.014) * r)
 end
 G.OrthographicCamera.setViewOffset = function(self, fullWidth, fullHeight, x, y, width, height)
 if ((self.view == nil)) then
@@ -1414,8 +1978,8 @@ do
 for j = 0, m do
 local u = (i / n)
 local v = (j / m)
-local x = G.mix2(nil, G.mix2(nil, tl[0], tr[0], u), G.mix2(nil, bl[0], br[0], u), v)
-local y = G.mix2(nil, G.mix2(nil, tl[1], tr[1], u), G.mix2(nil, bl[1], br[1], u), v)
+local x = G.mix3(nil, G.mix3(nil, tl[0], tr[0], u), G.mix3(nil, bl[0], br[0], u), v)
+local y = G.mix3(nil, G.mix3(nil, tl[1], tr[1], u), G.mix3(nil, bl[1], br[1], u), v)
 P3:push(x, y, d)
 Q5:push(u, v, (if __T(star) then 1 else 0))
 C4:push(__UNP((if ((u > 0.5)) then G.hexLin(nil, b) else G.hexLin(nil, a))))
@@ -1884,638 +2448,6 @@ end
 end
 do
 return target
-end
-end
-__ACC(G.Source, "needsUpdate", 2, function(self, value)
-if ((value == true)) then
-self.version += 1
-end
-end)
-G.InterleavedBuffer.__ctor = function(self, array, stride)
-self.isInterleavedBuffer = true
-self.array = array
-self.stride = stride
-do
-local _1 = 0
-self.count = (if ((array ~= nil)) then (__L(array) / stride) else 0)
-end
-self.usage = G.StaticDrawUsage
-self.updateRanges = __A({}, 0)
-self.version = 0
-self.uuid = G.generateUUID(nil)
-end
-__ACC(G.InterleavedBuffer, "needsUpdate", 2, function(self, value)
-if ((value == true)) then
-self.version += 1
-end
-end)
-G.InterleavedBuffer.copy = function(self, source)
-self.array = __NEW(__CTOR(source.array), source.array)
-self.count = source.count
-self.stride = source.stride
-self.usage = source.usage
-do
-return self
-end
-end
-G.InterleavedBuffer.set = function(self, value, offset)
-if offset == nil then
-offset = 0
-end
-self.array:set(value, offset)
-do
-return self
-end
-end
-G.InterleavedBuffer.clone = function(self, data)
-do
-local _2 = data.arrayBuffers
-local _1 = 0
-if ((_2 == nil)) then
-data.arrayBuffers = {}
-end
-end
-do
-local _4 = self.array.buffer._uuid
-local _3 = 0
-if ((_4 == nil)) then
-self.array.buffer._uuid = G.generateUUID(nil)
-end
-end
-do
-local _6 = data.arrayBuffers[self.array.buffer._uuid]
-local _5 = 0
-if ((_6 == nil)) then
-__SET(data.arrayBuffers, self.array.buffer._uuid, __CM(self.array, "slice", 0).buffer)
-end
-end
-local array = __NEW(__CTOR(self.array), data.arrayBuffers[self.array.buffer._uuid])
-local ib = __NEW(__CTOR(self), array, self.stride)
-ib:setUsage(self.usage)
-do
-return ib
-end
-end
-G.Shape.__ctor = function(self, points)
-G.Path.__ctor(self, points)
-self.uuid = G.generateUUID(nil)
-self.type = "Shape"
-self.holes = __A({}, 0)
-end
-G.Shape.extractPoints = function(self, divisions)
-do
-return {shape = self:getPoints(divisions), holes = self:getPointsHoles(divisions)}
-end
-end
-G.Shape.copy = function(self, source)
-G.Path.copy(self, source)
-self.holes = __A({}, 0)
-do
-local i = 0
-local l = __L(source.holes)
-local _1 = false
-while true do
-if _1 then
-i += 1
-end
-_1 = true
-if not ((i < l)) then break end
-local hole = source.holes[i]
-self.holes:push(hole:clone())
-end
-end
-do
-return self
-end
-end
-G.ShapeUtils.isClockWise = function(self, pts)
-do
-return (G.ShapeUtils:area(pts) < 0)
-end
-end
-G.ShapeUtils.triangulateShape = function(self, contour, holes)
-local vertices = __A({}, 0)
-local holeIndices = __A({}, 0)
-local faces2 = __A({}, 0)
-G.removeDupEndPts(nil, contour)
-G.addContour(nil, vertices, contour)
-local holeIndex = __L(contour)
-holes:forEach(G.removeDupEndPts)
-do
-local i = 0
-local _1 = false
-while true do
-if _1 then
-i += 1
-end
-_1 = true
-if not ((i < __L(holes))) then break end
-holeIndices:push(holeIndex)
-holeIndex += __L(holes[i])
-G.addContour(nil, vertices, holes[i])
-end
-end
-local triangles = G.Earcut:triangulate(vertices, holeIndices)
-do
-local i = 0
-local _2 = false
-while true do
-if _2 then
-i += 3
-end
-_2 = true
-if not ((i < __L(triangles))) then break end
-faces2:push(__CM(triangles, "slice", i, (i + 3)))
-end
-end
-do
-return faces2
-end
-end
-G.Line.__ctor = function(self, geometry, material)
-if geometry == nil then
-geometry = __NEW(G.BufferGeometry)
-end
-if material == nil then
-material = __NEW(G.LineBasicMaterial)
-end
-G.Object3D.__ctor(self)
-self.isLine = true
-self.type = "Line"
-self.geometry = geometry
-self.material = material
-do
-local _1 = 0
-self.morphTargetDictionary = nil
-end
-do
-local _2 = 0
-self.morphTargetInfluences = nil
-end
-self:updateMorphTargets()
-end
-G.Line.copy = function(self, source, recursive)
-G.Object3D.copy(self, source, recursive)
-self.material = (if __T(W.Array:isArray(source.material)) then __CM(source.material, "slice") else source.material)
-self.geometry = source.geometry
-do
-return self
-end
-end
-G.Line.updateMorphTargets = function(self)
-local geometry = self.geometry
-local morphAttributes = geometry.morphAttributes
-local keys = W.Object:keys(morphAttributes)
-do
-if ((__L(keys) > 0)) then
-local morphAttribute = morphAttributes[keys[0]]
-do
-local _1 = 0
-if ((morphAttribute ~= nil)) then
-self.morphTargetInfluences = __A({}, 0)
-self.morphTargetDictionary = {}
-do
-local m = 0
-local ml = __L(morphAttribute)
-local _2 = false
-while true do
-if _2 then
-m += 1
-end
-_2 = true
-if not ((m < ml)) then break end
-local name
-do
-local _3 = morphAttribute[m].name
-name = (if __T(_3) then _3 else __S(m))
-end
-self.morphTargetInfluences:push(0)
-__SET(self.morphTargetDictionary, name, m)
-end
-end
-end
-end
-end
-end
-end
-G.QuadraticBezierCurve3.__ctor = function(self, v0, v1, v2)
-if v0 == nil then
-v0 = __NEW(G.Vector3)
-end
-if v1 == nil then
-v1 = __NEW(G.Vector3)
-end
-if v2 == nil then
-v2 = __NEW(G.Vector3)
-end
-G.Curve.__ctor(self)
-self.isQuadraticBezierCurve3 = true
-self.type = "QuadraticBezierCurve3"
-self.v0 = v0
-self.v1 = v1
-self.v2 = v2
-end
-G.QuadraticBezierCurve3.copy = function(self, source)
-G.Curve.copy(self, source)
-self.v0:copy(source.v0)
-self.v1:copy(source.v1)
-self.v2:copy(source.v2)
-do
-return self
-end
-end
-G.Camera.__ctor = function(self)
-G.Object3D.__ctor(self)
-self.isCamera = true
-self.type = "Camera"
-self.matrixWorldInverse = __NEW(G.Matrix4)
-self.projectionMatrix = __NEW(G.Matrix4)
-self.projectionMatrixInverse = __NEW(G.Matrix4)
-self.coordinateSystem = G.WebGLCoordinateSystem
-self._reversedDepth = false
-end
-__ACC(G.Camera, "reversedDepth", 1, function(self)
-do
-return self._reversedDepth
-end
-end)
-G.Camera.copy = function(self, source, recursive)
-G.Object3D.copy(self, source, recursive)
-self.matrixWorldInverse:copy(source.matrixWorldInverse)
-self.projectionMatrix:copy(source.projectionMatrix)
-self.projectionMatrixInverse:copy(source.projectionMatrixInverse)
-self.coordinateSystem = source.coordinateSystem
-do
-return self
-end
-end
-G.Camera.getWorldDirection = function(self, target)
-do
-return G.Object3D.getWorldDirection(self, target):negate()
-end
-end
-G.Camera.updateMatrixWorld = function(self, force)
-G.Object3D.updateMatrixWorld(self, force)
-self.matrixWorldInverse:copy(self.matrixWorld):invert()
-end
-G.Camera.updateWorldMatrix = function(self, updateParents, updateChildren)
-G.Object3D.updateWorldMatrix(self, updateParents, updateChildren)
-self.matrixWorldInverse:copy(self.matrixWorld):invert()
-end
-G.Camera.clone = function(self)
-do
-return __NEW(__CTOR(self)):copy(self)
-end
-end
-G.Ramp.__ctor = function(self, day, night2, dusk2)
-self.day = day:flatMap(function(_, h)
-return G.want(nil, h)
-end)
-self.night = night2:flatMap(function(_, h)
-return G.want(nil, h, 1, 0)
-end)
-self.dusk = (if __T(dusk2) then dusk2:flatMap(function(_, h)
-return G.want(nil, h, 0.3, 1)
-end) else self.night)
-self.u = {value = __NEW(W.Float32Array, self.day)}
-G.Ramp.all:add(self)
-end
-G.Ramp.at = function(self, n, dusk2)
-local o = (if __T(dusk2) then self.dusk else self.night)
-for i = 0, math.ceil(__L(self.day)) - 1 do
-__SET(self.u.value, i, G.mix(nil, self.day[i], o[i], n))
-end
-end
-G.Light.__ctor = function(self, color, intensity)
-if intensity == nil then
-intensity = 1
-end
-G.Object3D.__ctor(self)
-self.isLight = true
-self.type = "Light"
-self.color = __NEW(G.Color, color)
-self.intensity = intensity
-end
-G.Light.dispose = function(self)
-
-end
-G.Light.copy = function(self, source, recursive)
-G.Object3D.copy(self, source, recursive)
-self.color:copy(source.color)
-self.intensity = source.intensity
-do
-return self
-end
-end
-G.LightShadow.__ctor = function(self, camera2)
-self.camera = camera2
-self.intensity = 1
-self.bias = 0
-self.normalBias = 0
-self.radius = 1
-self.blurSamples = 8
-self.mapSize = __NEW(G.Vector2, 512, 512)
-self.mapType = G.UnsignedByteType
-self.map = nil
-self.mapPass = nil
-self.matrix = __NEW(G.Matrix4)
-self.autoUpdate = true
-self.needsUpdate = false
-self._frustum = __NEW(G.Frustum)
-self._frameExtents = __NEW(G.Vector2, 1, 1)
-self._viewportCount = 1
-self._viewports = __A({[0]=__NEW(G.Vector4, 0, 0, 1, 1)}, 1)
-end
-G.LightShadow.dispose = function(self)
-if __T(self.map) then
-self.map:dispose()
-end
-if __T(self.mapPass) then
-self.mapPass:dispose()
-end
-end
-G.LightShadow.copy = function(self, source)
-self.camera = source.camera:clone()
-self.intensity = source.intensity
-self.bias = source.bias
-self.radius = source.radius
-self.autoUpdate = source.autoUpdate
-self.needsUpdate = source.needsUpdate
-self.normalBias = source.normalBias
-self.blurSamples = source.blurSamples
-self.mapSize:copy(source.mapSize)
-do
-return self
-end
-end
-G.LightShadow.clone = function(self)
-do
-return __NEW(__CTOR(self)):copy(self)
-end
-end
-G.RenderTarget.__ctor = function(self, width, height, options)
-if width == nil then
-width = 1
-end
-if height == nil then
-height = 1
-end
-if options == nil then
-options = {}
-end
-G.EventDispatcher.__ctor(self)
-options = W.Object:assign({generateMipmaps = false, internalFormat = nil, minFilter = G.LinearFilter, depthBuffer = true, stencilBuffer = false, resolveDepthBuffer = true, resolveStencilBuffer = true, depthTexture = nil, samples = 0, count = 1, depth = 1, multiview = false}, options)
-self.isRenderTarget = true
-self.width = width
-self.height = height
-self.depth = options.depth
-self.scissor = __NEW(G.Vector4, 0, 0, width, height)
-self.scissorTest = false
-self.viewport = __NEW(G.Vector4, 0, 0, width, height)
-local image = {width = width, height = height, depth = options.depth}
-local texture = __NEW(G.Texture, image)
-self.textures = __A({}, 0)
-local count = options.count
-do
-for i = 0, math.ceil(count) - 1 do
-__SET(self.textures, i, texture:clone())
-do
-local _1 = self.textures[i]
-_1.isRenderTargetTexture = true
-end
-do
-local _2 = self.textures[i]
-_2.renderTarget = self
-end
-end
-end
-self:_setTextureOptions(options)
-self.depthBuffer = options.depthBuffer
-self.stencilBuffer = options.stencilBuffer
-self.resolveDepthBuffer = options.resolveDepthBuffer
-self.resolveStencilBuffer = options.resolveStencilBuffer
-self._depthTexture = nil
-self.depthTexture = options.depthTexture
-self.samples = options.samples
-self.multiview = options.multiview
-end
-G.RenderTarget._setTextureOptions = function(self, options)
-if options == nil then
-options = {}
-end
-local values = {minFilter = G.LinearFilter, generateMipmaps = false, flipY = false, internalFormat = nil}
-do
-local _2 = options.mapping
-local _1 = 0
-if ((_2 ~= nil)) then
-values.mapping = options.mapping
-end
-end
-do
-local _4 = options.wrapS
-local _3 = 0
-if ((_4 ~= nil)) then
-values.wrapS = options.wrapS
-end
-end
-do
-local _6 = options.wrapT
-local _5 = 0
-if ((_6 ~= nil)) then
-values.wrapT = options.wrapT
-end
-end
-do
-local _8 = options.wrapR
-local _7 = 0
-if ((_8 ~= nil)) then
-values.wrapR = options.wrapR
-end
-end
-do
-local _10 = options.magFilter
-local _9 = 0
-if ((_10 ~= nil)) then
-values.magFilter = options.magFilter
-end
-end
-do
-local _12 = options.minFilter
-local _11 = 0
-if ((_12 ~= nil)) then
-values.minFilter = options.minFilter
-end
-end
-do
-local _14 = options.format
-local _13 = 0
-if ((_14 ~= nil)) then
-values.format = options.format
-end
-end
-do
-local _16 = options.type
-local _15 = 0
-if ((_16 ~= nil)) then
-values.type = options.type
-end
-end
-do
-local _18 = options.anisotropy
-local _17 = 0
-if ((_18 ~= nil)) then
-values.anisotropy = options.anisotropy
-end
-end
-do
-local _20 = options.colorSpace
-local _19 = 0
-if ((_20 ~= nil)) then
-values.colorSpace = options.colorSpace
-end
-end
-do
-local _22 = options.flipY
-local _21 = 0
-if ((_22 ~= nil)) then
-values.flipY = options.flipY
-end
-end
-do
-local _24 = options.generateMipmaps
-local _23 = 0
-if ((_24 ~= nil)) then
-values.generateMipmaps = options.generateMipmaps
-end
-end
-do
-local _26 = options.internalFormat
-local _25 = 0
-if ((_26 ~= nil)) then
-values.internalFormat = options.internalFormat
-end
-end
-do
-for i = 0, math.ceil(__L(self.textures)) - 1 do
-local texture = self.textures[i]
-texture:setValues(values)
-end
-end
-end
-__ACC(G.RenderTarget, "texture", 1, function(self)
-do
-return self.textures[0]
-end
-end)
-__ACC(G.RenderTarget, "texture", 2, function(self, value)
-__SET(self.textures, 0, value)
-end)
-__ACC(G.RenderTarget, "depthTexture", 2, function(self, current)
-if ((self._depthTexture ~= nil)) then
-self._depthTexture.renderTarget = nil
-end
-if ((current ~= nil)) then
-current.renderTarget = self
-end
-self._depthTexture = current
-end)
-__ACC(G.RenderTarget, "depthTexture", 1, function(self)
-do
-return self._depthTexture
-end
-end)
-G.RenderTarget.setSize = function(self, width, height, depth2)
-if depth2 == nil then
-depth2 = 1
-end
-do
-if ((((self.width ~= width)) or ((self.height ~= height))) or ((self.depth ~= depth2))) then
-self.width = width
-self.height = height
-self.depth = depth2
-do
-local i = 0
-local il = __L(self.textures)
-local _1 = false
-while true do
-if _1 then
-i += 1
-end
-_1 = true
-if not ((i < il)) then break end
-do
-local _2 = self.textures[i].image
-_2.width = width
-end
-do
-local _3 = self.textures[i].image
-_3.height = height
-end
-do
-local _4 = self.textures[i].image
-_4.depth = depth2
-end
-do
-local _5 = self.textures[i]
-_5.isArrayTexture = (self.textures[i].image.depth > 1)
-end
-end
-end
-self:dispose()
-end
-end
-self.viewport:set(0, 0, width, height)
-self.scissor:set(0, 0, width, height)
-end
-G.RenderTarget.clone = function(self)
-do
-return __NEW(__CTOR(self)):copy(self)
-end
-end
-G.RenderTarget.copy = function(self, source)
-self.width = source.width
-self.height = source.height
-self.depth = source.depth
-self.scissor:copy(source.scissor)
-self.scissorTest = source.scissorTest
-self.viewport:copy(source.viewport)
-self.textures.n = 0
-do
-local i = 0
-local il = __L(source.textures)
-local _1 = false
-while true do
-if _1 then
-i += 1
-end
-_1 = true
-if not ((i < il)) then break end
-__SET(self.textures, i, source.textures[i]:clone())
-do
-local _2 = self.textures[i]
-_2.isRenderTargetTexture = true
-end
-do
-local _3 = self.textures[i]
-_3.renderTarget = self
-end
-local image = W.Object:assign({}, source.textures[i].image)
-do
-local _4 = self.textures[i]
-_4.source = __NEW(G.Source, image)
-end
-end
-end
-self.depthBuffer = source.depthBuffer
-self.stencilBuffer = source.stencilBuffer
-self.resolveDepthBuffer = source.resolveDepthBuffer
-self.resolveStencilBuffer = source.resolveStencilBuffer
-if ((source.depthTexture ~= nil)) then
-self.depthTexture = source.depthTexture:clone()
-end
-self.samples = source.samples
-do
-return self
 end
 end
 return {}

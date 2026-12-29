@@ -5,6 +5,207 @@
 local rt = require("rt")
 local G, F, W = rt.G, rt.F, rt.W
 local __T, __S, __N, __L, __A, __SET, __UNP, __CAT, __LIST, __ASSIGN, __NEW, __CM, __ITER, __ROUND, __HYPOT, __TRUNC, __IMUL, __MOD, __TYPE, __CTOR, __RE, __BIND, __KEYS, __SHL, __SHR, __USHR, __BAND, __BOR, __BXOR, __IN, __PACK, __CLASS, __ACC, __PROP, __EXT, __IS, __OMIT = rt.T, rt.S, rt.N, rt.L, rt.A, rt.SET, rt.UNP, rt.CAT, rt.LIST, rt.ASSIGN, rt.NEW, rt.CM, rt.ITER, rt.ROUND, rt.HYPOT, rt.TRUNC, rt.IMUL, rt.MOD, rt.TYPE, rt.CTOR, rt.RE, rt.BIND, rt.KEYS, rt.SHL, rt.SHR, rt.USHR, rt.BAND, rt.BOR, rt.BXOR, rt.IN, rt.PACK, rt.CLASS, rt.ACC, rt.PROP, rt.EXT, rt.IS, rt.OMIT
+G.dyed = function(_, g, c_, gl)
+if gl == nil then
+gl = 0
+end
+local n = g.attributes.position.count
+local v = G.paint(nil, c_)
+local A3 = __NEW(W.Float32Array, (n * 3))
+local X = __NEW(W.Float32Array, (n * 4))
+for i = 0, math.ceil(n) - 1 do
+A3:set(v, (i * 3))
+X:set(__A({[0]=1, (-0.06), gl, 0}, 4), (i * 4))
+end
+g:setAttribute("cA", __NEW(G.BufferAttribute, A3, 3))
+g:setAttribute("cB", g.attributes.cA)
+g:setAttribute("aux", __NEW(G.BufferAttribute, X, 4))
+do
+return g
+end
+end
+G.inkOf = function(_, g)
+return __NEW(G.Mesh, g, G.ink)
+end
+G.add = function(_, p, g, m, x, y, z, cast, recv)
+if x == nil then
+x = 0
+end
+if y == nil then
+y = 0
+end
+if z == nil then
+z = 0
+end
+if cast == nil then
+cast = true
+end
+if recv == nil then
+recv = true
+end
+local o = __NEW(G.Mesh, g, m)
+o.position:set(x, y, z)
+o.castShadow = cast
+o.receiveShadow = recv
+p:add(o)
+do
+return o
+end
+end
+G.rnd3 = function(_)
+G.seed3 = math.fmod((G.seed3 * 16807), 2147483647)
+do
+return (G.seed3 / 2147483647)
+end
+end
+G.toon = function(_, color, o)
+if o == nil then
+o = {}
+end
+return __NEW(G.MeshToonMaterial, __ASSIGN({}, {color = color, gradientMap = G.grad}, o))
+end
+G.canvas = function(_, w, h, draw, rep)
+local c_ = W.document:createElement("canvas")
+c_.width = w
+c_.height = h
+draw(nil, c_:getContext("2d", {willReadFrequently = true}), w, h)
+local t = __NEW(G.CanvasTexture, c_)
+t.colorSpace = G.SRGBColorSpace
+t.anisotropy = 8
+if __T(rep) then
+t.wrapT = G.RepeatWrapping
+t.wrapS = G.RepeatWrapping
+t["repeat"]:set(__UNP(rep))
+end
+do
+return t
+end
+end
+G.box2 = function(_, w, h, d)
+return __NEW(G.BoxGeometry, w, h, d)
+end
+G.season = function(self, i)
+local L3
+do
+local _1 = __A({[0]={pink = G.summer, plum = G.summer}, {}, {pink = G.copper, plum = G.copper, green = G.amber}}, 3)[i]
+L3 = (if __T(_1) then _1 else {})
+end
+do
+for _2, k in __KEYS(G.own) do
+do
+local _3 = L3[k]
+local _4 = (if __T(_3) then _3 else G.own[k])
+local _5 = G.LEAF[k]
+_5.day = _4[0]
+local _6 = G.LEAF[k]
+_6.night = _4[1]
+end
+do
+local _7 = G.LEAF[k]
+_7.dusk = G.LEAF[k].night
+end
+end
+end
+end
+G.rimLight = function(_, v, c_)
+G.look.uRim.value = v
+G.look.uRimC.value:set(c_.r, c_.g, c_.b)
+end
+G.paintBoard = function(self, c_, _p1)
+local team = _p1[0]
+local score = _p1[1]
+local ov = _p1[2]
+local note = _p1[3]
+local colour = _p1[4]
+local g = c_:getContext("2d", {willReadFrequently = true})
+local W2 = c_.width
+local H2 = c_.height
+local K2 = G.paintHex
+g.fillStyle = K2(nil, "#1f3646")
+g:fillRect(0, 0, W2, H2)
+local q = g:createLinearGradient(0, 0, W2, H2)
+q:addColorStop(0, "rgba(120,160,190,.1)")
+q:addColorStop(1, "rgba(0,0,30,.2)")
+g.fillStyle = q
+g:fillRect(0, 0, W2, H2)
+g.fillStyle = K2(nil, (if ((colour == "#2b8a8c")) then "#067f8d" else colour))
+g:fillRect(10, 10, (W2 - 20), 98)
+g.strokeStyle = K2(nil, "#cdd8dc")
+g.lineWidth = 5
+g:strokeRect(9, 9, (W2 - 18), (H2 - 18))
+g.fillStyle = K2(nil, "#fdf6ee")
+g.textAlign = "center"
+g.textBaseline = "middle"
+g.font = "italic 700 88px \"Barlow Condensed\",Arial Narrow"
+g:fillText(__CM(team, "toUpperCase"), (W2 / 2), 64)
+local w = math.min(104, (((W2 - 80) / __L(score)) - 6))
+local x03 = (((W2 - (__L(score) * (w + 6))) + 6) / 2)
+__CAT(__LIST(score)):forEach(function(_, ch, i)
+local x = (x03 + (i * (w + 6)))
+local y = 134
+local h = 134
+g.fillStyle = K2(nil, "#f6ece4")
+g:beginPath()
+g:roundRect(x, y, w, h, 12)
+g:fill()
+g.fillStyle = "rgba(120,90,110,.22)"
+g:fillRect((x + 4), ((y + h) - 16), (w - 8), 10)
+g.fillStyle = K2(nil, "#14283e")
+g.font = ("400 " .. __S((h * 0.8)) .. "px \"Lilita One\",Impact")
+g:fillText(ch, (x + (w / 2)), ((y + (h / 2)) + 4))
+end)
+g.fillStyle = K2(nil, "#fcc81e")
+g.font = "italic 700 64px \"Barlow Condensed\",Arial Narrow"
+g:fillText(__CM(__CM(__A({[0]=ov, note}, 2):filter(W.Boolean), "join", "   "), "toUpperCase"), (W2 / 2), 326, (W2 - 70))
+end
+G.btnAt = function(_, x, y)
+return G.TB:findIndex(function(_, t, i)
+local q = G.spot(nil, i)
+do
+local _1
+repeat
+local _2 = G.LABEL[G.tph]
+if _2 == nil then break end
+_1 = _2[t[0]]
+until true
+return (if __T(_1) then (__HYPOT((x - q.x), (y - q.y)) <= q.r) else _1)
+end
+end)
+end
+G.choose = function(self, s)
+local _1 = __CM(s, "split", ":")
+local n = _1[0]
+local v = _1[1]
+__SET(G.opt, n, (if __T(W.isNaN(nil, __N(v))) then v else __N(v)))
+if ((n == "ground")) then
+G.world:setGround(G.opt.ground)
+end
+G.save(nil)
+G.sfx2:move()
+G.show(nil, G.screen, true)
+end
+G.SRGBToLinear = function(self, c_)
+do
+return (if ((c_ < 0.04045)) then (c_ * 0.0773993808) else (((c_ * 0.9478672986) + 0.0521327014) ^ 2.4))
+end
+end
+G.LinearToSRGB = function(self, c_)
+do
+return (if ((c_ < 0.0031308)) then (c_ * 12.92) else ((1.055 * (c_ ^ 0.41666)) - 0.055))
+end
+end
+G.warnOnce = function(self, message)
+if ((G._cache[message] ~= nil)) then
+do return end
+end
+__SET(G._cache, message, true)
+W.console:warn(message)
+end
+G.frontPage = function(_, logo, how, version)
+return ("<section class=\"front\" aria-label=\"Title screen\"><div class=\"f-mid\"><i class=\"f-dusk\"></i><h1><img src=\"" .. __S(logo) .. "\" alt=\"Cric Master\" width=\"870\" height=\"440\" draggable=\"false\"></h1>\n<svg class=\"f-art\" viewBox=\"0 0 1785 881\" aria-hidden=\"true\"><path d=\"" .. __S(G.TAG) .. "\" transform=\"translate(1.500 4.500)\" fill=\"#131a4c\" opacity=\".6\"/><path d=\"" .. __S(G.TAG) .. "\" fill=\"#fdf4e1\"/><text class=\"f-hand\" transform=\"translate(956 505.500) rotate(-3.700)\" textLength=\"302\" lengthAdjust=\"spacingAndGlyphs\">A 3D Anime Cricket Game</text></svg>\n<ul><li style=\"left:810px;width:102px\"><button data-a=\"solo?\"><svg viewBox=\"814 562 90 36\" aria-hidden=\"true\"><g fill=\"#fff\">" .. __S(G.ICON.bat) .. "</g><text x=\"857\" y=\"590.300\" textLength=\"45\" lengthAdjust=\"spacingAndGlyphs\">Play</text></svg><span>Play</span></button></li><li style=\"left:984px;width:108px\"><button data-a=\"train\"><svg viewBox=\"988 562 96 36\" aria-hidden=\"true\"><g fill=\"#fff\">" .. __S(G.ICON.chart) .. "</g><text x=\"1031\" y=\"590.300\" textLength=\"51\" lengthAdjust=\"spacingAndGlyphs\">Train</text></svg><span>Train</span></button></li><li style=\"left:1163px;width:144px\"><button data-a=\"duo?\"><svg viewBox=\"1167 562 132 36\" aria-hidden=\"true\"><g fill=\"#fff\">" .. __S(G.ICON.cup) .. "</g><text x=\"1211\" y=\"590.300\" textLength=\"87\" lengthAdjust=\"spacingAndGlyphs\">Compete</text></svg><span>Compete, two players</span></button></li></ul><i class=\"f-bar\" style=\"left:945.200px\"></i><i class=\"f-bar\" style=\"left:1124.200px\"></i>\n<button class=\"f-go\" data-a=\"go\"><svg viewBox=\"736 618 642 144\" aria-hidden=\"true\"><g class=\"f-sparks\">" .. __S(__CM(G.SPARKS:map(function(_, p)
+return ("<g><path d=\"" .. __S(p) .. "\" transform=\"translate(1.300 2)\" fill=\"#151b4b\"/><path d=\"" .. __S(p) .. "\" fill=\"#fccb2c\" stroke=\"#1a1f4e\" stroke-width=\"1.300\" stroke-linejoin=\"round\"/></g>")
+end), "join", "")) .. "</g><g class=\"f-plate\"><path d=\"" .. __S(G.PLATE) .. "\" transform=\"translate(3.500 6.500)\" fill=\"#11173f\"/><path d=\"" .. __S(G.PLATE) .. "\" fill=\"#fef5e2\"/><path d=\"M853.500 680q0-3.600 3.600-2.200L885.500 693.400q3.200 2 0 4L857.500 714.200q-3.800 1.800-3.900-2z\" fill=\"#0f1a50\"/><text x=\"900\" y=\"712.500\" textLength=\"362\" lengthAdjust=\"spacingAndGlyphs\">" .. __S(how) .. "</text></g></svg><span>" .. __S(__CM(how, "replace", __RE("<[^>]*>", "g"), "")) .. "</span></button></div>\n<div class=\"f-top\"><button data-a=\"help\"><svg viewBox=\"1632 16 62 62\" aria-hidden=\"true\"><path d=\"" .. __S(G.CARD(nil, 1637.5)) .. "\" transform=\"translate(1.500 5)\" fill=\"#141a44\" opacity=\".75\"/><path d=\"" .. __S(G.CARD(nil, 1637.5)) .. "\" fill=\"#fef5e2\"/><path d=\"" .. __S(G.gear) .. "\" fill=\"none\" stroke=\"#10205a\" stroke-width=\"2.300\" stroke-linejoin=\"round\"/><circle cx=\"1663.200\" cy=\"45.400\" r=\"2.800\" fill=\"#e4691c\" stroke=\"#5a2418\" stroke-width=\"1.500\"/></svg><span>Controls</span></button><button data-a=\"power\"><svg viewBox=\"1704 16 62 62\" aria-hidden=\"true\"><path d=\"" .. __S(G.CARD(nil, 1709.5)) .. "\" transform=\"translate(1.500 5)\" fill=\"#141a44\" opacity=\".75\"/><path d=\"" .. __S(G.CARD(nil, 1709.5)) .. "\" fill=\"#fef5e2\"/><path d=\"M1727.200 38.200a10.400 10.400 0 1 0 12 0\" fill=\"none\" stroke=\"#f1430f\" stroke-width=\"3.500\" stroke-linecap=\"round\"/><path d=\"M1733.200 34.200v8.600\" stroke=\"#cf3a14\" stroke-width=\"3.500\" stroke-linecap=\"round\"/></svg><span>Exit</span></button></div><p class=\"f-ver\">v" .. __S(version) .. "</p><p class=\"f-bye\" role=\"status\" hidden>You can close this tab now.</p></section>")
+end
 G.bar = function(_)
 return ("<div class=\"bar\"><span class=\"chip\"><button data-k=\"KeyK\"><kbd>K</kbd>Controls</button></span><span class=\"chip\"><button data-k=\"KeyG\" aria-label=\"Graphics " .. __S(G.GFX[G.opt.gfx]) .. ", change\"><kbd>G</kbd>" .. __S(G.GFX[G.opt.gfx]) .. " detail</button><button data-k=\"KeyV\" aria-label=\"Camera " .. __S(G.CAMS[G.opt.cam]) .. ", change\"><kbd>V</kbd>" .. __S(G.CAMS[G.opt.cam]) .. "</button><button data-k=\"KeyN\" aria-label=\"" .. __S((if __T(G.opt.night) then "Night" else "Day")) .. ", change\"><kbd>N</kbd>" .. __S((if __T(G.opt.night) then G.SUN2 else G.MOON)) .. "</button><button data-k=\"KeyM\" aria-label=\"Sound " .. __S((if __T(G.opt.mute) then "off" else "on")) .. ", change\"><kbd>M</kbd>" .. __S(G.SND(nil, (not __T(G.opt.mute)))) .. "</button></span></div>")
 end
@@ -178,6 +379,18 @@ do
 return false
 end
 end
+G.clamp1 = function(_, v)
+return math.max((-1), math.min(1, v))
+end
+G.E01 = function(_, v)
+v = G.clamp01(nil, v)
+do
+return ((v * v) * (3 - (2 * v)))
+end
+end
+G.mix2 = function(_, a, b, t)
+return (a + ((b - a) * t))
+end
 G.removeDupEndPts = function(self, points)
 local l = __L(points)
 if (((l > 2)) and __T(points[(l - 1)]:equals(points[0]))) then
@@ -210,7 +423,7 @@ return math.min(b, math.max(a, v))
 end
 G.mixHex = function(_, a, b, k)
 return G.hexLin(nil, a):map(function(_, v, i)
-return G.mix2(nil, v, G.hexLin(nil, b)[i], k)
+return G.mix3(nil, v, G.hexLin(nil, b)[i], k)
 end)
 end
 G.mergeAttributes = function(self, attributes)
@@ -369,7 +582,7 @@ G.depth = function(_, x, y)
 local e = G.edge(nil, x)
 local k = ((y - e) / (G.PH - e))
 do
-return (1 / G.mix2(nil, (1 / G.far(nil, x)), (1 / 2.7), k))
+return (1 / G.mix3(nil, (1 / G.far(nil, x)), (1 / 2.7), k))
 end
 end
 G.earcut = function(self, data, holeIndices, dim)
@@ -1286,7 +1499,7 @@ end
 G.dusk = function(_, h)
 return G.want(nil, h, 0.3, 1)
 end
-F[2926] = function(c) return function(self, t)
+F[2936] = function(c) return function(self, t)
 W.requestAnimationFrame(nil, G.loop)
 if __T(G.hold) then
 G.t0 = t
@@ -1345,7 +1558,7 @@ do
 return G.cache:get(k)
 end
 end end
-F[2796] = function(c) return function(self)
+F[2806] = function(c) return function(self)
 if (((__T(G.replay) or ((G.mode == "demo"))) or ((G.sim.state == "over"))) or ((G.sim.state == "break"))) then
 do return end
 end
@@ -1457,7 +1670,7 @@ end
 end
 end
 end end
-F[2920] = function(c) return function(self)
+F[2930] = function(c) return function(self)
 local p = G.padList(nil)[0]
 if not __T(p) then
 do return end
@@ -1550,7 +1763,7 @@ G.padPrev = p.buttons:map(function(_, b)
 return b.pressed
 end)
 end end
-F[2899] = function(c) return function(self, s, keep)
+F[2909] = function(c) return function(self, s, keep)
 if (__T(G.intro) and ((s == "title"))) then
 s = "front"
 end
@@ -1584,14 +1797,14 @@ G.focus(nil, (if __T(keep) then math.min(G.sel, (__L(G.items) - 1)) else (if ((s
 G.held:clear()
 G.tapped:clear()
 end end
-F[2906] = function(c) return function(_)
+F[2916] = function(c) return function(_)
 local l = G.paint2.level
 G.lane.blades.geometry.instanceCount = __A({[0]=9000, 18000, 32000, 52000}, 4)[l]
 G.world.blades.geometry.instanceCount = __A({[0]=8000, 17000, 30000, 56000}, 4)[l]
 G.fx.motesOn = (l > 0)
 G.world.sun.castShadow = true
 end end
-F[2812] = function(c) return function(self, dt)
+F[2822] = function(c) return function(self, dt)
 if __T(G.intro) then
 G.clock += dt
 G.front:update((if __T(G.paused) then 0 else dt), (if (((G.input == "mouse")) or ((G.input == "keys"))) then G.mouse else nil))
@@ -1923,306 +2136,5 @@ G.world:board((if __T(G.sim.net) then __A({[0]="Nets", __S(n.balls), (if ((n.bal
 end
 end
 G.drawHud(nil, live)
-end end
-F[1739] = function(c) return function(_, hex, n, dof)
-if n == nil then
-n = 0
-end
-if dof == nil then
-dof = 0
-end
-local t = G.hexLin(nil, hex)
-local x = __CM(t, "slice")
-do
-for i = 0, 59 do
-local y = G.grade(nil, x, n, dof)
-x = x:map(function(_, v, k)
-return math.min(6, math.max(0.0001, (v * math.min(1.6, math.max(0.6, ((t[k] + 0.001) / (y[k] + 0.001)))))))
-end)
-end
-end
-do
-return x
-end
-end end
-F[2750] = function(c) return function(self, i)
-local m = G.map(nil, i)
-local o = G.blankInput(nil)
-local on = function(_, c_)
-return ((G.held:has(c_)) or (G.tapped:has(c_)))
-end
-local T = (((i == 0)) and ((G.mode ~= "duo")))
-o.mx = (__N(on(nil, m.r)) - __N(on(nil, m.l)))
-o.mz = (__N(on(nil, m.d)) - __N(on(nil, m.u)))
-do
-for _1, a in __ITER(G.ACT) do
-do
-local _2 = on(nil, m[a])
-__SET(o, a, (if _2 then _2 else (if __T(T) then on(nil, ("t:" .. __S(a))) else T)))
-end
-end
-end
-if ((__T(T) and not __T(o.mx)) and not __T(o.mz)) then
-if ((__HYPOT(G.stick.x, G.stick.y) > 0.18)) then
-o.mx = G.stick.x
-o.mz = G.stick.y
-else
-if __T(G.curlX) then
-o.mx = G.curlX
-else
-if (__T(G.aimHold) and ((G.phase(nil) == "bat"))) then
-o.mx = G.aimHold.x
-o.mz = G.aimHold.y
-end
-end
-end
-end
-local pads2 = G.padList(nil)
-local p = (if ((G.mode == "duo")) then pads2[(if ((__L(pads2) > 1)) then i else (1 - i))] else (if __T(i) then nil else pads2[0]))
-do
-if __T(p) then
-local x
-do
-local _3 = p.axes[0]
-x = (if __T(_3) then _3 else 0)
-end
-local y
-do
-local _4 = p.axes[1]
-y = (if __T(_4) then _4 else 0)
-end
-if ((__HYPOT(x, y) > 0.25)) then
-o.mx = x
-o.mz = y
-end
-local B2 = function(_, k)
-local _1
-repeat
-local _2 = p.buttons[k]
-if _2 == nil then break end
-_1 = _2.pressed
-until true
-return (not not __T(_1))
-end
-if (B2(nil, 14)) then
-o.mx = (-1)
-end
-if (B2(nil, 15)) then
-o.mx = 1
-end
-if (B2(nil, 12)) then
-o.mz = (-1)
-end
-if (B2(nil, 13)) then
-o.mz = 1
-end
-for _5, a in __ITER(G.ACT) do
-if not __T(o[a]) then
-o[a] = B2(nil, G.binds.pad[a])
-end
-end
-end
-end
-do
-return o
-end
-end end
-F[1887] = function(c) return function(_)
-return {mx = 0, mz = 0, a = false, b = false, x = false, y = false, run = false, back = false}
-end end
-F[2736] = function(c) return function(_, id)
-return W.document:getElementById(id)
-end end
-F[2792] = function(c) return function(self)
-local w = G._S2(nil, "wipe")
-w.className = ""
-do
-do
-local _ = w.offsetWidth
-end
-end
-w.className = "go"
-end end
-F[2795] = function(c) return function(self, e, v)
-if ((e.type == "release")) then
-e.kind = G.sim.kind
-G.kmh = e.kmh
-end
-if ((((e.type == "hit")) or ((e.type == "edge"))) and __T(G.sim.hit)) then
-e.ang = G.sim.hit.ang
-end
-if ((e.type == "stumps")) then
-e.clean = (not __T(G.sim.hit))
-end
-G.visual(nil, e, v)
-local mine = G.sim.humans[G.sim.bat]
-local duo = (G.mode == "duo")
-if ((e.type == "ready")) then
-if (__T(G.follow) or __T(G.snap)) then
-G.snap = true
-end
-G.follow = nil
-G.aimHold = nil
-G.world:fixStumps()
-G.fx:cut()
-G.buf = __A({}, 0)
-G.graded = false
-G.pair(nil)
-G.balls += 1
-G.joy = (-9)
-G.gloom = G.joy
-end
-do
-if ((e.type == "release")) then
-G.sfx2:swish()
-local g = ({perfect = "Perfect release", good = "", early = "Too early", late = "Too late", over = "No ball!"})[e.grade]
-if (__T(G.sim.humans[G.sim.bowl]) or __T(e.noball)) then
-if __T(g) then
-G.say(nil, g, 0.8, true, (if ((e.grade == "perfect")) then "good" else ""))
-end
-end
-end
-end
-if ((e.type == "bounce")) then
-G.sfx2:bounce(e.v)
-end
-if ((e.type == "swing")) then
-G.sfx2:swish()
-end
-if ((e.type == "edge")) then
-G.sfx2:edge()
-G.say(nil, "Edge!", 0.7, true)
-end
-if ((e.type == "pad")) then
-G.sfx2:gather()
-end
-if ((e.type == "hit")) then
-G.sfx2:bat(e.q)
-if (__T(mine) and ((e.kind ~= "defend"))) then
-G.say(nil, (__S(e.grade) .. __S((if ((e.grade == "Perfect")) then "!" else ""))), 0.75, true, (if ((e.grade == "Perfect")) then "good" else ""))
-end
-if (((e.grade == "Perfect")) and ((e.kind ~= "defend"))) then
-G.slow = 0.2
-G.slowTo = 0.18
-G.world.hype = math.max(G.world.hype, 0.35)
-end
-end
-if (((e.type == "miss")) and __T(mine)) then
-G.say(nil, (if ((e.e > 0)) then "Too early" else "Too late"), 0.8, true)
-end
-if ((e.type == "gather")) then
-G.sfx2:gather()
-end
-if ((e.type == "stumps")) then
-G.sfx2:stumps()
-G.slow = 0.45
-G.slowTo = 0.3
-end
-if (((e.type == "throw")) or ((e.type == "field1"))) then
-G.sfx2:slide()
-end
-if ((e.type == "four")) then
-G.sfx2:four()
-G.world.hype = 0.8
-G.say(nil, "Four!", 1.7)
-end
-if ((e.type == "six")) then
-G.sfx2:goal()
-G.world.hype = 1
-G.shake = 0.3
-G.say(nil, "Six!", 1.9, false, "six")
-G.want2 = "six"
-end
-if ((e.type == "wide")) then
-G.say(nil, "Wide", 0.9, true)
-end
-if ((e.type == "drop")) then
-G.say(nil, "Dropped!", 0.9, true)
-end
-if (((e.type == "four")) or ((e.type == "six"))) then
-G.joy = G.clock
-end
-if ((e.type == "wicket")) then
-G.gloom = G.clock
-G.world.hype = 1
-if (__T(mine) and not __T(duo)) then
-G.sfx2:concede()
-else
-G.sfx2:wicket()
-end
-G.say(nil, (if ((e.how == "bowled")) then "Bowled!" else (if ((e.how == "runout")) then "Run out!" else (if ((e.how == "lbw")) then "LBW!" else "Caught!"))), 1.9, false, "out")
-G.want2 = "wicket"
-end
-if ((e.type == "beaten")) then
-G.say(nil, (if ((e.how == "bowled")) then "Bowled! Play on" else "Would be out"), 1, true)
-end
-if ((((e.type == "scored")) and __T(e.runs)) and not __T(e.kind)) then
-G.say(nil, (if ((e.runs == 1)) then "1 run" else (__S(e.runs) .. " runs")), 0.8, true)
-end
-if ((e.type == "ran")) then
-G.sfx2:move()
-end
-if ((e.type == "runCall")) then
-G.sfx2:move()
-end
-if ((e.type == "sentBack")) then
-G.say(nil, "Back!", 0.6, true)
-end
-if ((e.type == "field")) then
-G.sfx2:move()
-G.say(nil, (__S(e.name) .. " field"), 0.9, true)
-end
-if ((e.type == "overEnd")) then
-G.say(nil, "End of over", 1, true)
-end
-if (((e.type == "innings")) or ((e.type == "over"))) then
-G.sfx2:over()
-G.wait2 = 0.01
-if ((e.type == "over")) then
-G.world.hype = 1
-end
-end
-end end
-F[2762] = function(c) return function(_)
-for _1, a in __ITER(__NEW(W.Set, __CAT(__LIST(G.avatars), __LIST(G.squad:values())))) do
-G.scene:remove(a.root)
-end
-local f
-do
-local _2 = __ASSIGN({}, G.KITS[G.sim.bowl])
-local _3 = G.KITS[G.sim.bowl].field
-_2.hat = (if _3 ~= nil then _3 else G.KITS[G.sim.bowl].hat)
-f = _2
-end
-G.shown = __L(G.sim.inns)
-if ((G.mode == "demo")) then
-G.avatars = __A({}, 0)
-G.squad:clear()
-do return end
-end
-G.avatars = __CAT(__LIST(W.Array:from({length = 11}, function(_, _, i)
-return G.FIGS[(__S((if ((i == 1)) then "k" else (if ((i > 1)) then "l" else "f"))) .. __S(G.TEAMS[G.sim.bowl].look[i]))]
-end)), __A({[0]=nil, nil, G.FIGS.umpire}, 3))
-G.avatars:forEach(function(_, a)
-return (if __T(a) then G.scene:add(a.root) else a)
-end)
-G.squad:clear()
-G.pair(nil)
-end end
-F[2784] = function(c) return function(self, i)
-G.dress(nil, G.opt.clubs, G.opt.star)
-G.lesson = {i = i, won = 0}
-G.load(nil, G.LESSONS[i]:setup())
-G.show(nil, nil)
-G.prompt(nil)
-do
-local _1 = G._S2(nil, "lesson")
-_1.className = ""
-end
-end end
-F[2739] = function(c) return function(_)
-do
-W.localStorage:setItem("cric-master", W.JSON:stringify(G.opt))
-end
 end end
 return {}

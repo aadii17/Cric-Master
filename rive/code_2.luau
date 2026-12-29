@@ -1441,6 +1441,7 @@ local dur = _p0[6]
 local side = _p0[7]
 local stun = _p0[8]
 local lead = _p0[9]
+local plant
 local r = self.root
 local b = self.body
 local u = self.up
@@ -1493,19 +1494,33 @@ end
 if ((__TYPE(stun) ~= "number")) then
 stun = 0
 end
-self.phase += (dt * (3 + (sp * 2.05)))
-local run = math.min(1, (sp / 5))
-local w = math.sin(self.phase)
+if (__T(far2) or ((self.v == nil))) then
+self.v = sp
+self.acc = 0
+end
+do
+local q = (1 - math.exp(((-dt) * 11)))
+local a = ((sp - self.v) * 11)
+self.v += ((sp - self.v) * q)
+self.acc += ((a - self.acc) * (1 - math.exp(((-dt) * 9))))
+end
+local strolls = (((((act2 == "walk")) or ((act2 == "offer"))) or ((act2 == "push"))) or ((act2 == "carry")))
+local free
+do
+local _6 = (not __T(act2))
+local _7 = (if _6 then _6 else strolls)
+free = (if __T(_7) then _7 else (act2 == "held"))
+end
+local run = math.min(1, (self.v / 5))
 local idle = (math.sin(__MOD((time * 2.4), r.id)) * (1 - run))
 local rest = (1 - run)
-b.position.y += ((((math.abs(math.sin(self.phase)) * 0.07) * run) + (idle * 0.008)) - (0.055 * rest))
-u.rotation.z = (((-0.2) * rest) - (0.27 * run))
-self.head.rotation.z = ((0.14 * rest) + (0.16 * run))
-b.rotation.y = (((-w) * 0.1) * run)
-u.rotation.y = ((w * 0.16) * run)
-self.tail.rotation.z = (((-0.2) - (run * 0.5)) + (w * 0.12))
-aL[3].rotation:set(0, 0, 0.12)
-aR[3].rotation:set(0, 0, 0.12)
+local w = self:gait(self.v, dt, time, free, (if ((act2 == "held")) then 0.12 else 0.105))
+do
+do
+local _ = rest
+end
+end
+self:trail(self.v, dt, time, turn)
 local leg = function(_, _p0, a, bend2, out2)
 local h = _p0[0]
 local s = _p0[1]
@@ -1529,37 +1544,21 @@ end
 h.rotation:set(((-out2) * zz), 0, a)
 f.rotation:set(0, 0, bend2)
 end
-leg(nil, lL, ((((w * 0.95) * run) + (0.34 * rest)) + 0.06), ((0.12 + (0.52 * rest)) + ((math.max(0, math.sin((self.phase - 1.9))) * 1.5) * run)), (0.05 + (0.13 * rest)))
-leg(nil, lR, (((((-w) * 0.95) * run) + (0.2 * rest)) + 0.02), ((0.12 + (0.5 * rest)) + ((math.max(0, (-math.sin((self.phase - 1.9)))) * 1.5) * run)), (0.05 + (0.13 * rest)))
-arm(nil, aL, ((((-w) * 0.95) * run) + (0.12 * rest)), (0.4 + (run * 0.95)), ((0.2 + (0.2 * rest)) + (idle * 0.04)))
-arm(nil, aR, (((w * 0.95) * run) - (0.05 * rest)), (0.45 + (run * 0.95)), ((0.2 + (0.2 * rest)) + (idle * 0.04)))
-do
-if (((act2 == "walk")) or ((act2 == "carry"))) then
-u.rotation.z = (-0.05)
-self.head.rotation.z = 0.04
-self:stroll(leg, lL, lR, (if self.step ~= nil then self.step else 0.42))
-do
-local q
-do
-local _6 = (if self.swing ~= nil then self.swing else self.step)
-q = ((if _6 ~= nil then _6 else 0.42) * 0.9)
+if not __T(free) then
+b.position.z = 0
+b.rotation.x = 0
+u.rotation.x = 0
+self.head.rotation.x = 0
 end
-arm(nil, aL, ((-w) * q), 0.25, 0.14)
-arm(nil, aR, (w * q), 0.25, 0.14)
+if ((act2 == "offer")) then
+arm(nil, aL, 0.3, 1.2, 0.3)
 end
 if ((act2 == "carry")) then
 arm(nil, aL, 0.05, 0.75, 0.62)
 end
-end
-end
-if (((act2 == "offer")) or ((act2 == "push"))) then
-u.rotation.z = (if ((act2 == "push")) then (-0.16) else (-0.05))
-self.head.rotation.z = (if ((act2 == "push")) then 0.12 else 0.02)
-self:stroll(leg, lL, lR, (if self.step ~= nil then self.step else 0.42))
-arm(nil, aR, (w * 0.4), 0.25, 0.14)
-if ((act2 == "offer")) then
-arm(nil, aL, 0.3, 1.2, 0.3)
-end
+if ((act2 == "push")) then
+u.rotation.z -= 0.1
+self.head.rotation.z += 0.08
 end
 do
 if (((act2 == "sit")) or ((act2 == "chair"))) then
@@ -1586,14 +1585,14 @@ self.head.rotation:set((math.sin((time * 0.4)) * 0.05), (math.sin(__MOD((time * 
 leg(nil, lL, 2.265, 1.438, 0.142)
 leg(nil, lR, 2.085, 1.038, 0.172)
 do
-for _7, l in __ITER(self.legs) do
+for _8, l in __ITER(self.legs) do
 do
-local _8 = l[0].position
-_8.x = (-0.1)
+local _9 = l[0].position
+_9.x = (-0.1)
 end
 do
-local _9 = l[3].rotation
-_9.z = (-1)
+local _10 = l[3].rotation
+_10.z = (-1)
 end
 end
 end
@@ -1635,10 +1634,20 @@ local d = math.min(1, (k * 3.2))
 local e = (if ((k > 0.75)) then (1 - ((k - 0.75) * 4)) else 1)
 b.rotation.x = (((((side * math.cos(face)) * 1.35) * d) * e) * (if ((math.cos(face) < 0)) then 1 else 1))
 b.position.y = ((G.HIP - ((0.45 * d) * e)) + (math.sin((k * math.pi)) * 0.35))
-arm(nil, aL, 2.9, 0.1, 0.1)
-arm(nil, aR, 2.9, 0.1, 0.1)
-leg(nil, lL, 0.25, 0.7)
-leg(nil, lR, (-0.1), 0.3)
+local o = (1 - e)
+local tuck = math.sin((o * math.pi))
+local off = math.sin((d * math.pi))
+b.position.y -= (0.2 * tuck)
+u.rotation:set(0, (((side * 0.25) * d) * e), (((0.12 * d) * e) - (0.7 * tuck)))
+do
+for _11, _12 in __ITER(__A({[0]=__A({[0]=aL, side}, 2), __A({[0]=aR, (-side)}, 2)}, 2)) do
+local l = _12[0]
+local s = _12[1]
+arm(nil, l, ((0.6 + ((2.3 * d) * e)) + ((0.12 * s) * e)), (0.1 + (0.8 * o)), (0.1 - (0.15 * e)))
+end
+end
+leg(nil, lL, ((0.25 + ((0.75 * (if ((side > 0)) then 1 else 0.2)) * off)) + (1.1 * tuck)), ((0.5 + (0.8 * off)) + (1.4 * tuck)))
+leg(nil, lR, (((-0.1) + ((0.75 * (if ((side > 0)) then 0.2 else 1)) * off)) + (0.8 * tuck)), ((0.3 + (0.8 * off)) + (1.5 * tuck)))
 end
 end
 do
@@ -1666,10 +1675,35 @@ local crouch = function(_, d, out2)
 if out2 == nil then
 out2 = 0.16
 end
-b.position.y = (G.HIP - d)
-local k2 = math.acos(math.max((-1), (1 - ((d / 0.86) / math.cos(out2)))))
-leg(nil, lL, k2, (k2 * 2), out2)
-leg(nil, lR, k2, (k2 * 2), out2)
+return plant(nil, 0, 0, d, (0.02 + (out2 * 0.7)))
+end
+plant = function(_, xL, xR, d, z2, yL, yR, gL, gR)
+if z2 == nil then
+z2 = 0.1
+end
+if yL == nil then
+yL = 0
+end
+if yR == nil then
+yR = 0
+end
+if gL == nil then
+gL = 0
+end
+if gR == nil then
+gR = 0
+end
+local Y
+do
+local _1 = (math.min(G.HIP, (0.13 + (0.809 * self.legK))) - d)
+b.position.y = _1
+Y = _1
+end
+local a = function(_, g)
+return ((0.1 * math.cos(g)) - (math.min(0, g) * 0.15))
+end
+self:foot(lL, xL, ((a(nil, gL) + yL) - Y), (lL[2] * z2), gL, 0.15)
+self:foot(lR, xR, ((a(nil, gR) + yR) - Y), (lR[2] * z2), gR, 0.15)
 end
 do
 if ((act2 == "ready")) then
@@ -1699,10 +1733,11 @@ end
 do
 if ((act2 == "pick")) then
 local h = math.sin((E3(nil, k) * math.pi))
-crouch(nil, (0.36 * h))
-u.rotation.z = ((-1) * h)
-arm(nil, aR, (0.9 * h), 0.2, 0.05)
-arm(nil, aL, 0.3, 0.6, 0.4)
+plant(nil, (0.24 * h), ((-0.3) * h), (0.4 * h), 0.1, 0, 0, 0, ((-0.75) * h))
+u.rotation:set(0, (0.35 * h), ((-0.85) * h))
+self.head.rotation.z = (0.25 * h)
+arm(nil, aR, (0.95 * h), 0.15, 0.05)
+arm(nil, aL, (0.1 - (0.5 * h)), 0.7, 0.45)
 end
 end
 do
@@ -1719,12 +1754,15 @@ end
 do
 if ((act2 == "throw")) then
 local q = E3(nil, (k * 1.6))
-arm(nil, aR, ((-2.6) + (q * 4)), (1.5 * (1 - q)), 0.35)
-arm(nil, aL, (1.4 * (1 - q)), 0.3, 0.4)
+local p = E3(nil, (k / 0.28))
+local n = E3(nil, ((k - 0.5) / 0.5))
+arm(nil, aR, (((-2.6) + (q * 4)) - (n * 0.7)), ((1.5 * (1 - q)) + (n * 0.5)), (0.35 - (n * 0.6)))
+arm(nil, aL, ((1.4 * (1 - q)) - (0.5 * q)), (0.3 + q), 0.4)
+b.rotation.y = (0.35 - (0.7 * q))
 u.rotation.y = (0.5 - (q * 1.1))
-u.rotation.z = (0.1 - (0.45 * q))
-leg(nil, lL, 0.65, 0.25)
-leg(nil, lR, (-0.5), 0.3)
+u.rotation.z = ((0.2 - (0.6 * q)) + (n * 0.1))
+self.head.rotation:set(0, ((-(b.rotation.y + u.rotation.y)) * 0.85), ((-u.rotation.z) * 0.7))
+plant(nil, ((0.42 * p) - (0.3 * n)), ((-0.4) + (0.62 * n)), ((0.09 + (0.07 * math.sin((q * math.pi)))) - (0.03 * n)), 0.1, ((1 - p) * 0.22), (0.2 * math.sin((n * math.pi))), 0, (((-0.85) * q) * (1 - n)))
 end
 end
 do
@@ -1737,18 +1775,28 @@ u.rotation.z = ((0.24 * up) - (if ((k > 0.42)) then (math.min(1, ((k - 0.42) / 0
 u.rotation.y = ((0.75 * up) - (if ((k > 0.42)) then (math.min(1, ((k - 0.42) / 0.2)) * 0.6) else 0))
 self.head.rotation.z = ((-u.rotation.z) * 0.7)
 self.head.rotation.y = ((-u.rotation.y) * 0.8)
+do
 if ((k < 0.3)) then
 b.position.y = (G.HIP + (math.sin(((k / 0.3) * math.pi)) * 0.24))
 leg(nil, lL, (0.95 * up), (1.1 * up))
 leg(nil, lR, (-0.15), 0.5)
 else
+do
 if ((k < 0.62)) then
 b.position.y = (G.HIP - 0.05)
 leg(nil, lL, 0.52, 0.04)
-leg(nil, lR, ((-0.55) + (if ((k > 0.5)) then ((k - 0.5) * 6) else 0)), 0.45)
+leg(nil, lR, ((-0.55) + (if ((k > 0.5)) then ((k - 0.5) * 6) else 0)), (0.45 + (if ((k > 0.5)) then ((k - 0.5) * 6) else 0)))
+b.position.y -= (0.05 * math.sin((G.clamp01(nil, ((k - 0.4) / 0.22)) * math.pi)))
 else
-leg(nil, lL, 0.1, 0.35)
-leg(nil, lR, (0.7 - (k - 0.62)), 0.6)
+local q = ((k - 0.62) / 0.38)
+local e = E3(nil, (q * 1.25))
+local n = E3(nil, ((q - 0.55) / 0.45))
+plant(nil, (0.38 - (0.8 * q)), ((-0.2) + (0.64 * e)), (0.08 + (0.05 * math.sin((q * math.pi)))), 0.08, (0.05 * n), ((0.24 * (1 - e)) * (1 - (0.4 * q))), ((-0.95) * q), 0)
+u.rotation.z += (0.45 * n)
+self.head.rotation.z = ((-u.rotation.z) * 0.75)
+b.rotation.y = ((-0.22) * math.sin((q * math.pi)))
+end
+end
 end
 end
 end
@@ -1763,10 +1811,10 @@ u.rotation.z = (-0.5)
 self.head.rotation.z = 0.42
 self.root:updateMatrixWorld(true)
 do
-for _10, _11 in __ITER(__A({[0]=__A({[0]=lL, aL_, G.P1}, 3), __A({[0]=lR, aR_, G.P2}, 3)}, 2)) do
-local q = _11[0]
-local a = _11[1]
-local p = _11[2]
+for _13, _14 in __ITER(__A({[0]=__A({[0]=lL, aL_, G.P1}, 3), __A({[0]=lR, aR_, G.P2}, 3)}, 2)) do
+local q = _14[0]
+local a = _14[1]
+local p = _14[2]
 self:reach(a, u:worldToLocal(q[1]:getWorldPosition(__NEW(G.Vector3))):add(G.T8:set(0.09, 0.13, ((-q[2]) * 0.03))), p)
 end
 end
@@ -1794,11 +1842,11 @@ end
 do
 if ((((((act2 == "stance")) or ((act2 == "squat"))) or ((act2 == "ready"))) or ((act2 == "lean"))) or ((act2 == "wait"))) then
 do
-for _12, _13 in __ITER(self.legs) do
-local h = _13[0]
-local s = _13[1]
-local zz = _13[2]
-local ft = _13[3]
+for _15, _16 in __ITER(self.legs) do
+local h = _16[0]
+local s = _16[1]
+local zz = _16[2]
+local ft = _16[3]
 ft.quaternion:copy(h.quaternion):multiply(s.quaternion):invert():multiply(G.Q2:setFromAxisAngle(G.UP, ((-zz) * (if ((act2 == "stance")) then 0.1 else 0.32))))
 end
 end
@@ -1812,8 +1860,8 @@ self:reach(aR_, G.V2(nil, 0.4, (0.42 + (s * 0.05)), (0.05 + (s * 0.3))), G.P2)
 end
 end
 if ((act2 == "six")) then
-arm(nil, aL, 3, 0.05, 0.12)
-arm(nil, aR, 3, 0.05, 0.12)
+arm(nil, aL, 3, 0.05, (-0.12))
+arm(nil, aR, 3, 0.05, (-0.12))
 end
 do
 if ((act2 == "out")) then
@@ -1838,35 +1886,55 @@ do
 if ((act2 == "cheer")) then
 local h = math.abs(math.sin((t * 7)))
 local way = (if __T(self.batG) then 0 else math.fmod(r.id, 3))
+local c_ = math.fmod(((t * 1.2) + (r.id * 0.17)), 1)
+local dip = (if ((c_ < 0.3)) then math.sin(((c_ / 0.3) * math.pi)) else (if ((c_ > 0.82)) then (math.sin((((c_ - 0.82) / 0.18) * math.pi)) * 0.7) else 0))
+local q = G.clamp01(nil, ((c_ - 0.24) / 0.58))
+local air = ((4 * q) * (1 - q))
+local lift2 = (E3(nil, ((c_ - 0.16) / 0.2)) * (1 - E3(nil, ((c_ - 0.8) / 0.2))))
+b.rotation:set(0, 0, 0)
+do
 if ((way == 0)) then
-b.position.y += (h * 0.3)
-arm(nil, aL, (2.75 + (h * 0.2)), 0.15, 0.4)
-arm(nil, aR, (2.75 - (h * 0.2)), 0.15, 0.4)
-leg(nil, lL, (0.3 * h), (0.7 * h))
-leg(nil, lR, (-0.1), (0.6 * h))
+crouch(nil, (0.03 + (dip * 0.17)), 0.12)
+b.position.y += (air * 0.36)
+u.rotation.z = (((-0.3) * dip) + (0.14 * air))
+self.head.rotation.z = (0.12 + (0.2 * air))
+do
+for _17, _18 in __ITER(__A({[0]=__A({[0]=aL, 0}, 2), __A({[0]=aR, 0.12}, 2)}, 2)) do
+local a = _18[0]
+local s = _18[1]
+arm(nil, a, ((0.5 + (lift2 * 2.35)) - s), (1 - (lift2 * 0.75)), (0.25 - (0.75 * lift2)))
+end
+end
+if ((air > 0.02)) then
+leg(nil, lL, (0.25 + (0.35 * air)), (0.3 + (1.1 * air)))
+leg(nil, lR, (0.02 - (0.2 * air)), (0.25 + (0.95 * air)))
+end
+end
+end
+if ((way == 1)) then
+crouch(nil, (0.03 + (dip * 0.12)), 0.1)
+b.position.y += (air * 0.16)
+b.rotation.y = ((-0.25) * lift2)
+u.rotation:set(0, (0.35 * lift2), (0.1 - (0.3 * dip)))
+self.head.rotation.z = 0.2
+arm(nil, aR, (0.6 + (lift2 * 2.2)), (1.9 - (lift2 * 1.5)), (0.2 - (0.45 * lift2)))
+arm(nil, aL, (0.35 - (0.5 * lift2)), 1.6, 0.25)
+if ((air > 0.02)) then
+leg(nil, lL, (0.3 + (0.8 * air)), (0.3 + (1.3 * air)))
+end
 end
 do
-if ((way == 1)) then
-local q = (h ^ 0.6)
-b.position.y += (h * 0.12)
-arm(nil, aR, (1.7 + (q * 1.1)), (1.5 - (q * 1.1)), 0.2)
-arm(nil, aL, 0.5, 1.6, 0.3)
-leg(nil, lL, (0.95 * h), (1.4 * h))
-leg(nil, lR, 0, 0.12)
-u.rotation.z = (0.12 - (q * 0.1))
-self.head.rotation.z = 0.2
-end
-end
 if ((way == 2)) then
-b.position.y += (h * 0.1)
-b.rotation.y = (math.sin((t * 2.6)) * 0.7)
-b.rotation.x += (math.sin((t * 2.6)) * 0.16)
-for _14, q in __ITER(__A({[0]=aL, aR}, 2)) do
-arm(nil, q, 0.2, 0.08, 1.45)
+local n = math.sin((t * 5.4))
+local o = math.abs(n)
+crouch(nil, (0.05 + (0.05 * o)), 0.16)
+b.position.z = ((-n) * 0.06)
+b.rotation.y = (n * 0.22)
+u.rotation:set((n * 0.16), ((-n) * 0.3), 0.05)
+self.head.rotation:set(((-n) * 0.12), (n * 0.1), 0.16)
+arm(nil, aL, (2.45 + (n * 0.4)), (0.5 - (n * 0.3)), (-0.5))
+arm(nil, aR, (2.45 - (n * 0.4)), (0.5 + (n * 0.3)), (-0.5))
 end
-leg(nil, lL, (math.sin((t * 9)) * 0.5), 0.35)
-leg(nil, lR, ((-math.sin((t * 9))) * 0.5), 0.35)
-self.head.rotation.z = 0.25
 end
 end
 end
@@ -1886,9 +1954,9 @@ end)
 end
 end
 do
-for _15, _16 in __ITER(self.mids) do
-local m = _16[0]
-local q = _16[1]
+for _19, _20 in __ITER(self.mids) do
+local m = _20[0]
+local q = _20[1]
 m.quaternion:identity():slerp(q.quaternion, 0.5)
 end
 end
@@ -2168,79 +2236,5 @@ self.r:render(self.scene, self.cam)
 q.material = self.up
 self.r:setRenderTarget(nil)
 self.r:render(self.scene, self.cam)
-end
-G.OrthographicCamera.__ctor = function(self, left, right, top, bottom, near, far2)
-if left == nil then
-left = (-1)
-end
-if right == nil then
-right = 1
-end
-if top == nil then
-top = 1
-end
-if bottom == nil then
-bottom = (-1)
-end
-if near == nil then
-near = 0.1
-end
-if far2 == nil then
-far2 = 2000
-end
-G.Camera.__ctor(self)
-self.isOrthographicCamera = true
-self.type = "OrthographicCamera"
-self.zoom = 1
-self.view = nil
-self.left = left
-self.right = right
-self.top = top
-self.bottom = bottom
-self.near = near
-self.far = far2
-self:updateProjectionMatrix()
-end
-G.OrthographicCamera.copy = function(self, source, recursive)
-G.Camera.copy(self, source, recursive)
-self.left = source.left
-self.right = source.right
-self.top = source.top
-self.bottom = source.bottom
-self.near = source.near
-self.far = source.far
-self.zoom = source.zoom
-self.view = (if ((source.view == nil)) then nil else W.Object:assign({}, source.view))
-do
-return self
-end
-end
-G.OrthographicCamera.clearViewOffset = function(self)
-if ((self.view ~= nil)) then
-self.view.enabled = false
-end
-self:updateProjectionMatrix()
-end
-G.OrthographicCamera.updateProjectionMatrix = function(self)
-local dx = ((self.right - self.left) / (2 * self.zoom))
-local dy = ((self.top - self.bottom) / (2 * self.zoom))
-local cx = ((self.right + self.left) / 2)
-local cy = ((self.top + self.bottom) / 2)
-local left = (cx - dx)
-local right = (cx + dx)
-local top = (cy + dy)
-local bottom = (cy - dy)
-do
-if (((self.view ~= nil)) and __T(self.view.enabled)) then
-local scaleW = (((self.right - self.left) / self.view.fullWidth) / self.zoom)
-local scaleH = (((self.top - self.bottom) / self.view.fullHeight) / self.zoom)
-left += (scaleW * self.view.offsetX)
-right = (left + (scaleW * self.view.width))
-top -= (scaleH * self.view.offsetY)
-bottom = (top - (scaleH * self.view.height))
-end
-end
-self.projectionMatrix:makeOrthographic(left, right, top, bottom, self.near, self.far, self.coordinateSystem, self.reversedDepth)
-self.projectionMatrixInverse:copy(self.projectionMatrix):invert()
 end
 return {}

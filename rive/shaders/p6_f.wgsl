@@ -1,5 +1,5 @@
 struct UBO {
-    u: array<vec4<f32>, 195>,
+    u: array<vec4<f32>, 203>,
 }
 
 struct ReflectedLight {
@@ -124,15 +124,15 @@ fn main_1() {
 }
 
 fn main_2() {
-    let _e19 = global.u[192];
+    let _e19 = global.u[200];
     diffuse = _e19.xyz;
-    let _e23 = global.u[192];
+    let _e23 = global.u[200];
     opacity = _e23.w;
-    let _e27 = global.u[193];
+    let _e27 = global.u[201];
     fogColor = _e27.xyz;
-    let _e31 = global.u[193];
+    let _e31 = global.u[201];
     fogNear = _e31.w;
-    let _e35 = global.u[194];
+    let _e35 = global.u[202];
     fogFar = _e35.x;
     main_1();
     let _e39 = gl_FragCoord_1;

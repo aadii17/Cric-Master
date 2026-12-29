@@ -5,6 +5,80 @@
 local rt = require("rt")
 local G, F, W = rt.G, rt.F, rt.W
 local __T, __S, __N, __L, __A, __SET, __UNP, __CAT, __LIST, __ASSIGN, __NEW, __CM, __ITER, __ROUND, __HYPOT, __TRUNC, __IMUL, __MOD, __TYPE, __CTOR, __RE, __BIND, __KEYS, __SHL, __SHR, __USHR, __BAND, __BOR, __BXOR, __IN, __PACK, __CLASS, __ACC, __PROP, __EXT, __IS, __OMIT = rt.T, rt.S, rt.N, rt.L, rt.A, rt.SET, rt.UNP, rt.CAT, rt.LIST, rt.ASSIGN, rt.NEW, rt.CM, rt.ITER, rt.ROUND, rt.HYPOT, rt.TRUNC, rt.IMUL, rt.MOD, rt.TYPE, rt.CTOR, rt.RE, rt.BIND, rt.KEYS, rt.SHL, rt.SHR, rt.USHR, rt.BAND, rt.BOR, rt.BXOR, rt.IN, rt.PACK, rt.CLASS, rt.ACC, rt.PROP, rt.EXT, rt.IS, rt.OMIT
+G.OrthographicCamera.__ctor = function(self, left, right, top, bottom, near, far2)
+if left == nil then
+left = (-1)
+end
+if right == nil then
+right = 1
+end
+if top == nil then
+top = 1
+end
+if bottom == nil then
+bottom = (-1)
+end
+if near == nil then
+near = 0.1
+end
+if far2 == nil then
+far2 = 2000
+end
+G.Camera.__ctor(self)
+self.isOrthographicCamera = true
+self.type = "OrthographicCamera"
+self.zoom = 1
+self.view = nil
+self.left = left
+self.right = right
+self.top = top
+self.bottom = bottom
+self.near = near
+self.far = far2
+self:updateProjectionMatrix()
+end
+G.OrthographicCamera.copy = function(self, source, recursive)
+G.Camera.copy(self, source, recursive)
+self.left = source.left
+self.right = source.right
+self.top = source.top
+self.bottom = source.bottom
+self.near = source.near
+self.far = source.far
+self.zoom = source.zoom
+self.view = (if ((source.view == nil)) then nil else W.Object:assign({}, source.view))
+do
+return self
+end
+end
+G.OrthographicCamera.clearViewOffset = function(self)
+if ((self.view ~= nil)) then
+self.view.enabled = false
+end
+self:updateProjectionMatrix()
+end
+G.OrthographicCamera.updateProjectionMatrix = function(self)
+local dx = ((self.right - self.left) / (2 * self.zoom))
+local dy = ((self.top - self.bottom) / (2 * self.zoom))
+local cx = ((self.right + self.left) / 2)
+local cy = ((self.top + self.bottom) / 2)
+local left = (cx - dx)
+local right = (cx + dx)
+local top = (cy + dy)
+local bottom = (cy - dy)
+do
+if (((self.view ~= nil)) and __T(self.view.enabled)) then
+local scaleW = (((self.right - self.left) / self.view.fullWidth) / self.zoom)
+local scaleH = (((self.top - self.bottom) / self.view.fullHeight) / self.zoom)
+left += (scaleW * self.view.offsetX)
+right = (left + (scaleW * self.view.width))
+top -= (scaleH * self.view.offsetY)
+bottom = (top - (scaleH * self.view.height))
+end
+end
+self.projectionMatrix:makeOrthographic(left, right, top, bottom, self.near, self.far, self.coordinateSystem, self.reversedDepth)
+self.projectionMatrixInverse:copy(self.projectionMatrix):invert()
+end
 G.Scene.__ctor = function(self)
 G.Object3D.__ctor(self)
 self.isScene = true
@@ -371,6 +445,94 @@ _5.blendDstAlpha = G.OneFactor
 self:add(_7, G.mat(nil, "attribute vec4 iA;varying vec2 u;varying float s;void main(){u=position.xy*iA.w;s=iA.w;AT(vec3(iA.xy+u,iA.z));}", _6, _5), 12)
 end
 end
+G.Front.trail = function(self)
+local P3 = __A({}, 0)
+local Q5 = __A({}, 0)
+local K2 = __A({}, 0)
+local I = __A({}, 0)
+local O = __A({[0]=936, 70}, 2)
+local one = function(_, L3, s, soft, shift)
+if soft == nil then
+soft = 0.9
+end
+if shift == nil then
+shift = 0
+end
+local n = 24
+local g = G.strip(nil, (if ((soft < 1)) then L3:map(function(_, _p0)
+local x = _p0[0]
+local y = _p0[1]
+local w = _p0[2]
+return __A({[0]=x, y, (w * 1.75)}, 3)
+end) else L3), 3.36, __A({[0]="#ffffff", "#ffffff"}, 2), n)
+local p = g.attributes.position.array
+local q = g.attributes.q.array
+local k = (__L(P3) / 3)
+local ph2 = (G.rnd4(nil) * 50)
+do
+local i = 0
+local _1 = false
+while true do
+if _1 then
+i += 3
+end
+_1 = true
+if not ((i < __L(p))) then break end
+P3:push(p[i], p[(i + 1)], (3.35 + (__HYPOT((p[i] - O[0]), (p[(i + 1)] - O[1])) * 0.0012)))
+Q5:push((__HYPOT((p[i] - O[0]), (p[(i + 1)] - O[1])) + shift), q[i], q[(i + 1)], soft)
+K2:push(s, ph2)
+end
+end
+for i = 0, math.ceil(n) - 1 do
+I:push((k + (i * 2)), ((k + (i * 2)) + 1), ((k + (i * 2)) + 2), ((k + (i * 2)) + 1), ((k + (i * 2)) + 3), ((k + (i * 2)) + 2))
+end
+end
+one(nil, __A({[0]=__A({[0]=922, 74, 31}, 3), __A({[0]=872, 97, 36}, 3), __A({[0]=820, 121, 31}, 3), __A({[0]=765, 146, 24}, 3), __A({[0]=715, 168, 17}, 3)}, 5), 0.86, 1, 30)
+one(nil, __A({[0]=__A({[0]=760, 124, 9}, 3), __A({[0]=700, 150, 13}, 3), __A({[0]=630, 184, 13}, 3), __A({[0]=560, 220, 9}, 3)}, 4), 0.3, 1, 60)
+one(nil, __A({[0]=__A({[0]=840, 166, 6}, 3), __A({[0]=770, 196, 9}, 3), __A({[0]=705, 226, 7}, 3)}, 3), 0.24, 1, 60)
+one(nil, __A({[0]=__A({[0]=900, 82, 11}, 3), __A({[0]=866, 99, 12}, 3), __A({[0]=828, 118, 7}, 3)}, 3), 0.85, 1)
+one(nil, __A({[0]=__A({[0]=906, 100, 9}, 3), __A({[0]=872, 118, 9}, 3), __A({[0]=835, 134, 5}, 3)}, 3), 0.5, 1)
+one(nil, __A({[0]=__A({[0]=928, 34.5, 2.4}, 3), __A({[0]=905, 41, 2.6}, 3), __A({[0]=850, 65, 2.8}, 3), __A({[0]=800, 87, 2.4}, 3), __A({[0]=748, 107, 2}, 3), __A({[0]=690, 129, 1.2}, 3)}, 6), 1)
+one(nil, __A({[0]=__A({[0]=904, 50, 2.6}, 3), __A({[0]=845, 82, 4}, 3), __A({[0]=782, 112, 4.2}, 3), __A({[0]=707, 141, 5.4}, 3), __A({[0]=650, 168, 6.4}, 3), __A({[0]=598, 197, 6}, 3), __A({[0]=540, 229, 4}, 3), __A({[0]=466, 266, 1.4}, 3)}, 8), 1)
+one(nil, __A({[0]=__A({[0]=720, 131, 1.4}, 3), __A({[0]=660, 158, 2.6}, 3), __A({[0]=604, 181, 2.4}, 3), __A({[0]=545, 210, 1}, 3)}, 4), 0.55)
+one(nil, __A({[0]=__A({[0]=900, 66, 2.6}, 3), __A({[0]=852, 82, 4.2}, 3), __A({[0]=806, 101, 3}, 3), __A({[0]=772, 116, 1}, 3)}, 4), 0.9)
+one(nil, __A({[0]=__A({[0]=898, 88, 4.5}, 3), __A({[0]=864, 100, 4.6}, 3), __A({[0]=838, 114, 2}, 3)}, 3), 1)
+one(nil, __A({[0]=__A({[0]=868, 96, 2}, 3), __A({[0]=838, 109, 4.2}, 3), __A({[0]=806, 122, 1.4}, 3)}, 3), 1)
+one(nil, __A({[0]=__A({[0]=910, 97, 3.4}, 3), __A({[0]=878, 112, 4.6}, 3), __A({[0]=850, 121, 4.4}, 3), __A({[0]=802, 151, 3}, 3), __A({[0]=768, 166, 1.2}, 3)}, 5), 1)
+one(nil, __A({[0]=__A({[0]=884, 122, 1.8}, 3), __A({[0]=842, 139, 3}, 3), __A({[0]=800, 160, 1.6}, 3)}, 3), 0.8)
+one(nil, __A({[0]=__A({[0]=936, 107.5, 2.2}, 3), __A({[0]=905, 121, 3}, 3), __A({[0]=872, 138, 3.4}, 3), __A({[0]=825, 158, 3.4}, 3), __A({[0]=772, 181, 3.6}, 3), __A({[0]=716, 217, 3.2}, 3), __A({[0]=682, 240, 1.2}, 3)}, 7), 1)
+one(nil, __A({[0]=__A({[0]=808, 129, 1.4}, 3), __A({[0]=788, 139, 2.6}, 3), __A({[0]=772, 146, 1}, 3)}, 3), 0.8)
+one(nil, __A({[0]=__A({[0]=888, 135, 0.8}, 3), __A({[0]=876, 147, 1.8}, 3), __A({[0]=862, 156, 0.8}, 3)}, 3), 0.5)
+one(nil, __A({[0]=__A({[0]=832, 150, 1}, 3), __A({[0]=806, 163, 2.2}, 3), __A({[0]=782, 173, 0.8}, 3)}, 3), 0.7)
+one(nil, __A({[0]=__A({[0]=812, 72, 0.8}, 3), __A({[0]=800, 77, 1.8}, 3), __A({[0]=786, 82, 0.8}, 3)}, 3), 0.35)
+one(nil, __A({[0]=__A({[0]=852, 158, 0.8}, 3), __A({[0]=826, 172, 1.6}, 3), __A({[0]=800, 183, 0.8}, 3)}, 3), 0.35)
+one(nil, __A({[0]=__A({[0]=640, 160, 0.8}, 3), __A({[0]=600, 178, 1.6}, 3), __A({[0]=560, 194, 0.8}, 3)}, 3), 0.3)
+one(nil, __A({[0]=__A({[0]=832, 153, 0.8}, 3), __A({[0]=780, 180, 1.8}, 3), __A({[0]=738, 203, 1.8}, 3), __A({[0]=706, 220, 0.8}, 3)}, 4), 0.4)
+one(nil, __A({[0]=__A({[0]=888, 74, 5}, 3), __A({[0]=846, 92, 9}, 3), __A({[0]=800, 116, 9}, 3), __A({[0]=756, 140, 5}, 3)}, 4), 0.42, 1)
+local edges = __A({[0]=__A({[0]="#ffb070", 34}, 2), __A({[0]="#ff8a5c", 62}, 2), __A({[0]="#fa7066", 100}, 2), __A({[0]="#ee6a82", 160}, 2), __A({[0]="#d868a4", 250}, 2), __A({[0]="#a062c8", 345}, 2), __A({[0]="#7a58d0", 480}, 2)}, 7)
+local heart = __A({[0]=__A({[0]="#fff8d6", 34}, 2), __A({[0]="#ffe6ae", 66}, 2), __A({[0]="#ffc49c", 104}, 2), __A({[0]="#ffa496", 160}, 2), __A({[0]="#f08eae", 240}, 2), __A({[0]="#c886d2", 345}, 2), __A({[0]="#9a7ade", 480}, 2)}, 7)
+local ramp = function(_, S4, n)
+return (("vec3 " .. __S(n) .. "=" .. __S(G.G7(nil, S4[0][0])) .. ";") .. __S(__CM(__CM(S4, "slice", 1):map(function(_, _p0, i)
+local h = _p0[0]
+local at2 = _p0[1]
+return (__S(n) .. "=mix(" .. __S(n) .. "," .. __S(G.G7(nil, h)) .. ",smoothstep(" .. __S(S4[i][1]) .. ".," .. __S(at2) .. ".,s));")
+end), "join", "")))
+end
+do
+local _5 = G.geom(nil, {position = __A({[0]=P3, 3}, 2), q = __A({[0]=Q5, 4}, 2), k = __A({[0]=K2, 2}, 2)}, I)
+local _3 = ("varying vec4 v;varying vec2 w;uniform float uGo;void main(){float s=v.x,e=abs(v.y);" .. __S(ramp(nil, edges, "c")) .. __S(ramp(nil, heart, "k")) .. " c=mix(c,k,smoothstep(.6,.06,e)*step(v.w,.95)); float f=mix(1.,.66+.68*vn(vec2(s*.019+uT*5.5,w.y)),min(uA,1.));float a=w.x*smoothstep(1.,1.-v.w,e)*smoothstep(1.,.42,v.z)*smoothstep(0.,.10,v.z+.02)*f*smoothstep(uGo*560.,uGo*560.-60.,s);a*=mix(1.,.6,smoothstep(130.,430.,s));gl_FragColor=vec4(c*a,a*.82);}")
+local _1 = __ASSIGN({}, G.CLEAR)
+_1.blending = G.CustomBlending
+_1.blendSrc = G.OneFactor
+_1.blendDst = G.OneMinusSrcAlphaFactor
+_1.blendSrcAlpha = G.ZeroFactor
+_1.blendDstAlpha = G.OneFactor
+local _4 = _1
+local _2 = {value = 1}
+self.go = _2
+self:add(_5, G.mat(nil, "attribute vec4 q;attribute vec2 k;varying vec4 v;varying vec2 w;void main(){v=q;w=k;AT(position+vec3(0.,sin(uT*2.1+k.y)*uA*.5,0.));}", _3, _4, {uGo = _2}), 14)
+end
+end
 G.Front.ball = function(self)
 local seam = G.drawing(nil, 512, 512, function(_, g2)
 local at2 = function(_, _p0)
@@ -424,7 +586,7 @@ for i = 0, 10 do
 local k = (((i / 11) * 3.4) + 1.2)
 local j = math.floor(k)
 local q = function(_, P3)
-return __A({[0]=G.mix2(nil, P3[j][0], P3[(j + 1)][0], (k - j)), G.mix2(nil, P3[j][1], P3[(j + 1)][1], (k - j))}, 2)
+return __A({[0]=G.mix3(nil, P3[j][0], P3[(j + 1)][0], (k - j)), G.mix3(nil, P3[j][1], P3[(j + 1)][1], (k - j))}, 2)
 end
 local a = at2(nil, q(nil, A3))
 local b = at2(nil, q(nil, B2))
@@ -667,8 +829,7 @@ cam2.position:set(x, y, 400)
 cam2.rotation:set(((-y) / 3), (x / 3), 0)
 end
 G.Lane.update = function(self, dt, t, night2)
-dt *= 0.62
-local v = 0.92
+local v = 1.02
 self.x += (dt * v)
 local x = self.x
 local b0 = math.floor(((x - 11) / G.L2))
@@ -698,15 +859,16 @@ C4:pose(__A({[0]=(x - 1.23), 0.27, 0, v, "push", 0, 0, 1, 0}, 9), dt, t)
 A3.head.rotation.y = (0.12 - ((math.max(0, math.sin(((t * 0.45) + 3.6))) ^ 3) * 0.5))
 C4.head.rotation.y = (0.33 + ((math.max(0, math.sin(((t * 0.37) + 3.6))) ^ 3) * 0.3))
 B2.head.rotation.y = (0.09 - ((math.max(0, math.sin(((t * 0.3) + 4))) ^ 3) * 0.4))
-local u = math.fmod((((x - G.x02) / 0.8) + 100.6), 1)
-local up = math.max(0, ((u - 0.2) / 0.8))
+local u = math.fmod((((x - G.x02) / 2.2) + 100.75), 1)
+local up = math.max(0, ((u - 0.58) / 0.42))
 local h = ((4 * up) * (1 - up))
-local dip = (if ((u < 0.2)) then (math.sin(((u / 0.2) * math.pi)) * 0.05) else 0)
+local dip = (if ((u < 0.14)) then (math.sin(((u / 0.14) * math.pi)) * 0.045) else (if (((u > 0.38)) and ((u < 0.58))) then (math.sin((((u - 0.38) / 0.2) * math.pi)) * 0.08) else (if ((u > 0.58)) then ((-0.05) * math.max(0, (1 - (up * 4)))) else 0)))
+B2.head.rotation.z += (h * 0.16)
 B2:reach(B2.arms[0], G.PALM:set(0.15, (0.19 - dip), (-0.285)), G.WIDE3)
 B2:palm(B2.arms[0], G.TILT)
 B2.root:updateMatrixWorld(true)
 self.ball.position:set(0, (-0.085), 0):applyMatrix4(B2.arms[0][3].matrixWorld)
-self.ball.position.y += (0.092 + (h * 0.43))
+self.ball.position.y += (0.092 + (h * 0.62))
 self.ball.rotation:set(((up * 6.4) - 1.3), 0, 0.16)
 self.bike.position:set((x - 1.68), 0, (-0.52))
 self.bike.rotation:set(0.03, 0, 0)
@@ -932,7 +1094,7 @@ local T = (if __T(D) then G.DUSK else G.NIGHT2)
 local to = function(_, o, a, b)
 return o.value:copy(a):lerp(b, n)
 end
-local mix3 = function(_, o, a, b, d)
+local mix4 = function(_, o, a, b, d)
 local _3 = o:set(a)
 local _2 = __T(D)
 if _2 then
@@ -965,7 +1127,7 @@ U2.wm.value = G8.warm
 U2.gl.value = (1 - (n * (1 - (0.35 * D))))
 U2.du.value = (n * D)
 self.flatU.value.w = (n * (1 - (0.4 * D)))
-mix3(nil, self.sun.color, G8.sun, 14477055, 16754808)
+mix4(nil, self.sun.color, G8.sun, 14477055, 16754808)
 self.sun.intensity = (4.6 - ((1.4 - (1.5 * D)) * n))
 G.rimLight(nil, (0.62 + (n * 0.25)), __NEW(G.Color, 16768922):lerp(__NEW(G.Color, (if __T(D) then 16761996 else 11126015)), n))
 self.halo.opacity = (n * 0.95)
@@ -973,15 +1135,15 @@ self.panelMat.color:set(14278632):lerp(__NEW(G.Color, 16776168), n)
 for _2, m in __ITER(self.shade) do
 m.emissiveIntensity = (m.userData.k * (1 - (n * 0.86)))
 end
-mix3(nil, self.hemi.color, 8828134, 5662404, 9408230)
-mix3(nil, self.hemi.groundColor, 8227427, 3814752, 6965866)
+mix4(nil, self.hemi.color, 8828134, 5662404, 9408230)
+mix4(nil, self.hemi.groundColor, 8227427, 3814752, 6965866)
 self.hemi.intensity = (1.25 - ((0.3 + (0.12 * D)) * n))
 __SET(G.shade.p.value, 3, (n * (1 - (0.35 * D))))
-mix3(nil, self.lampMat.color, 16774876, 16767370)
+mix4(nil, self.lampMat.color, 16774876, 16767370)
 self.lampMat.color:multiplyScalar((1 + (n * 0.9)))
-mix3(nil, self.seaU.a.value, 3123125, 2307438)
-mix3(nil, self.seaU.b.value, 8376534, 4870028)
-mix3(nil, self.seaU.g.value, 16777215, 16766346)
+mix4(nil, self.seaU.a.value, 3123125, 2307438)
+mix4(nil, self.seaU.b.value, 8376534, 4870028)
+mix4(nil, self.seaU.g.value, 16777215, 16766346)
 for _3, m in __ITER(self.glow) do
 m.emissiveIntensity = (n * (if __T(D) then 1.25 else 1.1))
 end
@@ -990,7 +1152,7 @@ self.shaft.opacity = (n * 0.055)
 for _4, r in __ITER(self.rays) do
 r.visible = (n > 0.02)
 end
-mix3(nil, self.birdC, 16052714, 3752046)
+mix4(nil, self.birdC, 16052714, 3752046)
 self.leafN.value = (n * (1 - D))
 self.real.fog.color:copy(U2.a.value)
 end
@@ -1212,442 +1374,6 @@ end
 G.Fog.clone = function(self)
 do
 return __NEW(G.Fog, self.color, self.near, self.far)
-end
-end
-G.HemisphereLight.__ctor = function(self, skyColor, groundColor, intensity)
-G.Light.__ctor(self, skyColor, intensity)
-self.isHemisphereLight = true
-self.type = "HemisphereLight"
-self.position:copy(G.Object3D.DEFAULT_UP)
-self:updateMatrix()
-self.groundColor = __NEW(G.Color, groundColor)
-end
-G.HemisphereLight.copy = function(self, source, recursive)
-G.Light.copy(self, source, recursive)
-self.groundColor:copy(source.groundColor)
-do
-return self
-end
-end
-G.Color.clone = function(self)
-do
-return __NEW(__CTOR(self), self.r, self.g, self.b)
-end
-end
-G.Color.multiply = function(self, color)
-self.r *= color.r
-self.g *= color.g
-self.b *= color.b
-do
-return self
-end
-end
-G.Color.applyMatrix3 = function(self, m)
-local r = self.r
-local g = self.g
-local b = self.b
-local e = m.elements
-self.r = (((e[0] * r) + (e[3] * g)) + (e[6] * b))
-self.g = (((e[1] * r) + (e[4] * g)) + (e[7] * b))
-self.b = (((e[2] * r) + (e[5] * g)) + (e[8] * b))
-do
-return self
-end
-end
-G.Color.fromArray = function(self, array, offset)
-if offset == nil then
-offset = 0
-end
-self.r = array[offset]
-self.g = array[(offset + 1)]
-self.b = array[(offset + 2)]
-do
-return self
-end
-end
-G.Color.toArray = function(self, array, offset)
-if array == nil then
-array = __A({}, 0)
-end
-if offset == nil then
-offset = 0
-end
-__SET(array, offset, self.r)
-do
-local _1 = (offset + 1)
-__SET(array, _1, self.g)
-end
-do
-local _2 = (offset + 2)
-__SET(array, _2, self.b)
-end
-do
-return array
-end
-end
-G.Color.fromBufferAttribute = function(self, attribute, index)
-self.r = attribute:getX(index)
-self.g = attribute:getY(index)
-self.b = attribute:getZ(index)
-do
-return self
-end
-end
-G.Vector3.setZ = function(self, z)
-self.z = z
-do
-return self
-end
-end
-G.Vector3.getComponent = function(self, index)
-do
-local _1 = false
-repeat
-if _1 or index == 0 then
-_1 = true
-do
-return self.x
-end
-end
-if _1 or index == 1 then
-_1 = true
-do
-return self.y
-end
-end
-if _1 or index == 2 then
-_1 = true
-do
-return self.z
-end
-end
-do
-error("thrown")
-end
-until true
-end
-end
-G.Vector3.clone = function(self)
-do
-return __NEW(__CTOR(self), self.x, self.y, self.z)
-end
-end
-G.Vector3.addVectors = function(self, a, b)
-self.x = (a.x + b.x)
-self.y = (a.y + b.y)
-self.z = (a.z + b.z)
-do
-return self
-end
-end
-G.Vector3.addScaledVector = function(self, v, s)
-self.x += (v.x * s)
-self.y += (v.y * s)
-self.z += (v.z * s)
-do
-return self
-end
-end
-G.Vector3.multiply = function(self, v)
-self.x *= v.x
-self.y *= v.y
-self.z *= v.z
-do
-return self
-end
-end
-G.Vector3.applyMatrix3 = function(self, m)
-local x = self.x
-local y = self.y
-local z = self.z
-local e = m.elements
-self.x = (((e[0] * x) + (e[3] * y)) + (e[6] * z))
-self.y = (((e[1] * x) + (e[4] * y)) + (e[7] * z))
-self.z = (((e[2] * x) + (e[5] * y)) + (e[8] * z))
-do
-return self
-end
-end
-G.Vector3.applyNormalMatrix = function(self, m)
-do
-return self:applyMatrix3(m):normalize()
-end
-end
-G.Vector3.applyMatrix4 = function(self, m)
-local x = self.x
-local y = self.y
-local z = self.z
-local e = m.elements
-local w = (1 / ((((e[3] * x) + (e[7] * y)) + (e[11] * z)) + e[15]))
-self.x = (((((e[0] * x) + (e[4] * y)) + (e[8] * z)) + e[12]) * w)
-self.y = (((((e[1] * x) + (e[5] * y)) + (e[9] * z)) + e[13]) * w)
-self.z = (((((e[2] * x) + (e[6] * y)) + (e[10] * z)) + e[14]) * w)
-do
-return self
-end
-end
-G.Vector3.transformDirection = function(self, m)
-local x = self.x
-local y = self.y
-local z = self.z
-local e = m.elements
-self.x = (((e[0] * x) + (e[4] * y)) + (e[8] * z))
-self.y = (((e[1] * x) + (e[5] * y)) + (e[9] * z))
-self.z = (((e[2] * x) + (e[6] * y)) + (e[10] * z))
-do
-return self:normalize()
-end
-end
-G.Vector3.divideScalar = function(self, scalar)
-do
-return self:multiplyScalar((1 / scalar))
-end
-end
-G.Vector3.round = function(self)
-self.x = __ROUND(self.x)
-self.y = __ROUND(self.y)
-self.z = __ROUND(self.z)
-do
-return self
-end
-end
-G.Vector3.negate = function(self)
-self.x = (-self.x)
-self.y = (-self.y)
-self.z = (-self.z)
-do
-return self
-end
-end
-G.Vector3.lengthSq = function(self)
-do
-return (((self.x * self.x) + (self.y * self.y)) + (self.z * self.z))
-end
-end
-G.Vector3.lerpVectors = function(self, v1, v2, alpha)
-self.x = (v1.x + ((v2.x - v1.x) * alpha))
-self.y = (v1.y + ((v2.y - v1.y) * alpha))
-self.z = (v1.z + ((v2.z - v1.z) * alpha))
-do
-return self
-end
-end
-G.Vector3.cross = function(self, v)
-do
-return self:crossVectors(self, v)
-end
-end
-G.Vector3.crossVectors = function(self, a, b)
-local ax2 = a.x
-local ay = a.y
-local az = a.z
-local bx = b.x
-local by = b.y
-local bz = b.z
-self.x = ((ay * bz) - (az * by))
-self.y = ((az * bx) - (ax2 * bz))
-self.z = ((ax2 * by) - (ay * bx))
-do
-return self
-end
-end
-G.Vector3.setFromMatrixPosition = function(self, m)
-local e = m.elements
-self.x = e[12]
-self.y = e[13]
-self.z = e[14]
-do
-return self
-end
-end
-G.Vector3.setFromEuler = function(self, e)
-self.x = e._x
-self.y = e._y
-self.z = e._z
-do
-return self
-end
-end
-G.Vector3.fromArray = function(self, array, offset)
-if offset == nil then
-offset = 0
-end
-self.x = array[offset]
-self.y = array[(offset + 1)]
-self.z = array[(offset + 2)]
-do
-return self
-end
-end
-G.Vector3.toArray = function(self, array, offset)
-if array == nil then
-array = __A({}, 0)
-end
-if offset == nil then
-offset = 0
-end
-__SET(array, offset, self.x)
-do
-local _1 = (offset + 1)
-__SET(array, _1, self.y)
-end
-do
-local _2 = (offset + 2)
-__SET(array, _2, self.z)
-end
-do
-return array
-end
-end
-G.Vector3.fromBufferAttribute = function(self, attribute, index)
-self.x = attribute:getX(index)
-self.y = attribute:getY(index)
-self.z = attribute:getZ(index)
-do
-return self
-end
-end
-G.BufferGeometry.setIndex = function(self, index)
-if __T(W.Array:isArray(index)) then
-self.index = __NEW((if __T(G.arrayNeedsUint32(nil, index)) then G.Uint32BufferAttribute else G.Uint16BufferAttribute), index, 1)
-else
-self.index = index
-end
-do
-return self
-end
-end
-G.BufferGeometry.getAttribute = function(self, name)
-do
-return self.attributes[name]
-end
-end
-G.BufferGeometry.setAttribute = function(self, name, attribute)
-__SET(self.attributes, name, attribute)
-do
-return self
-end
-end
-G.BufferGeometry.addGroup = function(self, start2, count, materialIndex)
-if materialIndex == nil then
-materialIndex = 0
-end
-self.groups:push({start = start2, count = count, materialIndex = materialIndex})
-end
-G.BufferGeometry.rotateX = function(self, angle)
-G._m1:makeRotationX(angle)
-self:applyMatrix4(G._m1)
-do
-return self
-end
-end
-G.BufferGeometry.rotateZ = function(self, angle)
-G._m1:makeRotationZ(angle)
-self:applyMatrix4(G._m1)
-do
-return self
-end
-end
-G.BufferGeometry.translate = function(self, x, y, z)
-G._m1:makeTranslation(x, y, z)
-self:applyMatrix4(G._m1)
-do
-return self
-end
-end
-G.BufferGeometry.clone = function(self)
-do
-return __NEW(__CTOR(self)):copy(self)
-end
-end
-G.BufferGeometry.dispose = function(self)
-self:dispatchEvent({type = "dispose"})
-end
-G.Sphere.isEmpty = function(self)
-do
-return (self.radius < 0)
-end
-end
-G.Sphere.union = function(self, sphere)
-if __T(sphere:isEmpty()) then
-do
-return self
-end
-end
-if __T(self:isEmpty()) then
-self:copy(sphere)
-do
-return self
-end
-end
-if ((self.center:equals(sphere.center) == true)) then
-self.radius = math.max(self.radius, sphere.radius)
-else
-G._v2_S3:subVectors(sphere.center, self.center):setLength(sphere.radius)
-self:expandByPoint(G._v1_S6:copy(sphere.center):add(G._v2_S3))
-self:expandByPoint(G._v1_S6:copy(sphere.center):sub(G._v2_S3))
-end
-do
-return self
-end
-end
-G.Sphere.equals = function(self, sphere)
-do
-local _1 = sphere.center:equals(self.center)
-return (if __T(_1) then (sphere.radius == self.radius) else _1)
-end
-end
-G.BufferAttribute.applyMatrix3 = function(self, m)
-do
-if ((self.itemSize == 2)) then
-do
-local i = 0
-local l = self.count
-local _1 = false
-while true do
-if _1 then
-i += 1
-end
-_1 = true
-if not ((i < l)) then break end
-G._vector2_S1:fromBufferAttribute(self, i)
-G._vector2_S1:applyMatrix3(m)
-self:setXY(i, G._vector2_S1.x, G._vector2_S1.y)
-end
-end
-else
-do
-if ((self.itemSize == 3)) then
-do
-local i = 0
-local l = self.count
-local _2 = false
-while true do
-if _2 then
-i += 1
-end
-_2 = true
-if not ((i < l)) then break end
-G._vector_S9:fromBufferAttribute(self, i)
-G._vector_S9:applyMatrix3(m)
-self:setXYZ(i, G._vector_S9.x, G._vector_S9.y, G._vector_S9.z)
-end
-end
-end
-end
-end
-end
-do
-return self
-end
-end
-G.BufferAttribute.getComponent = function(self, index, component)
-local value = self.array[((index * self.itemSize) + component)]
-if __T(self.normalized) then
-value = G.denormalize(nil, value, self.array)
-end
-do
-return value
 end
 end
 return {}

@@ -5,6 +5,638 @@
 local rt = require("rt")
 local G, F, W = rt.G, rt.F, rt.W
 local __T, __S, __N, __L, __A, __SET, __UNP, __CAT, __LIST, __ASSIGN, __NEW, __CM, __ITER, __ROUND, __HYPOT, __TRUNC, __IMUL, __MOD, __TYPE, __CTOR, __RE, __BIND, __KEYS, __SHL, __SHR, __USHR, __BAND, __BOR, __BXOR, __IN, __PACK, __CLASS, __ACC, __PROP, __EXT, __IS, __OMIT = rt.T, rt.S, rt.N, rt.L, rt.A, rt.SET, rt.UNP, rt.CAT, rt.LIST, rt.ASSIGN, rt.NEW, rt.CM, rt.ITER, rt.ROUND, rt.HYPOT, rt.TRUNC, rt.IMUL, rt.MOD, rt.TYPE, rt.CTOR, rt.RE, rt.BIND, rt.KEYS, rt.SHL, rt.SHR, rt.USHR, rt.BAND, rt.BOR, rt.BXOR, rt.IN, rt.PACK, rt.CLASS, rt.ACC, rt.PROP, rt.EXT, rt.IS, rt.OMIT
+__ACC(G.Source, "needsUpdate", 2, function(self, value)
+if ((value == true)) then
+self.version += 1
+end
+end)
+G.InterleavedBuffer.__ctor = function(self, array, stride)
+self.isInterleavedBuffer = true
+self.array = array
+self.stride = stride
+do
+local _1 = 0
+self.count = (if ((array ~= nil)) then (__L(array) / stride) else 0)
+end
+self.usage = G.StaticDrawUsage
+self.updateRanges = __A({}, 0)
+self.version = 0
+self.uuid = G.generateUUID(nil)
+end
+__ACC(G.InterleavedBuffer, "needsUpdate", 2, function(self, value)
+if ((value == true)) then
+self.version += 1
+end
+end)
+G.InterleavedBuffer.copy = function(self, source)
+self.array = __NEW(__CTOR(source.array), source.array)
+self.count = source.count
+self.stride = source.stride
+self.usage = source.usage
+do
+return self
+end
+end
+G.InterleavedBuffer.set = function(self, value, offset)
+if offset == nil then
+offset = 0
+end
+self.array:set(value, offset)
+do
+return self
+end
+end
+G.InterleavedBuffer.clone = function(self, data)
+do
+local _2 = data.arrayBuffers
+local _1 = 0
+if ((_2 == nil)) then
+data.arrayBuffers = {}
+end
+end
+do
+local _4 = self.array.buffer._uuid
+local _3 = 0
+if ((_4 == nil)) then
+self.array.buffer._uuid = G.generateUUID(nil)
+end
+end
+do
+local _6 = data.arrayBuffers[self.array.buffer._uuid]
+local _5 = 0
+if ((_6 == nil)) then
+__SET(data.arrayBuffers, self.array.buffer._uuid, __CM(self.array, "slice", 0).buffer)
+end
+end
+local array = __NEW(__CTOR(self.array), data.arrayBuffers[self.array.buffer._uuid])
+local ib = __NEW(__CTOR(self), array, self.stride)
+ib:setUsage(self.usage)
+do
+return ib
+end
+end
+G.Shape.__ctor = function(self, points)
+G.Path.__ctor(self, points)
+self.uuid = G.generateUUID(nil)
+self.type = "Shape"
+self.holes = __A({}, 0)
+end
+G.Shape.extractPoints = function(self, divisions)
+do
+return {shape = self:getPoints(divisions), holes = self:getPointsHoles(divisions)}
+end
+end
+G.Shape.copy = function(self, source)
+G.Path.copy(self, source)
+self.holes = __A({}, 0)
+do
+local i = 0
+local l = __L(source.holes)
+local _1 = false
+while true do
+if _1 then
+i += 1
+end
+_1 = true
+if not ((i < l)) then break end
+local hole = source.holes[i]
+self.holes:push(hole:clone())
+end
+end
+do
+return self
+end
+end
+G.ShapeUtils.isClockWise = function(self, pts)
+do
+return (G.ShapeUtils:area(pts) < 0)
+end
+end
+G.ShapeUtils.triangulateShape = function(self, contour, holes)
+local vertices = __A({}, 0)
+local holeIndices = __A({}, 0)
+local faces2 = __A({}, 0)
+G.removeDupEndPts(nil, contour)
+G.addContour(nil, vertices, contour)
+local holeIndex = __L(contour)
+holes:forEach(G.removeDupEndPts)
+do
+local i = 0
+local _1 = false
+while true do
+if _1 then
+i += 1
+end
+_1 = true
+if not ((i < __L(holes))) then break end
+holeIndices:push(holeIndex)
+holeIndex += __L(holes[i])
+G.addContour(nil, vertices, holes[i])
+end
+end
+local triangles = G.Earcut:triangulate(vertices, holeIndices)
+do
+local i = 0
+local _2 = false
+while true do
+if _2 then
+i += 3
+end
+_2 = true
+if not ((i < __L(triangles))) then break end
+faces2:push(__CM(triangles, "slice", i, (i + 3)))
+end
+end
+do
+return faces2
+end
+end
+G.Line.__ctor = function(self, geometry, material)
+if geometry == nil then
+geometry = __NEW(G.BufferGeometry)
+end
+if material == nil then
+material = __NEW(G.LineBasicMaterial)
+end
+G.Object3D.__ctor(self)
+self.isLine = true
+self.type = "Line"
+self.geometry = geometry
+self.material = material
+do
+local _1 = 0
+self.morphTargetDictionary = nil
+end
+do
+local _2 = 0
+self.morphTargetInfluences = nil
+end
+self:updateMorphTargets()
+end
+G.Line.copy = function(self, source, recursive)
+G.Object3D.copy(self, source, recursive)
+self.material = (if __T(W.Array:isArray(source.material)) then __CM(source.material, "slice") else source.material)
+self.geometry = source.geometry
+do
+return self
+end
+end
+G.Line.updateMorphTargets = function(self)
+local geometry = self.geometry
+local morphAttributes = geometry.morphAttributes
+local keys = W.Object:keys(morphAttributes)
+do
+if ((__L(keys) > 0)) then
+local morphAttribute = morphAttributes[keys[0]]
+do
+local _1 = 0
+if ((morphAttribute ~= nil)) then
+self.morphTargetInfluences = __A({}, 0)
+self.morphTargetDictionary = {}
+do
+local m = 0
+local ml = __L(morphAttribute)
+local _2 = false
+while true do
+if _2 then
+m += 1
+end
+_2 = true
+if not ((m < ml)) then break end
+local name
+do
+local _3 = morphAttribute[m].name
+name = (if __T(_3) then _3 else __S(m))
+end
+self.morphTargetInfluences:push(0)
+__SET(self.morphTargetDictionary, name, m)
+end
+end
+end
+end
+end
+end
+end
+G.QuadraticBezierCurve3.__ctor = function(self, v0, v1, v2)
+if v0 == nil then
+v0 = __NEW(G.Vector3)
+end
+if v1 == nil then
+v1 = __NEW(G.Vector3)
+end
+if v2 == nil then
+v2 = __NEW(G.Vector3)
+end
+G.Curve.__ctor(self)
+self.isQuadraticBezierCurve3 = true
+self.type = "QuadraticBezierCurve3"
+self.v0 = v0
+self.v1 = v1
+self.v2 = v2
+end
+G.QuadraticBezierCurve3.copy = function(self, source)
+G.Curve.copy(self, source)
+self.v0:copy(source.v0)
+self.v1:copy(source.v1)
+self.v2:copy(source.v2)
+do
+return self
+end
+end
+G.Camera.__ctor = function(self)
+G.Object3D.__ctor(self)
+self.isCamera = true
+self.type = "Camera"
+self.matrixWorldInverse = __NEW(G.Matrix4)
+self.projectionMatrix = __NEW(G.Matrix4)
+self.projectionMatrixInverse = __NEW(G.Matrix4)
+self.coordinateSystem = G.WebGLCoordinateSystem
+self._reversedDepth = false
+end
+__ACC(G.Camera, "reversedDepth", 1, function(self)
+do
+return self._reversedDepth
+end
+end)
+G.Camera.copy = function(self, source, recursive)
+G.Object3D.copy(self, source, recursive)
+self.matrixWorldInverse:copy(source.matrixWorldInverse)
+self.projectionMatrix:copy(source.projectionMatrix)
+self.projectionMatrixInverse:copy(source.projectionMatrixInverse)
+self.coordinateSystem = source.coordinateSystem
+do
+return self
+end
+end
+G.Camera.getWorldDirection = function(self, target)
+do
+return G.Object3D.getWorldDirection(self, target):negate()
+end
+end
+G.Camera.updateMatrixWorld = function(self, force)
+G.Object3D.updateMatrixWorld(self, force)
+self.matrixWorldInverse:copy(self.matrixWorld):invert()
+end
+G.Camera.updateWorldMatrix = function(self, updateParents, updateChildren)
+G.Object3D.updateWorldMatrix(self, updateParents, updateChildren)
+self.matrixWorldInverse:copy(self.matrixWorld):invert()
+end
+G.Camera.clone = function(self)
+do
+return __NEW(__CTOR(self)):copy(self)
+end
+end
+G.Ramp.__ctor = function(self, day, night2, dusk2)
+self.day = day:flatMap(function(_, h)
+return G.want(nil, h)
+end)
+self.night = night2:flatMap(function(_, h)
+return G.want(nil, h, 1, 0)
+end)
+self.dusk = (if __T(dusk2) then dusk2:flatMap(function(_, h)
+return G.want(nil, h, 0.3, 1)
+end) else self.night)
+self.u = {value = __NEW(W.Float32Array, self.day)}
+G.Ramp.all:add(self)
+end
+G.Ramp.at = function(self, n, dusk2)
+local o = (if __T(dusk2) then self.dusk else self.night)
+for i = 0, math.ceil(__L(self.day)) - 1 do
+__SET(self.u.value, i, G.mix(nil, self.day[i], o[i], n))
+end
+end
+G.Light.__ctor = function(self, color, intensity)
+if intensity == nil then
+intensity = 1
+end
+G.Object3D.__ctor(self)
+self.isLight = true
+self.type = "Light"
+self.color = __NEW(G.Color, color)
+self.intensity = intensity
+end
+G.Light.dispose = function(self)
+
+end
+G.Light.copy = function(self, source, recursive)
+G.Object3D.copy(self, source, recursive)
+self.color:copy(source.color)
+self.intensity = source.intensity
+do
+return self
+end
+end
+G.LightShadow.__ctor = function(self, camera2)
+self.camera = camera2
+self.intensity = 1
+self.bias = 0
+self.normalBias = 0
+self.radius = 1
+self.blurSamples = 8
+self.mapSize = __NEW(G.Vector2, 512, 512)
+self.mapType = G.UnsignedByteType
+self.map = nil
+self.mapPass = nil
+self.matrix = __NEW(G.Matrix4)
+self.autoUpdate = true
+self.needsUpdate = false
+self._frustum = __NEW(G.Frustum)
+self._frameExtents = __NEW(G.Vector2, 1, 1)
+self._viewportCount = 1
+self._viewports = __A({[0]=__NEW(G.Vector4, 0, 0, 1, 1)}, 1)
+end
+G.LightShadow.dispose = function(self)
+if __T(self.map) then
+self.map:dispose()
+end
+if __T(self.mapPass) then
+self.mapPass:dispose()
+end
+end
+G.LightShadow.copy = function(self, source)
+self.camera = source.camera:clone()
+self.intensity = source.intensity
+self.bias = source.bias
+self.radius = source.radius
+self.autoUpdate = source.autoUpdate
+self.needsUpdate = source.needsUpdate
+self.normalBias = source.normalBias
+self.blurSamples = source.blurSamples
+self.mapSize:copy(source.mapSize)
+do
+return self
+end
+end
+G.LightShadow.clone = function(self)
+do
+return __NEW(__CTOR(self)):copy(self)
+end
+end
+G.RenderTarget.__ctor = function(self, width, height, options)
+if width == nil then
+width = 1
+end
+if height == nil then
+height = 1
+end
+if options == nil then
+options = {}
+end
+G.EventDispatcher.__ctor(self)
+options = W.Object:assign({generateMipmaps = false, internalFormat = nil, minFilter = G.LinearFilter, depthBuffer = true, stencilBuffer = false, resolveDepthBuffer = true, resolveStencilBuffer = true, depthTexture = nil, samples = 0, count = 1, depth = 1, multiview = false}, options)
+self.isRenderTarget = true
+self.width = width
+self.height = height
+self.depth = options.depth
+self.scissor = __NEW(G.Vector4, 0, 0, width, height)
+self.scissorTest = false
+self.viewport = __NEW(G.Vector4, 0, 0, width, height)
+local image = {width = width, height = height, depth = options.depth}
+local texture = __NEW(G.Texture, image)
+self.textures = __A({}, 0)
+local count = options.count
+do
+for i = 0, math.ceil(count) - 1 do
+__SET(self.textures, i, texture:clone())
+do
+local _1 = self.textures[i]
+_1.isRenderTargetTexture = true
+end
+do
+local _2 = self.textures[i]
+_2.renderTarget = self
+end
+end
+end
+self:_setTextureOptions(options)
+self.depthBuffer = options.depthBuffer
+self.stencilBuffer = options.stencilBuffer
+self.resolveDepthBuffer = options.resolveDepthBuffer
+self.resolveStencilBuffer = options.resolveStencilBuffer
+self._depthTexture = nil
+self.depthTexture = options.depthTexture
+self.samples = options.samples
+self.multiview = options.multiview
+end
+G.RenderTarget._setTextureOptions = function(self, options)
+if options == nil then
+options = {}
+end
+local values = {minFilter = G.LinearFilter, generateMipmaps = false, flipY = false, internalFormat = nil}
+do
+local _2 = options.mapping
+local _1 = 0
+if ((_2 ~= nil)) then
+values.mapping = options.mapping
+end
+end
+do
+local _4 = options.wrapS
+local _3 = 0
+if ((_4 ~= nil)) then
+values.wrapS = options.wrapS
+end
+end
+do
+local _6 = options.wrapT
+local _5 = 0
+if ((_6 ~= nil)) then
+values.wrapT = options.wrapT
+end
+end
+do
+local _8 = options.wrapR
+local _7 = 0
+if ((_8 ~= nil)) then
+values.wrapR = options.wrapR
+end
+end
+do
+local _10 = options.magFilter
+local _9 = 0
+if ((_10 ~= nil)) then
+values.magFilter = options.magFilter
+end
+end
+do
+local _12 = options.minFilter
+local _11 = 0
+if ((_12 ~= nil)) then
+values.minFilter = options.minFilter
+end
+end
+do
+local _14 = options.format
+local _13 = 0
+if ((_14 ~= nil)) then
+values.format = options.format
+end
+end
+do
+local _16 = options.type
+local _15 = 0
+if ((_16 ~= nil)) then
+values.type = options.type
+end
+end
+do
+local _18 = options.anisotropy
+local _17 = 0
+if ((_18 ~= nil)) then
+values.anisotropy = options.anisotropy
+end
+end
+do
+local _20 = options.colorSpace
+local _19 = 0
+if ((_20 ~= nil)) then
+values.colorSpace = options.colorSpace
+end
+end
+do
+local _22 = options.flipY
+local _21 = 0
+if ((_22 ~= nil)) then
+values.flipY = options.flipY
+end
+end
+do
+local _24 = options.generateMipmaps
+local _23 = 0
+if ((_24 ~= nil)) then
+values.generateMipmaps = options.generateMipmaps
+end
+end
+do
+local _26 = options.internalFormat
+local _25 = 0
+if ((_26 ~= nil)) then
+values.internalFormat = options.internalFormat
+end
+end
+do
+for i = 0, math.ceil(__L(self.textures)) - 1 do
+local texture = self.textures[i]
+texture:setValues(values)
+end
+end
+end
+__ACC(G.RenderTarget, "texture", 1, function(self)
+do
+return self.textures[0]
+end
+end)
+__ACC(G.RenderTarget, "texture", 2, function(self, value)
+__SET(self.textures, 0, value)
+end)
+__ACC(G.RenderTarget, "depthTexture", 2, function(self, current)
+if ((self._depthTexture ~= nil)) then
+self._depthTexture.renderTarget = nil
+end
+if ((current ~= nil)) then
+current.renderTarget = self
+end
+self._depthTexture = current
+end)
+__ACC(G.RenderTarget, "depthTexture", 1, function(self)
+do
+return self._depthTexture
+end
+end)
+G.RenderTarget.setSize = function(self, width, height, depth2)
+if depth2 == nil then
+depth2 = 1
+end
+do
+if ((((self.width ~= width)) or ((self.height ~= height))) or ((self.depth ~= depth2))) then
+self.width = width
+self.height = height
+self.depth = depth2
+do
+local i = 0
+local il = __L(self.textures)
+local _1 = false
+while true do
+if _1 then
+i += 1
+end
+_1 = true
+if not ((i < il)) then break end
+do
+local _2 = self.textures[i].image
+_2.width = width
+end
+do
+local _3 = self.textures[i].image
+_3.height = height
+end
+do
+local _4 = self.textures[i].image
+_4.depth = depth2
+end
+do
+local _5 = self.textures[i]
+_5.isArrayTexture = (self.textures[i].image.depth > 1)
+end
+end
+end
+self:dispose()
+end
+end
+self.viewport:set(0, 0, width, height)
+self.scissor:set(0, 0, width, height)
+end
+G.RenderTarget.clone = function(self)
+do
+return __NEW(__CTOR(self)):copy(self)
+end
+end
+G.RenderTarget.copy = function(self, source)
+self.width = source.width
+self.height = source.height
+self.depth = source.depth
+self.scissor:copy(source.scissor)
+self.scissorTest = source.scissorTest
+self.viewport:copy(source.viewport)
+self.textures.n = 0
+do
+local i = 0
+local il = __L(source.textures)
+local _1 = false
+while true do
+if _1 then
+i += 1
+end
+_1 = true
+if not ((i < il)) then break end
+__SET(self.textures, i, source.textures[i]:clone())
+do
+local _2 = self.textures[i]
+_2.isRenderTargetTexture = true
+end
+do
+local _3 = self.textures[i]
+_3.renderTarget = self
+end
+local image = W.Object:assign({}, source.textures[i].image)
+do
+local _4 = self.textures[i]
+_4.source = __NEW(G.Source, image)
+end
+end
+end
+self.depthBuffer = source.depthBuffer
+self.stencilBuffer = source.stencilBuffer
+self.resolveDepthBuffer = source.resolveDepthBuffer
+self.resolveStencilBuffer = source.resolveStencilBuffer
+if ((source.depthTexture ~= nil)) then
+self.depthTexture = source.depthTexture:clone()
+end
+self.samples = source.samples
+do
+return self
+end
+end
 G.RenderTarget.dispose = function(self)
 self:dispatchEvent({type = "dispose"})
 end
@@ -153,7 +785,7 @@ local x = ((-900) + ((3600 * i) / nx))
 local e = G.edge(nil, x)
 do
 for j = 0, ny do
-local y = G.mix2(nil, (e - 1), 1060, ((j / ny) ^ 1.3))
+local y = G.mix3(nil, (e - 1), 1060, ((j / ny) ^ 1.3))
 P3:push(x, y, G.depth(nil, x, math.min(y, 1000)))
 do
 if (((i < nx)) and ((j < ny))) then
@@ -183,7 +815,7 @@ do
 for i = 0, math.ceil(n) - 1 do
 local x = ((-420) + (2640 * G.rnd4(nil)))
 local e = G.edge(nil, x)
-one(nil, x, (e + ((G.mix2(nil, y0, y1, ((i + G.rnd4(nil)) / n)) * (G.PH - e)) / 81)), 1)
+one(nil, x, (e + ((G.mix3(nil, y0, y1, ((i + G.rnd4(nil)) / n)) * (G.PH - e)) / 81)), 1)
 end
 end
 end
@@ -2115,290 +2747,5 @@ G.world:board((if __T(G.sim.net) then __A({[0]="Nets", __S(n.balls), (if ((n.bal
 end
 end
 G.drawHud(nil, live)
-end
-G.want = function(_, hex, n, dof)
-if n == nil then
-n = 0
-end
-if dof == nil then
-dof = 0
-end
-local t = G.hexLin(nil, hex)
-local x = __CM(t, "slice")
-do
-for i = 0, 59 do
-local y = G.grade(nil, x, n, dof)
-x = x:map(function(_, v, k)
-return math.min(6, math.max(0.0001, (v * math.min(1.6, math.max(0.6, ((t[k] + 0.001) / (y[k] + 0.001)))))))
-end)
-end
-end
-do
-return x
-end
-end
-G.read = function(self, i)
-local m = G.map(nil, i)
-local o = G.blankInput(nil)
-local on = function(_, c_)
-return ((G.held:has(c_)) or (G.tapped:has(c_)))
-end
-local T = (((i == 0)) and ((G.mode ~= "duo")))
-o.mx = (__N(on(nil, m.r)) - __N(on(nil, m.l)))
-o.mz = (__N(on(nil, m.d)) - __N(on(nil, m.u)))
-do
-for _1, a in __ITER(G.ACT) do
-do
-local _2 = on(nil, m[a])
-__SET(o, a, (if _2 then _2 else (if __T(T) then on(nil, ("t:" .. __S(a))) else T)))
-end
-end
-end
-if ((__T(T) and not __T(o.mx)) and not __T(o.mz)) then
-if ((__HYPOT(G.stick.x, G.stick.y) > 0.18)) then
-o.mx = G.stick.x
-o.mz = G.stick.y
-else
-if __T(G.curlX) then
-o.mx = G.curlX
-else
-if (__T(G.aimHold) and ((G.phase(nil) == "bat"))) then
-o.mx = G.aimHold.x
-o.mz = G.aimHold.y
-end
-end
-end
-end
-local pads2 = G.padList(nil)
-local p = (if ((G.mode == "duo")) then pads2[(if ((__L(pads2) > 1)) then i else (1 - i))] else (if __T(i) then nil else pads2[0]))
-do
-if __T(p) then
-local x
-do
-local _3 = p.axes[0]
-x = (if __T(_3) then _3 else 0)
-end
-local y
-do
-local _4 = p.axes[1]
-y = (if __T(_4) then _4 else 0)
-end
-if ((__HYPOT(x, y) > 0.25)) then
-o.mx = x
-o.mz = y
-end
-local B2 = function(_, k)
-local _1
-repeat
-local _2 = p.buttons[k]
-if _2 == nil then break end
-_1 = _2.pressed
-until true
-return (not not __T(_1))
-end
-if (B2(nil, 14)) then
-o.mx = (-1)
-end
-if (B2(nil, 15)) then
-o.mx = 1
-end
-if (B2(nil, 12)) then
-o.mz = (-1)
-end
-if (B2(nil, 13)) then
-o.mz = 1
-end
-for _5, a in __ITER(G.ACT) do
-if not __T(o[a]) then
-o[a] = B2(nil, G.binds.pad[a])
-end
-end
-end
-end
-do
-return o
-end
-end
-G.blankInput = function(_)
-return {mx = 0, mz = 0, a = false, b = false, x = false, y = false, run = false, back = false}
-end
-G._S2 = function(_, id)
-return W.document:getElementById(id)
-end
-G.wipe = function(self)
-local w = G._S2(nil, "wipe")
-w.className = ""
-do
-do
-local _ = w.offsetWidth
-end
-end
-w.className = "go"
-end
-G.onEvent = function(self, e, v)
-if ((e.type == "release")) then
-e.kind = G.sim.kind
-G.kmh = e.kmh
-end
-if ((((e.type == "hit")) or ((e.type == "edge"))) and __T(G.sim.hit)) then
-e.ang = G.sim.hit.ang
-end
-if ((e.type == "stumps")) then
-e.clean = (not __T(G.sim.hit))
-end
-G.visual(nil, e, v)
-local mine = G.sim.humans[G.sim.bat]
-local duo = (G.mode == "duo")
-if ((e.type == "ready")) then
-if (__T(G.follow) or __T(G.snap)) then
-G.snap = true
-end
-G.follow = nil
-G.aimHold = nil
-G.world:fixStumps()
-G.fx:cut()
-G.buf = __A({}, 0)
-G.graded = false
-G.pair(nil)
-G.balls += 1
-G.joy = (-9)
-G.gloom = G.joy
-end
-do
-if ((e.type == "release")) then
-G.sfx2:swish()
-local g = ({perfect = "Perfect release", good = "", early = "Too early", late = "Too late", over = "No ball!"})[e.grade]
-if (__T(G.sim.humans[G.sim.bowl]) or __T(e.noball)) then
-if __T(g) then
-G.say(nil, g, 0.8, true, (if ((e.grade == "perfect")) then "good" else ""))
-end
-end
-end
-end
-if ((e.type == "bounce")) then
-G.sfx2:bounce(e.v)
-end
-if ((e.type == "swing")) then
-G.sfx2:swish()
-end
-if ((e.type == "edge")) then
-G.sfx2:edge()
-G.say(nil, "Edge!", 0.7, true)
-end
-if ((e.type == "pad")) then
-G.sfx2:gather()
-end
-if ((e.type == "hit")) then
-G.sfx2:bat(e.q)
-if (__T(mine) and ((e.kind ~= "defend"))) then
-G.say(nil, (__S(e.grade) .. __S((if ((e.grade == "Perfect")) then "!" else ""))), 0.75, true, (if ((e.grade == "Perfect")) then "good" else ""))
-end
-if (((e.grade == "Perfect")) and ((e.kind ~= "defend"))) then
-G.slow = 0.2
-G.slowTo = 0.18
-G.world.hype = math.max(G.world.hype, 0.35)
-end
-end
-if (((e.type == "miss")) and __T(mine)) then
-G.say(nil, (if ((e.e > 0)) then "Too early" else "Too late"), 0.8, true)
-end
-if ((e.type == "gather")) then
-G.sfx2:gather()
-end
-if ((e.type == "stumps")) then
-G.sfx2:stumps()
-G.slow = 0.45
-G.slowTo = 0.3
-end
-if (((e.type == "throw")) or ((e.type == "field1"))) then
-G.sfx2:slide()
-end
-if ((e.type == "four")) then
-G.sfx2:four()
-G.world.hype = 0.8
-G.say(nil, "Four!", 1.7)
-end
-if ((e.type == "six")) then
-G.sfx2:goal()
-G.world.hype = 1
-G.shake = 0.3
-G.say(nil, "Six!", 1.9, false, "six")
-G.want2 = "six"
-end
-if ((e.type == "wide")) then
-G.say(nil, "Wide", 0.9, true)
-end
-if ((e.type == "drop")) then
-G.say(nil, "Dropped!", 0.9, true)
-end
-if (((e.type == "four")) or ((e.type == "six"))) then
-G.joy = G.clock
-end
-if ((e.type == "wicket")) then
-G.gloom = G.clock
-G.world.hype = 1
-if (__T(mine) and not __T(duo)) then
-G.sfx2:concede()
-else
-G.sfx2:wicket()
-end
-G.say(nil, (if ((e.how == "bowled")) then "Bowled!" else (if ((e.how == "runout")) then "Run out!" else (if ((e.how == "lbw")) then "LBW!" else "Caught!"))), 1.9, false, "out")
-G.want2 = "wicket"
-end
-if ((e.type == "beaten")) then
-G.say(nil, (if ((e.how == "bowled")) then "Bowled! Play on" else "Would be out"), 1, true)
-end
-if ((((e.type == "scored")) and __T(e.runs)) and not __T(e.kind)) then
-G.say(nil, (if ((e.runs == 1)) then "1 run" else (__S(e.runs) .. " runs")), 0.8, true)
-end
-if ((e.type == "ran")) then
-G.sfx2:move()
-end
-if ((e.type == "runCall")) then
-G.sfx2:move()
-end
-if ((e.type == "sentBack")) then
-G.say(nil, "Back!", 0.6, true)
-end
-if ((e.type == "field")) then
-G.sfx2:move()
-G.say(nil, (__S(e.name) .. " field"), 0.9, true)
-end
-if ((e.type == "overEnd")) then
-G.say(nil, "End of over", 1, true)
-end
-if (((e.type == "innings")) or ((e.type == "over"))) then
-G.sfx2:over()
-G.wait2 = 0.01
-if ((e.type == "over")) then
-G.world.hype = 1
-end
-end
-end
-G.setKits = function(_)
-for _1, a in __ITER(__NEW(W.Set, __CAT(__LIST(G.avatars), __LIST(G.squad:values())))) do
-G.scene:remove(a.root)
-end
-local f
-do
-local _2 = __ASSIGN({}, G.KITS[G.sim.bowl])
-local _3 = G.KITS[G.sim.bowl].field
-_2.hat = (if _3 ~= nil then _3 else G.KITS[G.sim.bowl].hat)
-f = _2
-end
-G.shown = __L(G.sim.inns)
-if ((G.mode == "demo")) then
-G.avatars = __A({}, 0)
-G.squad:clear()
-do return end
-end
-G.avatars = __CAT(__LIST(W.Array:from({length = 11}, function(_, _, i)
-return G.FIGS[(__S((if ((i == 1)) then "k" else (if ((i > 1)) then "l" else "f"))) .. __S(G.TEAMS[G.sim.bowl].look[i]))]
-end)), __A({[0]=nil, nil, G.FIGS.umpire}, 3))
-G.avatars:forEach(function(_, a)
-return (if __T(a) then G.scene:add(a.root) else a)
-end)
-G.squad:clear()
-G.pair(nil)
 end
 return {}

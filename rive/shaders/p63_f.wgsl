@@ -18,7 +18,7 @@ struct HemisphereLight {
 }
 
 struct UBO {
-    u: array<vec4<f32>, 218>,
+    u: array<vec4<f32>, 226>,
 }
 
 struct IncidentLight {
@@ -956,59 +956,59 @@ fn main_2() {
     viewMatrix = mat4x4<f32>(vec4<f32>(_e52.x, _e52.y, _e52.z, _e52.w), vec4<f32>(_e55.x, _e55.y, _e55.z, _e55.w), vec4<f32>(_e58.x, _e58.y, _e58.z, _e58.w), vec4<f32>(_e61.x, _e61.y, _e61.z, _e61.w));
     let _e85 = global.u[19];
     uBend = _e85.xy;
-    let _e92 = global.u[199];
+    let _e92 = global.u[207];
     directionalLightShadows[0i].shadowIntensity = _e92.x;
-    let _e99 = global.u[199];
+    let _e99 = global.u[207];
     directionalLightShadows[0i].shadowBias = _e99.y;
-    let _e106 = global.u[199];
+    let _e106 = global.u[207];
     directionalLightShadows[0i].shadowNormalBias = _e106.z;
-    let _e113 = global.u[199];
+    let _e113 = global.u[207];
     directionalLightShadows[0i].shadowRadius = _e113.w;
-    let _e120 = global.u[200];
+    let _e120 = global.u[208];
     directionalLightShadows[0i].shadowMapSize = _e120.xy;
-    let _e124 = global.u[201];
+    let _e124 = global.u[209];
     cameraPosition = _e124.xyz;
-    let _e128 = global.u[201];
+    let _e128 = global.u[209];
     isOrthographic = bitcast<i32>(_e128.w);
-    let _e133 = global.u[202];
+    let _e133 = global.u[210];
     uLit = _e133.xyz;
-    let _e137 = global.u[203];
+    let _e137 = global.u[211];
     uShd = _e137.xyz;
-    let _e141 = global.u[204];
+    let _e141 = global.u[212];
     uRimC = _e141.xyz;
-    let _e145 = global.u[204];
+    let _e145 = global.u[212];
     uRim = _e145.w;
-    let _e149 = global.u[205];
+    let _e149 = global.u[213];
     diffuse = _e149.xyz;
-    let _e153 = global.u[206];
+    let _e153 = global.u[214];
     emissive = _e153.xyz;
-    let _e157 = global.u[206];
+    let _e157 = global.u[214];
     opacity = _e157.w;
-    let _e161 = global.u[207];
+    let _e161 = global.u[215];
     alphaTest = _e161.x;
-    let _e165 = global.u[208];
+    let _e165 = global.u[216];
     fogColor = _e165.xyz;
-    let _e169 = global.u[208];
+    let _e169 = global.u[216];
     fogNear = _e169.w;
-    let _e173 = global.u[209];
+    let _e173 = global.u[217];
     fogFar = _e173.x;
-    let _e177 = global.u[210];
+    let _e177 = global.u[218];
     uShadeP = _e177.xyzw;
-    let _e181 = global.u[211];
+    let _e181 = global.u[219];
     uLaneV = _e181.xy;
-    let _e185 = global.u[211];
+    let _e185 = global.u[219];
     receiveShadow = bitcast<i32>(_e185.z);
-    let _e190 = global.u[212];
+    let _e190 = global.u[220];
     ambientLightColor_2 = _e190.xyz;
-    let _e197 = global.u[213];
+    let _e197 = global.u[221];
     directionalLights[0i].direction = _e197.xyz;
-    let _e204 = global.u[214];
+    let _e204 = global.u[222];
     directionalLights[0i].color = _e204.xyz;
-    let _e211 = global.u[215];
+    let _e211 = global.u[223];
     hemisphereLights[0i].direction = _e211.xyz;
-    let _e218 = global.u[216];
+    let _e218 = global.u[224];
     hemisphereLights[0i].skyColor = _e218.xyz;
-    let _e225 = global.u[217];
+    let _e225 = global.u[225];
     hemisphereLights[0i].groundColor = _e225.xyz;
     main_1();
     return;

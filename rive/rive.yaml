@@ -1,0 +1,11 @@
+name: cric-master
+main: main
+artboard:
+  width: 1750
+  height: 899
+  background: "#0b1430"
+exclude:
+  - build
+logs:
+  file: build/rive.log
+  problems: build/problems.log

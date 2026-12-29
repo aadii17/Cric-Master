@@ -1,0 +1,2246 @@
+--!nocheck
+--!nolint
+--!optimize 2
+-- Written by tools/pack.mjs from the game's own source. Do not edit.
+local rt = require("rt")
+local G, F, W = rt.G, rt.F, rt.W
+local __T, __S, __N, __L, __A, __SET, __UNP, __CAT, __LIST, __ASSIGN, __NEW, __CM, __ITER, __ROUND, __HYPOT, __TRUNC, __IMUL, __MOD, __TYPE, __CTOR, __RE, __BIND, __KEYS, __SHL, __SHR, __USHR, __BAND, __BOR, __BXOR, __IN, __PACK, __CLASS, __ACC, __PROP, __EXT, __IS, __OMIT = rt.T, rt.S, rt.N, rt.L, rt.A, rt.SET, rt.UNP, rt.CAT, rt.LIST, rt.ASSIGN, rt.NEW, rt.CM, rt.ITER, rt.ROUND, rt.HYPOT, rt.TRUNC, rt.IMUL, rt.MOD, rt.TYPE, rt.CTOR, rt.RE, rt.BIND, rt.KEYS, rt.SHL, rt.SHR, rt.USHR, rt.BAND, rt.BOR, rt.BXOR, rt.IN, rt.PACK, rt.CLASS, rt.ACC, rt.PROP, rt.EXT, rt.IS, rt.OMIT
+G.Object3D.remove = function(self, object)
+if ((__L(W.arguments) > 1)) then
+for i = 0, math.ceil(__L(W.arguments)) - 1 do
+self:remove(W.arguments[i])
+end
+do
+return self
+end
+end
+local index = __CM(self.children, "indexOf", object)
+if ((index ~= (-1))) then
+object.parent = nil
+self.children:splice(index, 1)
+object:dispatchEvent(G._removedEvent)
+G._childremovedEvent.child = object
+self:dispatchEvent(G._childremovedEvent)
+G._childremovedEvent.child = nil
+end
+do
+return self
+end
+end
+G.Object3D.removeFromParent = function(self)
+local parent = self.parent
+if ((parent ~= nil)) then
+parent:remove(self)
+end
+do
+return self
+end
+end
+G.Object3D.clear = function(self)
+do
+return self:remove(__UNP(self.children))
+end
+end
+G.Object3D.getWorldPosition = function(self, target)
+self:updateWorldMatrix(true, false)
+do
+return target:setFromMatrixPosition(self.matrixWorld)
+end
+end
+G.Object3D.getWorldDirection = function(self, target)
+self:updateWorldMatrix(true, false)
+local e = self.matrixWorld.elements
+do
+return target:set(e[8], e[9], e[10]):normalize()
+end
+end
+G.Object3D.updateMatrix = function(self)
+self.matrix:compose(self.position, self.quaternion, self.scale)
+self.matrixWorldNeedsUpdate = true
+end
+G.Object3D.updateMatrixWorld = function(self, force)
+if __T(self.matrixAutoUpdate) then
+self:updateMatrix()
+end
+if (__T(self.matrixWorldNeedsUpdate) or __T(force)) then
+if ((self.matrixWorldAutoUpdate == true)) then
+if ((self.parent == nil)) then
+self.matrixWorld:copy(self.matrix)
+else
+self.matrixWorld:multiplyMatrices(self.parent.matrixWorld, self.matrix)
+end
+end
+self.matrixWorldNeedsUpdate = false
+force = true
+end
+local children = self.children
+do
+local i = 0
+local l = __L(children)
+local _1 = false
+while true do
+if _1 then
+i += 1
+end
+_1 = true
+if not ((i < l)) then break end
+local child = children[i]
+child:updateMatrixWorld(force)
+end
+end
+end
+G.Object3D.updateWorldMatrix = function(self, updateParents, updateChildren)
+local parent = self.parent
+if (((updateParents == true)) and ((parent ~= nil))) then
+parent:updateWorldMatrix(true, false)
+end
+if __T(self.matrixAutoUpdate) then
+self:updateMatrix()
+end
+if ((self.matrixWorldAutoUpdate == true)) then
+if ((self.parent == nil)) then
+self.matrixWorld:copy(self.matrix)
+else
+self.matrixWorld:multiplyMatrices(self.parent.matrixWorld, self.matrix)
+end
+end
+do
+if ((updateChildren == true)) then
+local children = self.children
+do
+local i = 0
+local l = __L(children)
+local _1 = false
+while true do
+if _1 then
+i += 1
+end
+_1 = true
+if not ((i < l)) then break end
+local child = children[i]
+child:updateWorldMatrix(false, true)
+end
+end
+end
+end
+end
+G.Object3D.clone = function(self, recursive)
+do
+return __NEW(__CTOR(self)):copy(self, recursive)
+end
+end
+G.Object3D.copy = function(self, source, recursive)
+if recursive == nil then
+recursive = true
+end
+self.name = source.name
+self.up:copy(source.up)
+self.position:copy(source.position)
+self.rotation.order = source.rotation.order
+self.quaternion:copy(source.quaternion)
+self.scale:copy(source.scale)
+self.matrix:copy(source.matrix)
+self.matrixWorld:copy(source.matrixWorld)
+self.matrixAutoUpdate = source.matrixAutoUpdate
+self.matrixWorldAutoUpdate = source.matrixWorldAutoUpdate
+self.matrixWorldNeedsUpdate = source.matrixWorldNeedsUpdate
+self.layers.mask = source.layers.mask
+self.visible = source.visible
+self.castShadow = source.castShadow
+self.receiveShadow = source.receiveShadow
+self.frustumCulled = source.frustumCulled
+self.renderOrder = source.renderOrder
+self.animations = __CM(source.animations, "slice")
+self.userData = W.JSON:parse(W.JSON:stringify(source.userData))
+do
+if ((recursive == true)) then
+do
+for i = 0, math.ceil(__L(source.children)) - 1 do
+local child = source.children[i]
+self:add(child:clone())
+end
+end
+end
+end
+do
+return self
+end
+end
+G.Sprite.__ctor = function(self, material)
+if material == nil then
+material = __NEW(G.SpriteMaterial)
+end
+G.Object3D.__ctor(self)
+self.isSprite = true
+self.type = "Sprite"
+do
+local _2 = G._geometry
+local _1 = 0
+if ((_2 == nil)) then
+G._geometry = __NEW(G.BufferGeometry)
+local float32Array = __NEW(W.Float32Array, __A({[0]=(-0.5), (-0.5), 0, 0, 0, 0.5, (-0.5), 0, 1, 0, 0.5, 0.5, 0, 1, 1, (-0.5), 0.5, 0, 0, 1}, 20))
+local interleavedBuffer = __NEW(G.InterleavedBuffer, float32Array, 5)
+G._geometry:setIndex(__A({[0]=0, 1, 2, 0, 2, 3}, 6))
+G._geometry:setAttribute("position", __NEW(G.InterleavedBufferAttribute, interleavedBuffer, 3, 0, false))
+G._geometry:setAttribute("uv", __NEW(G.InterleavedBufferAttribute, interleavedBuffer, 2, 3, false))
+end
+end
+self.geometry = G._geometry
+self.material = material
+self.center = __NEW(G.Vector2, 0.5, 0.5)
+self.count = 1
+end
+G.Sprite.copy = function(self, source, recursive)
+G.Object3D.copy(self, source, recursive)
+do
+local _2 = source.center
+local _1 = 0
+if ((_2 ~= nil)) then
+self.center:copy(source.center)
+end
+end
+self.material = source.material
+do
+return self
+end
+end
+G.SpriteMaterial.__ctor = function(self, parameters)
+G.Material.__ctor(self)
+self.isSpriteMaterial = true
+self.type = "SpriteMaterial"
+self.color = __NEW(G.Color, 16777215)
+self.map = nil
+self.alphaMap = nil
+self.rotation = 0
+self.sizeAttenuation = true
+self.transparent = true
+self.fog = true
+self:setValues(parameters)
+end
+G.SpriteMaterial.copy = function(self, source)
+G.Material.copy(self, source)
+self.color:copy(source.color)
+self.map = source.map
+self.alphaMap = source.alphaMap
+self.rotation = source.rotation
+self.sizeAttenuation = source.sizeAttenuation
+self.fog = source.fog
+do
+return self
+end
+end
+G.InterleavedBufferAttribute.__ctor = function(self, interleavedBuffer, itemSize, offset, normalized)
+if normalized == nil then
+normalized = false
+end
+self.isInterleavedBufferAttribute = true
+self.name = ""
+self.data = interleavedBuffer
+self.itemSize = itemSize
+self.offset = offset
+self.normalized = normalized
+end
+__ACC(G.InterleavedBufferAttribute, "count", 1, function(self)
+do
+return self.data.count
+end
+end)
+__ACC(G.InterleavedBufferAttribute, "array", 1, function(self)
+do
+return self.data.array
+end
+end)
+__ACC(G.InterleavedBufferAttribute, "needsUpdate", 2, function(self, value)
+self.data.needsUpdate = value
+end)
+G.InterleavedBufferAttribute.applyMatrix4 = function(self, m)
+do
+local i = 0
+local l = self.data.count
+local _1 = false
+while true do
+if _1 then
+i += 1
+end
+_1 = true
+if not ((i < l)) then break end
+G._vector_S7:fromBufferAttribute(self, i)
+G._vector_S7:applyMatrix4(m)
+self:setXYZ(i, G._vector_S7.x, G._vector_S7.y, G._vector_S7.z)
+end
+end
+do
+return self
+end
+end
+G.InterleavedBufferAttribute.applyNormalMatrix = function(self, m)
+do
+local i = 0
+local l = self.count
+local _1 = false
+while true do
+if _1 then
+i += 1
+end
+_1 = true
+if not ((i < l)) then break end
+G._vector_S7:fromBufferAttribute(self, i)
+G._vector_S7:applyNormalMatrix(m)
+self:setXYZ(i, G._vector_S7.x, G._vector_S7.y, G._vector_S7.z)
+end
+end
+do
+return self
+end
+end
+G.InterleavedBufferAttribute.transformDirection = function(self, m)
+do
+local i = 0
+local l = self.count
+local _1 = false
+while true do
+if _1 then
+i += 1
+end
+_1 = true
+if not ((i < l)) then break end
+G._vector_S7:fromBufferAttribute(self, i)
+G._vector_S7:transformDirection(m)
+self:setXYZ(i, G._vector_S7.x, G._vector_S7.y, G._vector_S7.z)
+end
+end
+do
+return self
+end
+end
+G.InterleavedBufferAttribute.getComponent = function(self, index, component)
+local value = self.array[(((index * self.data.stride) + self.offset) + component)]
+if __T(self.normalized) then
+value = G.denormalize(nil, value, self.array)
+end
+do
+return value
+end
+end
+G.InterleavedBufferAttribute.setY = function(self, index, y)
+if __T(self.normalized) then
+y = G.normalize(nil, y, self.array)
+end
+do
+local _1 = (((index * self.data.stride) + self.offset) + 1)
+__SET(self.data.array, _1, y)
+end
+do
+return self
+end
+end
+G.InterleavedBufferAttribute.getX = function(self, index)
+local x = self.data.array[((index * self.data.stride) + self.offset)]
+if __T(self.normalized) then
+x = G.denormalize(nil, x, self.array)
+end
+do
+return x
+end
+end
+G.InterleavedBufferAttribute.getY = function(self, index)
+local y = self.data.array[(((index * self.data.stride) + self.offset) + 1)]
+if __T(self.normalized) then
+y = G.denormalize(nil, y, self.array)
+end
+do
+return y
+end
+end
+G.InterleavedBufferAttribute.getZ = function(self, index)
+local z = self.data.array[(((index * self.data.stride) + self.offset) + 2)]
+if __T(self.normalized) then
+z = G.denormalize(nil, z, self.array)
+end
+do
+return z
+end
+end
+G.InterleavedBufferAttribute.getW = function(self, index)
+local w = self.data.array[(((index * self.data.stride) + self.offset) + 3)]
+if __T(self.normalized) then
+w = G.denormalize(nil, w, self.array)
+end
+do
+return w
+end
+end
+G.InterleavedBufferAttribute.setXYZ = function(self, index, x, y, z)
+index = ((index * self.data.stride) + self.offset)
+if __T(self.normalized) then
+x = G.normalize(nil, x, self.array)
+y = G.normalize(nil, y, self.array)
+z = G.normalize(nil, z, self.array)
+end
+do
+local _1 = (index + 0)
+__SET(self.data.array, _1, x)
+end
+do
+local _2 = (index + 1)
+__SET(self.data.array, _2, y)
+end
+do
+local _3 = (index + 2)
+__SET(self.data.array, _3, z)
+end
+do
+return self
+end
+end
+G.InterleavedBufferAttribute.clone = function(self, data)
+do
+local _1 = 0
+if ((data == nil)) then
+W.console:log("THREE.InterleavedBufferAttribute.clone(): Cloning an interleaved buffer attribute will de-interleave buffer data.")
+local array = __A({}, 0)
+do
+local i = 0
+local _2 = false
+while true do
+if _2 then
+i += 1
+end
+_2 = true
+if not ((i < self.count)) then break end
+local index = ((i * self.data.stride) + self.offset)
+do
+local j = 0
+local _3 = false
+while true do
+if _3 then
+j += 1
+end
+_3 = true
+if not ((j < self.itemSize)) then break end
+array:push(self.data.array[(index + j)])
+end
+end
+end
+end
+do
+return __NEW(G.BufferAttribute, __NEW(__CTOR(self.array), array), self.itemSize, self.normalized)
+end
+else
+do
+local _5 = data.interleavedBuffers
+local _4 = 0
+if ((_5 == nil)) then
+data.interleavedBuffers = {}
+end
+end
+do
+local _7 = data.interleavedBuffers[self.data.uuid]
+local _6 = 0
+if ((_7 == nil)) then
+__SET(data.interleavedBuffers, self.data.uuid, self.data:clone(data))
+end
+end
+do
+return __NEW(G.InterleavedBufferAttribute, data.interleavedBuffers[self.data.uuid], self.itemSize, self.offset, self.normalized)
+end
+end
+end
+end
+G.ConeGeometry.__ctor = function(self, radius, height, radialSegments, heightSegments, openEnded, thetaStart, thetaLength)
+if radius == nil then
+radius = 1
+end
+if height == nil then
+height = 1
+end
+if radialSegments == nil then
+radialSegments = 32
+end
+if heightSegments == nil then
+heightSegments = 1
+end
+if openEnded == nil then
+openEnded = false
+end
+if thetaStart == nil then
+thetaStart = 0
+end
+if thetaLength == nil then
+thetaLength = (math.pi * 2)
+end
+G.CylinderGeometry.__ctor(self, 0, radius, height, radialSegments, heightSegments, openEnded, thetaStart, thetaLength)
+self.type = "ConeGeometry"
+self.parameters = {radius = radius, height = height, radialSegments = radialSegments, heightSegments = heightSegments, openEnded = openEnded, thetaStart = thetaStart, thetaLength = thetaLength}
+end
+G.ShapeGeometry.__ctor = function(self, shapes, curveSegments)
+if shapes == nil then
+shapes = __NEW(G.Shape, __A({[0]=__NEW(G.Vector2, 0, 0.5), __NEW(G.Vector2, (-0.5), (-0.5)), __NEW(G.Vector2, 0.5, (-0.5))}, 3))
+end
+if curveSegments == nil then
+curveSegments = 12
+end
+local addShape
+addShape = function(self, shape)
+local indexOffset = (__L(vertices) / 3)
+local points = shape:extractPoints(curveSegments)
+local shapeVertices = points.shape
+local shapeHoles = points.holes
+if ((G.ShapeUtils:isClockWise(shapeVertices) == false)) then
+shapeVertices = shapeVertices:reverse()
+end
+do
+local i = 0
+local l = __L(shapeHoles)
+local _1 = false
+while true do
+if _1 then
+i += 1
+end
+_1 = true
+if not ((i < l)) then break end
+local shapeHole = shapeHoles[i]
+if ((G.ShapeUtils:isClockWise(shapeHole) == true)) then
+__SET(shapeHoles, i, shapeHole:reverse())
+end
+end
+end
+local faces2 = G.ShapeUtils:triangulateShape(shapeVertices, shapeHoles)
+do
+local i = 0
+local l = __L(shapeHoles)
+local _2 = false
+while true do
+if _2 then
+i += 1
+end
+_2 = true
+if not ((i < l)) then break end
+local shapeHole = shapeHoles[i]
+shapeVertices = __CM(shapeVertices, "concat", shapeHole)
+end
+end
+do
+local i = 0
+local l = __L(shapeVertices)
+local _3 = false
+while true do
+if _3 then
+i += 1
+end
+_3 = true
+if not ((i < l)) then break end
+local vertex2 = shapeVertices[i]
+vertices:push(vertex2.x, vertex2.y, 0)
+normals:push(0, 0, 1)
+uvs:push(vertex2.x, vertex2.y)
+end
+end
+do
+local i = 0
+local l = __L(faces2)
+local _4 = false
+while true do
+if _4 then
+i += 1
+end
+_4 = true
+if not ((i < l)) then break end
+local face = faces2[i]
+local a = (face[0] + indexOffset)
+local b = (face[1] + indexOffset)
+local c_ = (face[2] + indexOffset)
+indices:push(a, b, c_)
+groupCount += 3
+end
+end
+end
+G.BufferGeometry.__ctor(self)
+self.type = "ShapeGeometry"
+self.parameters = {shapes = shapes, curveSegments = curveSegments}
+local indices = __A({}, 0)
+local vertices = __A({}, 0)
+local normals = __A({}, 0)
+local uvs = __A({}, 0)
+local groupStart = 0
+local groupCount = 0
+if ((W.Array:isArray(shapes) == false)) then
+addShape(nil, shapes)
+else
+for i = 0, math.ceil(__L(shapes)) - 1 do
+addShape(nil, shapes[i])
+self:addGroup(groupStart, groupCount, i)
+groupStart += groupCount
+groupCount = 0
+end
+end
+self:setIndex(indices)
+self:setAttribute("position", __NEW(G.Float32BufferAttribute, vertices, 3))
+self:setAttribute("normal", __NEW(G.Float32BufferAttribute, normals, 3))
+self:setAttribute("uv", __NEW(G.Float32BufferAttribute, uvs, 2))
+end
+G.ShapeGeometry.copy = function(self, source)
+G.BufferGeometry.copy(self, source)
+self.parameters = W.Object:assign({}, source.parameters)
+do
+return self
+end
+end
+G.CylinderGeometry.__ctor = function(self, radiusTop, radiusBottom, height, radialSegments, heightSegments, openEnded, thetaStart, thetaLength)
+if radiusTop == nil then
+radiusTop = 1
+end
+if radiusBottom == nil then
+radiusBottom = 1
+end
+if height == nil then
+height = 1
+end
+if radialSegments == nil then
+radialSegments = 32
+end
+if heightSegments == nil then
+heightSegments = 1
+end
+if openEnded == nil then
+openEnded = false
+end
+if thetaStart == nil then
+thetaStart = 0
+end
+if thetaLength == nil then
+thetaLength = (math.pi * 2)
+end
+local generateTorso
+local generateCap
+generateTorso = function(self)
+local normal = __NEW(G.Vector3)
+local vertex2 = __NEW(G.Vector3)
+local groupCount = 0
+local slope = ((radiusBottom - radiusTop) / height)
+do
+local y = 0
+local _1 = false
+while true do
+if _1 then
+y += 1
+end
+_1 = true
+if not ((y <= heightSegments)) then break end
+local indexRow = __A({}, 0)
+local v = (y / heightSegments)
+local radius = ((v * (radiusBottom - radiusTop)) + radiusTop)
+do
+local x = 0
+local _2 = false
+while true do
+if _2 then
+x += 1
+end
+_2 = true
+if not ((x <= radialSegments)) then break end
+local u = (x / radialSegments)
+local theta = ((u * thetaLength) + thetaStart)
+local sinTheta = math.sin(theta)
+local cosTheta = math.cos(theta)
+vertex2.x = (radius * sinTheta)
+vertex2.y = (((-v) * height) + halfHeight)
+vertex2.z = (radius * cosTheta)
+vertices:push(vertex2.x, vertex2.y, vertex2.z)
+normal:set(sinTheta, slope, cosTheta):normalize()
+normals:push(normal.x, normal.y, normal.z)
+uvs:push(u, (1 - v))
+do
+local _3 = index
+index = _3 + 1
+indexRow:push(_3)
+end
+end
+end
+indexArray:push(indexRow)
+end
+end
+do
+local x = 0
+local _4 = false
+while true do
+if _4 then
+x += 1
+end
+_4 = true
+if not ((x < radialSegments)) then break end
+do
+local y = 0
+local _5 = false
+while true do
+if _5 then
+y += 1
+end
+_5 = true
+if not ((y < heightSegments)) then break end
+local a = indexArray[y][x]
+local b = indexArray[(y + 1)][x]
+local c_ = indexArray[(y + 1)][(x + 1)]
+local d = indexArray[y][(x + 1)]
+if (((radiusTop > 0)) or ((y ~= 0))) then
+indices:push(a, b, d)
+groupCount += 3
+end
+if (((radiusBottom > 0)) or ((y ~= (heightSegments - 1)))) then
+indices:push(b, c_, d)
+groupCount += 3
+end
+end
+end
+end
+end
+scope:addGroup(groupStart, groupCount, 0)
+groupStart += groupCount
+end
+generateCap = function(self, top)
+local centerIndexStart = index
+local uv = __NEW(G.Vector2)
+local vertex2 = __NEW(G.Vector3)
+local groupCount = 0
+local radius = (if ((top == true)) then radiusTop else radiusBottom)
+local sign2 = (if ((top == true)) then 1 else (-1))
+do
+local x = 1
+local _1 = false
+while true do
+if _1 then
+x += 1
+end
+_1 = true
+if not ((x <= radialSegments)) then break end
+vertices:push(0, (halfHeight * sign2), 0)
+normals:push(0, sign2, 0)
+uvs:push(0.5, 0.5)
+index += 1
+end
+end
+local centerIndexEnd = index
+do
+local x = 0
+local _2 = false
+while true do
+if _2 then
+x += 1
+end
+_2 = true
+if not ((x <= radialSegments)) then break end
+local u = (x / radialSegments)
+local theta = ((u * thetaLength) + thetaStart)
+local cosTheta = math.cos(theta)
+local sinTheta = math.sin(theta)
+vertex2.x = (radius * sinTheta)
+vertex2.y = (halfHeight * sign2)
+vertex2.z = (radius * cosTheta)
+vertices:push(vertex2.x, vertex2.y, vertex2.z)
+normals:push(0, sign2, 0)
+uv.x = ((cosTheta * 0.5) + 0.5)
+uv.y = (((sinTheta * 0.5) * sign2) + 0.5)
+uvs:push(uv.x, uv.y)
+index += 1
+end
+end
+do
+local x = 0
+local _3 = false
+while true do
+if _3 then
+x += 1
+end
+_3 = true
+if not ((x < radialSegments)) then break end
+local c_ = (centerIndexStart + x)
+local i = (centerIndexEnd + x)
+if ((top == true)) then
+indices:push(i, (i + 1), c_)
+else
+indices:push((i + 1), i, c_)
+end
+groupCount += 3
+end
+end
+scope:addGroup(groupStart, groupCount, (if ((top == true)) then 1 else 2))
+groupStart += groupCount
+end
+G.BufferGeometry.__ctor(self)
+self.type = "CylinderGeometry"
+self.parameters = {radiusTop = radiusTop, radiusBottom = radiusBottom, height = height, radialSegments = radialSegments, heightSegments = heightSegments, openEnded = openEnded, thetaStart = thetaStart, thetaLength = thetaLength}
+local scope = self
+radialSegments = math.floor(radialSegments)
+heightSegments = math.floor(heightSegments)
+local indices = __A({}, 0)
+local vertices = __A({}, 0)
+local normals = __A({}, 0)
+local uvs = __A({}, 0)
+local index = 0
+local indexArray = __A({}, 0)
+local halfHeight = (height / 2)
+local groupStart = 0
+generateTorso(nil)
+if ((openEnded == false)) then
+if ((radiusTop > 0)) then
+generateCap(nil, true)
+end
+if ((radiusBottom > 0)) then
+generateCap(nil, false)
+end
+end
+self:setIndex(indices)
+self:setAttribute("position", __NEW(G.Float32BufferAttribute, vertices, 3))
+self:setAttribute("normal", __NEW(G.Float32BufferAttribute, normals, 3))
+self:setAttribute("uv", __NEW(G.Float32BufferAttribute, uvs, 2))
+end
+G.CylinderGeometry.copy = function(self, source)
+G.BufferGeometry.copy(self, source)
+self.parameters = W.Object:assign({}, source.parameters)
+do
+return self
+end
+end
+G.BoxGeometry.__ctor = function(self, width, height, depth2, widthSegments, heightSegments, depthSegments)
+if width == nil then
+width = 1
+end
+if height == nil then
+height = 1
+end
+if depth2 == nil then
+depth2 = 1
+end
+if widthSegments == nil then
+widthSegments = 1
+end
+if heightSegments == nil then
+heightSegments = 1
+end
+if depthSegments == nil then
+depthSegments = 1
+end
+local buildPlane
+buildPlane = function(self, u, v, w, udir, vdir, width2, height2, depth3, gridX, gridY, materialIndex)
+local segmentWidth = (width2 / gridX)
+local segmentHeight = (height2 / gridY)
+local widthHalf = (width2 / 2)
+local heightHalf = (height2 / 2)
+local depthHalf = (depth3 / 2)
+local gridX1 = (gridX + 1)
+local gridY1 = (gridY + 1)
+local vertexCounter = 0
+local groupCount = 0
+local vector = __NEW(G.Vector3)
+do
+for iy = 0, math.ceil(gridY1) - 1 do
+local y = ((iy * segmentHeight) - heightHalf)
+do
+for ix = 0, math.ceil(gridX1) - 1 do
+local x = ((ix * segmentWidth) - widthHalf)
+__SET(vector, u, (x * udir))
+__SET(vector, v, (y * vdir))
+__SET(vector, w, depthHalf)
+vertices:push(vector.x, vector.y, vector.z)
+__SET(vector, u, 0)
+__SET(vector, v, 0)
+__SET(vector, w, (if ((depth3 > 0)) then 1 else (-1)))
+normals:push(vector.x, vector.y, vector.z)
+uvs:push((ix / gridX))
+uvs:push((1 - (iy / gridY)))
+vertexCounter += 1
+end
+end
+end
+end
+do
+for iy = 0, math.ceil(gridY) - 1 do
+do
+for ix = 0, math.ceil(gridX) - 1 do
+local a = ((numberOfVertices + ix) + (gridX1 * iy))
+local b = ((numberOfVertices + ix) + (gridX1 * (iy + 1)))
+local c_ = ((numberOfVertices + (ix + 1)) + (gridX1 * (iy + 1)))
+local d = ((numberOfVertices + (ix + 1)) + (gridX1 * iy))
+indices:push(a, b, d)
+indices:push(b, c_, d)
+groupCount += 6
+end
+end
+end
+end
+scope:addGroup(groupStart, groupCount, materialIndex)
+groupStart += groupCount
+numberOfVertices += vertexCounter
+end
+G.BufferGeometry.__ctor(self)
+self.type = "BoxGeometry"
+self.parameters = {width = width, height = height, depth = depth2, widthSegments = widthSegments, heightSegments = heightSegments, depthSegments = depthSegments}
+local scope = self
+widthSegments = math.floor(widthSegments)
+heightSegments = math.floor(heightSegments)
+depthSegments = math.floor(depthSegments)
+local indices = __A({}, 0)
+local vertices = __A({}, 0)
+local normals = __A({}, 0)
+local uvs = __A({}, 0)
+local numberOfVertices = 0
+local groupStart = 0
+buildPlane(nil, "z", "y", "x", (-1), (-1), depth2, height, width, depthSegments, heightSegments, 0)
+buildPlane(nil, "z", "y", "x", 1, (-1), depth2, height, (-width), depthSegments, heightSegments, 1)
+buildPlane(nil, "x", "z", "y", 1, 1, width, depth2, height, widthSegments, depthSegments, 2)
+buildPlane(nil, "x", "z", "y", 1, (-1), width, depth2, (-height), widthSegments, depthSegments, 3)
+buildPlane(nil, "x", "y", "z", 1, (-1), width, height, depth2, widthSegments, heightSegments, 4)
+buildPlane(nil, "x", "y", "z", (-1), (-1), width, height, (-depth2), widthSegments, heightSegments, 5)
+self:setIndex(indices)
+self:setAttribute("position", __NEW(G.Float32BufferAttribute, vertices, 3))
+self:setAttribute("normal", __NEW(G.Float32BufferAttribute, normals, 3))
+self:setAttribute("uv", __NEW(G.Float32BufferAttribute, uvs, 2))
+end
+G.BoxGeometry.copy = function(self, source)
+G.BufferGeometry.copy(self, source)
+self.parameters = W.Object:assign({}, source.parameters)
+do
+return self
+end
+end
+G.CapsuleGeometry.__ctor = function(self, radius, height, capSegments, radialSegments, heightSegments)
+if radius == nil then
+radius = 1
+end
+if height == nil then
+height = 1
+end
+if capSegments == nil then
+capSegments = 4
+end
+if radialSegments == nil then
+radialSegments = 8
+end
+if heightSegments == nil then
+heightSegments = 1
+end
+G.BufferGeometry.__ctor(self)
+self.type = "CapsuleGeometry"
+self.parameters = {radius = radius, height = height, capSegments = capSegments, radialSegments = radialSegments, heightSegments = heightSegments}
+height = math.max(0, height)
+capSegments = math.max(1, math.floor(capSegments))
+radialSegments = math.max(3, math.floor(radialSegments))
+heightSegments = math.max(1, math.floor(heightSegments))
+local indices = __A({}, 0)
+local vertices = __A({}, 0)
+local normals = __A({}, 0)
+local uvs = __A({}, 0)
+local halfHeight = (height / 2)
+local capArcLength = ((math.pi / 2) * radius)
+local cylinderPartLength = height
+local totalArcLength = ((2 * capArcLength) + cylinderPartLength)
+local numVerticalSegments = ((capSegments * 2) + heightSegments)
+local verticesPerRow = (radialSegments + 1)
+local normal = __NEW(G.Vector3)
+local vertex2 = __NEW(G.Vector3)
+do
+for iy = 0, numVerticalSegments do
+local currentArcLength = 0
+local profileY = 0
+local profileRadius = 0
+local normalYComponent = 0
+do
+if ((iy <= capSegments)) then
+local segmentProgress = (iy / capSegments)
+local angle = ((segmentProgress * math.pi) / 2)
+profileY = ((-halfHeight) - (radius * math.cos(angle)))
+profileRadius = (radius * math.sin(angle))
+normalYComponent = ((-radius) * math.cos(angle))
+currentArcLength = (segmentProgress * capArcLength)
+else
+do
+if ((iy <= (capSegments + heightSegments))) then
+local segmentProgress = ((iy - capSegments) / heightSegments)
+profileY = ((-halfHeight) + (segmentProgress * height))
+profileRadius = radius
+normalYComponent = 0
+currentArcLength = (capArcLength + (segmentProgress * cylinderPartLength))
+else
+local segmentProgress = (((iy - capSegments) - heightSegments) / capSegments)
+local angle = ((segmentProgress * math.pi) / 2)
+profileY = (halfHeight + (radius * math.sin(angle)))
+profileRadius = (radius * math.cos(angle))
+normalYComponent = (radius * math.sin(angle))
+currentArcLength = ((capArcLength + cylinderPartLength) + (segmentProgress * capArcLength))
+end
+end
+end
+end
+local v = math.max(0, math.min(1, (currentArcLength / totalArcLength)))
+local uOffset = 0
+if ((iy == 0)) then
+uOffset = (0.5 / radialSegments)
+else
+if ((iy == numVerticalSegments)) then
+uOffset = ((-0.5) / radialSegments)
+end
+end
+do
+local ix = 0
+local _1 = false
+while true do
+if _1 then
+ix += 1
+end
+_1 = true
+if not ((ix <= radialSegments)) then break end
+local u = (ix / radialSegments)
+local theta = ((u * math.pi) * 2)
+local sinTheta = math.sin(theta)
+local cosTheta = math.cos(theta)
+vertex2.x = ((-profileRadius) * cosTheta)
+vertex2.y = profileY
+vertex2.z = (profileRadius * sinTheta)
+vertices:push(vertex2.x, vertex2.y, vertex2.z)
+normal:set(((-profileRadius) * cosTheta), normalYComponent, (profileRadius * sinTheta))
+normal:normalize()
+normals:push(normal.x, normal.y, normal.z)
+uvs:push((u + uOffset), v)
+end
+end
+do
+if ((iy > 0)) then
+local prevIndexRow = ((iy - 1) * verticesPerRow)
+do
+local ix = 0
+local _2 = false
+while true do
+if _2 then
+ix += 1
+end
+_2 = true
+if not ((ix < radialSegments)) then break end
+local i1 = (prevIndexRow + ix)
+local i2 = ((prevIndexRow + ix) + 1)
+local i3 = ((iy * verticesPerRow) + ix)
+local i4 = (((iy * verticesPerRow) + ix) + 1)
+indices:push(i1, i2, i3)
+indices:push(i2, i4, i3)
+end
+end
+end
+end
+end
+end
+self:setIndex(indices)
+self:setAttribute("position", __NEW(G.Float32BufferAttribute, vertices, 3))
+self:setAttribute("normal", __NEW(G.Float32BufferAttribute, normals, 3))
+self:setAttribute("uv", __NEW(G.Float32BufferAttribute, uvs, 2))
+end
+G.CapsuleGeometry.copy = function(self, source)
+G.BufferGeometry.copy(self, source)
+self.parameters = W.Object:assign({}, source.parameters)
+do
+return self
+end
+end
+G.LineSegments.__ctor = function(self, geometry, material)
+G.Line.__ctor(self, geometry, material)
+self.isLineSegments = true
+self.type = "LineSegments"
+end
+G.LineBasicMaterial.__ctor = function(self, parameters)
+G.Material.__ctor(self)
+self.isLineBasicMaterial = true
+self.type = "LineBasicMaterial"
+self.color = __NEW(G.Color, 16777215)
+self.map = nil
+self.linewidth = 1
+self.linecap = "round"
+self.linejoin = "round"
+self.fog = true
+self:setValues(parameters)
+end
+G.LineBasicMaterial.copy = function(self, source)
+G.Material.copy(self, source)
+self.color:copy(source.color)
+self.map = source.map
+self.linewidth = source.linewidth
+self.linecap = source.linecap
+self.linejoin = source.linejoin
+self.fog = source.fog
+do
+return self
+end
+end
+G.RingGeometry.__ctor = function(self, innerRadius, outerRadius, thetaSegments, phiSegments, thetaStart, thetaLength)
+if innerRadius == nil then
+innerRadius = 0.5
+end
+if outerRadius == nil then
+outerRadius = 1
+end
+if thetaSegments == nil then
+thetaSegments = 32
+end
+if phiSegments == nil then
+phiSegments = 1
+end
+if thetaStart == nil then
+thetaStart = 0
+end
+if thetaLength == nil then
+thetaLength = (math.pi * 2)
+end
+G.BufferGeometry.__ctor(self)
+self.type = "RingGeometry"
+self.parameters = {innerRadius = innerRadius, outerRadius = outerRadius, thetaSegments = thetaSegments, phiSegments = phiSegments, thetaStart = thetaStart, thetaLength = thetaLength}
+thetaSegments = math.max(3, thetaSegments)
+phiSegments = math.max(1, phiSegments)
+local indices = __A({}, 0)
+local vertices = __A({}, 0)
+local normals = __A({}, 0)
+local uvs = __A({}, 0)
+local radius = innerRadius
+local radiusStep = ((outerRadius - innerRadius) / phiSegments)
+local vertex2 = __NEW(G.Vector3)
+local uv = __NEW(G.Vector2)
+do
+local j = 0
+local _1 = false
+while true do
+if _1 then
+j += 1
+end
+_1 = true
+if not ((j <= phiSegments)) then break end
+do
+local i = 0
+local _2 = false
+while true do
+if _2 then
+i += 1
+end
+_2 = true
+if not ((i <= thetaSegments)) then break end
+local segment = (thetaStart + ((i / thetaSegments) * thetaLength))
+vertex2.x = (radius * math.cos(segment))
+vertex2.y = (radius * math.sin(segment))
+vertices:push(vertex2.x, vertex2.y, vertex2.z)
+normals:push(0, 0, 1)
+uv.x = (((vertex2.x / outerRadius) + 1) / 2)
+uv.y = (((vertex2.y / outerRadius) + 1) / 2)
+uvs:push(uv.x, uv.y)
+end
+end
+radius += radiusStep
+end
+end
+do
+local j = 0
+local _3 = false
+while true do
+if _3 then
+j += 1
+end
+_3 = true
+if not ((j < phiSegments)) then break end
+local thetaSegmentLevel = (j * (thetaSegments + 1))
+do
+local i = 0
+local _4 = false
+while true do
+if _4 then
+i += 1
+end
+_4 = true
+if not ((i < thetaSegments)) then break end
+local segment = (i + thetaSegmentLevel)
+local a = segment
+local b = ((segment + thetaSegments) + 1)
+local c_ = ((segment + thetaSegments) + 2)
+local d = (segment + 1)
+indices:push(a, b, d)
+indices:push(b, c_, d)
+end
+end
+end
+end
+self:setIndex(indices)
+self:setAttribute("position", __NEW(G.Float32BufferAttribute, vertices, 3))
+self:setAttribute("normal", __NEW(G.Float32BufferAttribute, normals, 3))
+self:setAttribute("uv", __NEW(G.Float32BufferAttribute, uvs, 2))
+end
+G.RingGeometry.copy = function(self, source)
+G.BufferGeometry.copy(self, source)
+self.parameters = W.Object:assign({}, source.parameters)
+do
+return self
+end
+end
+G.TubeGeometry.__ctor = function(self, path, tubularSegments, radius, radialSegments, closed)
+if path == nil then
+path = __NEW(G.QuadraticBezierCurve3, __NEW(G.Vector3, (-1), (-1), 0), __NEW(G.Vector3, (-1), 1, 0), __NEW(G.Vector3, 1, 1, 0))
+end
+if tubularSegments == nil then
+tubularSegments = 64
+end
+if radius == nil then
+radius = 1
+end
+if radialSegments == nil then
+radialSegments = 8
+end
+if closed == nil then
+closed = false
+end
+local generateBufferData
+local generateSegment
+local generateIndices
+local generateUVs
+generateBufferData = function(self)
+for i = 0, math.ceil(tubularSegments) - 1 do
+generateSegment(nil, i)
+end
+generateSegment(nil, (if ((closed == false)) then tubularSegments else 0))
+generateUVs(nil)
+generateIndices(nil)
+end
+generateSegment = function(self, i)
+P3 = path:getPointAt((i / tubularSegments), P3)
+local N3 = frames.normals[i]
+local B2 = frames.binormals[i]
+do
+for j = 0, radialSegments do
+local v = (((j / radialSegments) * math.pi) * 2)
+local sin11 = math.sin(v)
+local cos11 = (-math.cos(v))
+normal.x = ((cos11 * N3.x) + (sin11 * B2.x))
+normal.y = ((cos11 * N3.y) + (sin11 * B2.y))
+normal.z = ((cos11 * N3.z) + (sin11 * B2.z))
+normal:normalize()
+normals:push(normal.x, normal.y, normal.z)
+vertex2.x = (P3.x + (radius * normal.x))
+vertex2.y = (P3.y + (radius * normal.y))
+vertex2.z = (P3.z + (radius * normal.z))
+vertices:push(vertex2.x, vertex2.y, vertex2.z)
+end
+end
+end
+generateIndices = function(self)
+do
+for j = 1, tubularSegments do
+do
+for i = 1, radialSegments do
+local a = (((radialSegments + 1) * (j - 1)) + (i - 1))
+local b = (((radialSegments + 1) * j) + (i - 1))
+local c_ = (((radialSegments + 1) * j) + i)
+local d = (((radialSegments + 1) * (j - 1)) + i)
+indices:push(a, b, d)
+indices:push(b, c_, d)
+end
+end
+end
+end
+end
+generateUVs = function(self)
+for i = 0, tubularSegments do
+for j = 0, radialSegments do
+uv.x = (i / tubularSegments)
+uv.y = (j / radialSegments)
+uvs:push(uv.x, uv.y)
+end
+end
+end
+G.BufferGeometry.__ctor(self)
+self.type = "TubeGeometry"
+self.parameters = {path = path, tubularSegments = tubularSegments, radius = radius, radialSegments = radialSegments, closed = closed}
+local frames = path:computeFrenetFrames(tubularSegments, closed)
+self.tangents = frames.tangents
+self.normals = frames.normals
+self.binormals = frames.binormals
+local vertex2 = __NEW(G.Vector3)
+local normal = __NEW(G.Vector3)
+local uv = __NEW(G.Vector2)
+local P3 = __NEW(G.Vector3)
+local vertices = __A({}, 0)
+local normals = __A({}, 0)
+local uvs = __A({}, 0)
+local indices = __A({}, 0)
+generateBufferData(nil)
+self:setIndex(indices)
+self:setAttribute("position", __NEW(G.Float32BufferAttribute, vertices, 3))
+self:setAttribute("normal", __NEW(G.Float32BufferAttribute, normals, 3))
+self:setAttribute("uv", __NEW(G.Float32BufferAttribute, uvs, 2))
+end
+G.TubeGeometry.copy = function(self, source)
+G.BufferGeometry.copy(self, source)
+self.parameters = W.Object:assign({}, source.parameters)
+do
+return self
+end
+end
+G.LatheGeometry.__ctor = function(self, points, segments, phiStart, phiLength)
+if points == nil then
+points = __A({[0]=__NEW(G.Vector2, 0, (-0.5)), __NEW(G.Vector2, 0.5, 0), __NEW(G.Vector2, 0, 0.5)}, 3)
+end
+if segments == nil then
+segments = 12
+end
+if phiStart == nil then
+phiStart = 0
+end
+if phiLength == nil then
+phiLength = (math.pi * 2)
+end
+G.BufferGeometry.__ctor(self)
+self.type = "LatheGeometry"
+self.parameters = {points = points, segments = segments, phiStart = phiStart, phiLength = phiLength}
+segments = math.floor(segments)
+phiLength = G.clamp(nil, phiLength, 0, (math.pi * 2))
+local indices = __A({}, 0)
+local vertices = __A({}, 0)
+local uvs = __A({}, 0)
+local initNormals = __A({}, 0)
+local normals = __A({}, 0)
+local inverseSegments = (1 / segments)
+local vertex2 = __NEW(G.Vector3)
+local uv = __NEW(G.Vector2)
+local normal = __NEW(G.Vector3)
+local curNormal = __NEW(G.Vector3)
+local prevNormal = __NEW(G.Vector3)
+local dx = 0
+local dy = 0
+do
+local j = 0
+local _1 = false
+while true do
+if _1 then
+j += 1
+end
+_1 = true
+if not ((j <= (__L(points) - 1))) then break end
+do
+local _2 = false
+repeat
+if _2 or j == 0 then
+_2 = true
+dx = (points[(j + 1)].x - points[j].x)
+dy = (points[(j + 1)].y - points[j].y)
+normal.x = (dy * 1)
+normal.y = (-dx)
+normal.z = (dy * 0)
+prevNormal:copy(normal)
+normal:normalize()
+initNormals:push(normal.x, normal.y, normal.z)
+do break end
+end
+if _2 or j == (__L(points) - 1) then
+_2 = true
+initNormals:push(prevNormal.x, prevNormal.y, prevNormal.z)
+do break end
+end
+do
+dx = (points[(j + 1)].x - points[j].x)
+dy = (points[(j + 1)].y - points[j].y)
+normal.x = (dy * 1)
+normal.y = (-dx)
+normal.z = (dy * 0)
+curNormal:copy(normal)
+normal.x += prevNormal.x
+normal.y += prevNormal.y
+normal.z += prevNormal.z
+normal:normalize()
+initNormals:push(normal.x, normal.y, normal.z)
+prevNormal:copy(curNormal)
+end
+until true
+end
+end
+end
+do
+local i = 0
+local _3 = false
+while true do
+if _3 then
+i += 1
+end
+_3 = true
+if not ((i <= segments)) then break end
+local phi = (phiStart + ((i * inverseSegments) * phiLength))
+local sin11 = math.sin(phi)
+local cos11 = math.cos(phi)
+do
+local j = 0
+local _4 = false
+while true do
+if _4 then
+j += 1
+end
+_4 = true
+if not ((j <= (__L(points) - 1))) then break end
+vertex2.x = (points[j].x * sin11)
+vertex2.y = points[j].y
+vertex2.z = (points[j].x * cos11)
+vertices:push(vertex2.x, vertex2.y, vertex2.z)
+uv.x = (i / segments)
+uv.y = (j / (__L(points) - 1))
+uvs:push(uv.x, uv.y)
+local x = (initNormals[((3 * j) + 0)] * sin11)
+local y = initNormals[((3 * j) + 1)]
+local z = (initNormals[((3 * j) + 0)] * cos11)
+normals:push(x, y, z)
+end
+end
+end
+end
+do
+local i = 0
+local _5 = false
+while true do
+if _5 then
+i += 1
+end
+_5 = true
+if not ((i < segments)) then break end
+do
+local j = 0
+local _6 = false
+while true do
+if _6 then
+j += 1
+end
+_6 = true
+if not ((j < (__L(points) - 1))) then break end
+local base2 = (j + (i * __L(points)))
+local a = base2
+local b = (base2 + __L(points))
+local c_ = ((base2 + __L(points)) + 1)
+local d = (base2 + 1)
+indices:push(a, b, d)
+indices:push(c_, d, b)
+end
+end
+end
+end
+self:setIndex(indices)
+self:setAttribute("position", __NEW(G.Float32BufferAttribute, vertices, 3))
+self:setAttribute("uv", __NEW(G.Float32BufferAttribute, uvs, 2))
+self:setAttribute("normal", __NEW(G.Float32BufferAttribute, normals, 3))
+end
+G.LatheGeometry.copy = function(self, source)
+G.BufferGeometry.copy(self, source)
+self.parameters = W.Object:assign({}, source.parameters)
+do
+return self
+end
+end
+G.Avatar.pose = function(self, _p0, dt, time)
+local x = _p0[0]
+local z = _p0[1]
+local face = _p0[2]
+local sp = _p0[3]
+local act2 = _p0[4]
+local t = _p0[5]
+local dur = _p0[6]
+local side = _p0[7]
+local stun = _p0[8]
+local lead = _p0[9]
+local r = self.root
+local b = self.body
+local u = self.up
+local _1 = self.arms
+local aL = _1[0]
+local aR = _1[1]
+local aL_ = aL
+local aR_ = aR
+local _2 = self.legs
+local lL = _2[0]
+local lR = _2[1]
+local k = (if __T(dur) then math.min(1, (t / dur)) else 0)
+local J = self.joints
+local far2 = ((math.abs((x - r.position.x)) + math.abs((z - r.position.z))) > 2.5)
+if ((act2 ~= self.was)) then
+self.was = act2
+self.mixD = (if ((act2 == "shot")) then 0.05 else (if ((((act2 == "bowl")) or ((act2 == "throw"))) or ((act2 == "dive"))) then 0.09 else 0.2))
+self.mixT = (if __T(far2) then 9 else 0)
+J:forEach(function(_, j, i)
+self.from[i][0]:copy(j.quaternion)
+self.from[i][1]:copy(j.position)
+end)
+end
+if __T(far2) then
+self.mixT = 9
+end
+self.mixT += dt
+if self.fy == nil then
+self.fy = face
+end
+local quick
+do
+local _3 = (if __T(far2) then far2 else (act2 == "shot"))
+local _4 = (if __T(_3) then _3 else (act2 == "stance"))
+local _5 = (if __T(_4) then _4 else (act2 == "bowl"))
+quick = (if __T(_5) then _5 else (act2 == "dive"))
+end
+local turn = math.atan2(math.sin((face - (if self.fy ~= nil then self.fy else face))), math.cos((face - (if self.fy ~= nil then self.fy else face))))
+self.fy = (if __T(quick) then face else (self.fy + (turn * (1 - math.exp(((-dt) * 13))))))
+local heel = (if __T(quick) then 0 else math.max((-0.28), math.min(0.28, ((turn * math.min(1, (sp / 5))) * 0.5))))
+r.position:set(x, 0, z)
+r.rotation:set(0, (-self.fy), 0)
+b.rotation:set(0, 0, 0)
+b.position:set(0, G.HIP, 0)
+u.rotation:set(0, 0, 0)
+self.head.rotation:set(0, 0, 0)
+if (__T(stun) and ((__TYPE(stun) == "object"))) then
+lead = stun
+end
+if ((__TYPE(stun) ~= "number")) then
+stun = 0
+end
+self.phase += (dt * (3 + (sp * 2.05)))
+local run = math.min(1, (sp / 5))
+local w = math.sin(self.phase)
+local idle = (math.sin(__MOD((time * 2.4), r.id)) * (1 - run))
+local rest = (1 - run)
+b.position.y += ((((math.abs(math.sin(self.phase)) * 0.07) * run) + (idle * 0.008)) - (0.055 * rest))
+u.rotation.z = (((-0.2) * rest) - (0.27 * run))
+self.head.rotation.z = ((0.14 * rest) + (0.16 * run))
+b.rotation.y = (((-w) * 0.1) * run)
+u.rotation.y = ((w * 0.16) * run)
+self.tail.rotation.z = (((-0.2) - (run * 0.5)) + (w * 0.12))
+aL[3].rotation:set(0, 0, 0.12)
+aR[3].rotation:set(0, 0, 0.12)
+local leg = function(_, _p0, a, bend2, out2)
+local h = _p0[0]
+local s = _p0[1]
+local zz = _p0[2]
+local ft = _p0[3]
+if out2 == nil then
+out2 = 0.05
+end
+h.rotation:set(((-out2) * zz), 0, a)
+s.rotation:set(0, 0, (-bend2))
+ft.rotation:set(0, 0, 0)
+ft.rotation.z = math.max((-0.45), math.min(0.6, ((bend2 - a) * (if ((bend2 > 0.9)) then 0.25 else 0.8))))
+end
+local arm = function(_, _p0, a, bend2, out2)
+local h = _p0[0]
+local f = _p0[1]
+local zz = _p0[2]
+if out2 == nil then
+out2 = 0.12
+end
+h.rotation:set(((-out2) * zz), 0, a)
+f.rotation:set(0, 0, bend2)
+end
+leg(nil, lL, ((((w * 0.95) * run) + (0.34 * rest)) + 0.06), ((0.12 + (0.52 * rest)) + ((math.max(0, math.sin((self.phase - 1.9))) * 1.5) * run)), (0.05 + (0.13 * rest)))
+leg(nil, lR, (((((-w) * 0.95) * run) + (0.2 * rest)) + 0.02), ((0.12 + (0.5 * rest)) + ((math.max(0, (-math.sin((self.phase - 1.9)))) * 1.5) * run)), (0.05 + (0.13 * rest)))
+arm(nil, aL, ((((-w) * 0.95) * run) + (0.12 * rest)), (0.4 + (run * 0.95)), ((0.2 + (0.2 * rest)) + (idle * 0.04)))
+arm(nil, aR, (((w * 0.95) * run) - (0.05 * rest)), (0.45 + (run * 0.95)), ((0.2 + (0.2 * rest)) + (idle * 0.04)))
+do
+if (((act2 == "walk")) or ((act2 == "carry"))) then
+u.rotation.z = (-0.05)
+self.head.rotation.z = 0.04
+self:stroll(leg, lL, lR, (if self.step ~= nil then self.step else 0.42))
+do
+local q
+do
+local _6 = (if self.swing ~= nil then self.swing else self.step)
+q = ((if _6 ~= nil then _6 else 0.42) * 0.9)
+end
+arm(nil, aL, ((-w) * q), 0.25, 0.14)
+arm(nil, aR, (w * q), 0.25, 0.14)
+end
+if ((act2 == "carry")) then
+arm(nil, aL, 0.05, 0.75, 0.62)
+end
+end
+end
+if (((act2 == "offer")) or ((act2 == "push"))) then
+u.rotation.z = (if ((act2 == "push")) then (-0.16) else (-0.05))
+self.head.rotation.z = (if ((act2 == "push")) then 0.12 else 0.02)
+self:stroll(leg, lL, lR, (if self.step ~= nil then self.step else 0.42))
+arm(nil, aR, (w * 0.4), 0.25, 0.14)
+if ((act2 == "offer")) then
+arm(nil, aL, 0.3, 1.2, 0.3)
+end
+end
+do
+if (((act2 == "sit")) or ((act2 == "chair"))) then
+local c_ = (act2 == "chair")
+b.position.y = (if __T(c_) then 0.6 else 0.13)
+u.rotation.z = (if __T(c_) then (-0.08) else (-0.2))
+self.head.rotation:set(0, (math.sin(__MOD((time * 0.5), r.id)) * 0.35), 0.12)
+leg(nil, lL, (if __T(c_) then 1.5 else 2.15), (if __T(c_) then 1.5 else 1.95), 0.1)
+leg(nil, lR, (if __T(c_) then 1.42 else 1.95), (if __T(c_) then 1.42 else 1.6), 0.16)
+if __T(c_) then
+arm(nil, aL, 0.75, 0.8, 0.1)
+arm(nil, aR, 1, (1.2 + (math.sin(__MOD((time * 0.8), r.id)) * 0.2)), 0.1)
+else
+self:reach(aL_, G.V2(nil, 0.36, 0.22, (-0.06)), G.P1)
+self:reach(aR_, G.V2(nil, 0.36, 0.22, 0.04), G.P2)
+end
+end
+end
+do
+if ((act2 == "hug")) then
+b.position.y = 0.03
+u.rotation.z = (-0.1)
+self.head.rotation:set((math.sin((time * 0.4)) * 0.05), (math.sin(__MOD((time * 0.5), r.id)) * 0.12), 0.05)
+leg(nil, lL, 2.265, 1.438, 0.142)
+leg(nil, lR, 2.085, 1.038, 0.172)
+do
+for _7, l in __ITER(self.legs) do
+do
+local _8 = l[0].position
+_8.x = (-0.1)
+end
+do
+local _9 = l[3].rotation
+_9.z = (-1)
+end
+end
+end
+local y = (math.sin((time * 1.6)) * 0.004)
+self:reach(aL_, G.V2(nil, 0.197, (0.231 + y), (-0.087)), G.V2(nil, (-0.23), (-0.66), (-0.41)))
+self:reach(aR_, G.V2(nil, 0.257, (0.232 + y), 0.012), G.V2(nil, (-0.32), (-0.67), 0.48))
+end
+end
+do
+if (((act2 == "kick")) or ((act2 == "volley"))) then
+local s = (if ((k < 0.3)) then ((-k) / 0.3) else ((-1) + (((k - 0.3) / 0.35) * 2.5)))
+leg(nil, lR, math.min(1.5, (s * (if ((act2 == "volley")) then 1.5 else 1.1))), (if ((k < 0.45)) then 1 else 0.1))
+leg(nil, lL, 0.1, 0.25)
+arm(nil, aL, 0.9, 0.3, 0.9)
+arm(nil, aR, (-0.9), 0.3, 0.7)
+u.rotation.z = 0.12
+end
+end
+if (((act2 == "slide")) or (((((act2 == "")) and ((stun > 0.2))) and ((stun < 0.36))) and ((sp > 2)))) then
+b.position.y = 0.2
+b.rotation.z = 1.05
+leg(nil, lR, 0.55, 0.05)
+leg(nil, lL, 0.2, 1.3)
+arm(nil, aL, (-1), 0.2, 0.7)
+arm(nil, aR, (-0.7), 0.2, 0.8)
+end
+do
+if ((act2 == "fall")) then
+local d = math.sin((math.min(1, (k * 1.25)) * math.pi))
+b.rotation.z = ((-1.45) * d)
+b.position.y = (G.HIP - (0.72 * d))
+arm(nil, aL, (2.4 * d), 0.3, 0.4)
+arm(nil, aR, (2.2 * d), 0.3, 0.5)
+end
+end
+do
+if ((act2 == "dive")) then
+local d = math.min(1, (k * 3.2))
+local e = (if ((k > 0.75)) then (1 - ((k - 0.75) * 4)) else 1)
+b.rotation.x = (((((side * math.cos(face)) * 1.35) * d) * e) * (if ((math.cos(face) < 0)) then 1 else 1))
+b.position.y = ((G.HIP - ((0.45 * d) * e)) + (math.sin((k * math.pi)) * 0.35))
+arm(nil, aL, 2.9, 0.1, 0.1)
+arm(nil, aR, 2.9, 0.1, 0.1)
+leg(nil, lL, 0.25, 0.7)
+leg(nil, lR, (-0.1), 0.3)
+end
+end
+do
+if ((act2 == "bicycle")) then
+local j = math.min(1, (k / 0.72))
+local h = math.sin((j * math.pi))
+local tilt = (if ((k < 0.62)) then (math.sin(((math.min(1, (k / 0.32)) * math.pi) / 2)) * 1.95) else (1.95 * (1 - ((k - 0.62) / 0.38))))
+r.rotation.y = ((-face) + math.pi)
+b.rotation.z = math.max(0, tilt)
+b.position.y = math.max((0.3 + (0.5 * math.min(1, (math.abs((k - 0.72)) * 3.5)))), ((G.HIP + (h * 0.72)) - (if ((k > 0.6)) then 0.2 else 0)))
+local c_ = ((k - 0.12) / 0.26)
+leg(nil, lR, (if ((c_ < 0)) then (-0.5) else math.min(1.75, ((-0.5) + (c_ * 2.4)))), 0.12)
+leg(nil, lL, (if ((c_ < 0.4)) then 1.35 else math.max(0.1, (1.35 - ((c_ - 0.4) * 2)))), 0.65)
+arm(nil, aL, (-0.7), 0.3, 1.2)
+arm(nil, aR, (-0.7), 0.3, 1.2)
+end
+end
+local E3 = function(_, v)
+v = G.clamp01(nil, v)
+do
+return ((v * v) * (3 - (2 * v)))
+end
+end
+local crouch = function(_, d, out2)
+if out2 == nil then
+out2 = 0.16
+end
+b.position.y = (G.HIP - d)
+local k2 = math.acos(math.max((-1), (1 - ((d / 0.86) / math.cos(out2)))))
+leg(nil, lL, k2, (k2 * 2), out2)
+leg(nil, lR, k2, (k2 * 2), out2)
+end
+do
+if ((act2 == "ready")) then
+local k2 = E3(nil, (t * 3))
+crouch(nil, ((0.16 * k2) + (idle * 0.01)))
+u.rotation.z = ((-0.62) * k2)
+self.head.rotation.z = (0.5 * k2)
+arm(nil, aL, (0.75 * k2), 0.55, 0.3)
+arm(nil, aR, (0.75 * k2), 0.55, 0.3)
+end
+end
+do
+if ((act2 == "squat")) then
+crouch(nil, (0.46 + (idle * 0.01)), 0.42)
+u.rotation.z = (-0.42)
+self.head.rotation.z = 0.38
+local y = (math.sin((time * 1.3)) * 0.02)
+self:reach(aL_, G.V2(nil, 0.36, (0.08 + y), (-0.06)), G.P1)
+self:reach(aR_, G.V2(nil, 0.36, (0.08 + y), 0.06), G.P2)
+end
+end
+if ((act2 == "gather")) then
+crouch(nil, (0.12 * math.sin((k * math.pi))))
+self:reach(aL_, G.V2(nil, 0.34, 0.3, (-0.05)), G.P1)
+self:reach(aR_, G.V2(nil, 0.34, 0.3, 0.05), G.P2)
+end
+do
+if ((act2 == "pick")) then
+local h = math.sin((E3(nil, k) * math.pi))
+crouch(nil, (0.36 * h))
+u.rotation.z = ((-1) * h)
+arm(nil, aR, (0.9 * h), 0.2, 0.05)
+arm(nil, aL, 0.3, 0.6, 0.4)
+end
+end
+do
+if ((act2 == "catch")) then
+local h = E3(nil, (t / 0.3))
+crouch(nil, (0.1 * h))
+u.rotation.z = (0.12 * h)
+self.head.rotation.z = (0.3 * h)
+local y = (0.46 + (if ((t > 0.45)) then ((-0.22) * E3(nil, ((t - 0.45) / 0.4))) else 0))
+self:reach(aL_, G.V2(nil, 0.34, y, (-0.055)), G.P1)
+self:reach(aR_, G.V2(nil, 0.34, y, 0.055), G.P2)
+end
+end
+do
+if ((act2 == "throw")) then
+local q = E3(nil, (k * 1.6))
+arm(nil, aR, ((-2.6) + (q * 4)), (1.5 * (1 - q)), 0.35)
+arm(nil, aL, (1.4 * (1 - q)), 0.3, 0.4)
+u.rotation.y = (0.5 - (q * 1.1))
+u.rotation.z = (0.1 - (0.45 * q))
+leg(nil, lL, 0.65, 0.25)
+leg(nil, lR, (-0.5), 0.3)
+end
+end
+do
+if ((act2 == "bowl")) then
+local a = (if ((k < 0.26)) then 0 else (if ((k < 0.5)) then E3(nil, ((k - 0.26) / 0.24)) else (1 + ((k - 0.5) * 2.2))))
+local up = (if ((k < 0.3)) then E3(nil, (k / 0.3)) else math.max(0, (1 - ((k - 0.3) / 0.2))))
+arm(nil, aR, (0.35 - (a * 3.6)), (0.12 + (0.6 * (1 - math.min(1, (a * 2))))), 0.1)
+arm(nil, aL, ((0.4 + (up * 2.3)) - (if ((k > 0.5)) then ((k - 0.5) * 2.4) else 0)), (0.15 + (if ((k > 0.5)) then 0.9 else 0)), 0.18)
+u.rotation.z = ((0.24 * up) - (if ((k > 0.42)) then (math.min(1, ((k - 0.42) / 0.3)) * 0.85) else 0))
+u.rotation.y = ((0.75 * up) - (if ((k > 0.42)) then (math.min(1, ((k - 0.42) / 0.2)) * 0.6) else 0))
+self.head.rotation.z = ((-u.rotation.z) * 0.7)
+self.head.rotation.y = ((-u.rotation.y) * 0.8)
+if ((k < 0.3)) then
+b.position.y = (G.HIP + (math.sin(((k / 0.3) * math.pi)) * 0.24))
+leg(nil, lL, (0.95 * up), (1.1 * up))
+leg(nil, lR, (-0.15), 0.5)
+else
+if ((k < 0.62)) then
+b.position.y = (G.HIP - 0.05)
+leg(nil, lL, 0.52, 0.04)
+leg(nil, lR, ((-0.55) + (if ((k > 0.5)) then ((k - 0.5) * 6) else 0)), 0.45)
+else
+leg(nil, lL, 0.1, 0.35)
+leg(nil, lR, (0.7 - (k - 0.62)), 0.6)
+end
+end
+end
+end
+do
+if (((act2 == "lean")) or ((act2 == "wait"))) then
+local f = (act2 == "lean")
+do
+if __T(f) then
+crouch(nil, (0.13 + (idle * 0.01)), 0.2)
+u.rotation.z = (-0.5)
+self.head.rotation.z = 0.42
+self.root:updateMatrixWorld(true)
+do
+for _10, _11 in __ITER(__A({[0]=__A({[0]=lL, aL_, G.P1}, 3), __A({[0]=lR, aR_, G.P2}, 3)}, 2)) do
+local q = _11[0]
+local a = _11[1]
+local p = _11[2]
+self:reach(a, u:worldToLocal(q[1]:getWorldPosition(__NEW(G.Vector3))):add(G.T8:set(0.09, 0.13, ((-q[2]) * 0.03))), p)
+end
+end
+else
+b.position.y = (G.HIP - 0.012)
+leg(nil, lL, 0.04, 0.06, 0.1)
+leg(nil, lR, 0, 0.05, 0.1)
+u.rotation.z = (-0.04)
+self.head.rotation.z = (-0.02)
+arm(nil, aL, 0.04, 0.2, (0.36 + (idle * 0.05)))
+arm(nil, aR, 0, 0.2, (0.36 + (idle * 0.05)))
+end
+end
+end
+end
+do
+if __T(self.batG) then
+local away = (((act2 == "lean")) or ((act2 == "wait")))
+self.batG.scale:setScalar((if __T(away) then 0.0001 else 1))
+if not __T(away) then
+self:bat(act2, t, k, run, side, stun, lead, idle, w, leg, lL, lR)
+end
+end
+end
+do
+if ((((((act2 == "stance")) or ((act2 == "squat"))) or ((act2 == "ready"))) or ((act2 == "lean"))) or ((act2 == "wait"))) then
+do
+for _12, _13 in __ITER(self.legs) do
+local h = _13[0]
+local s = _13[1]
+local zz = _13[2]
+local ft = _13[3]
+ft.quaternion:copy(h.quaternion):multiply(s.quaternion):invert():multiply(G.Q2:setFromAxisAngle(G.UP, ((-zz) * (if ((act2 == "stance")) then 0.1 else 0.32))))
+end
+end
+end
+end
+do
+if ((act2 == "four")) then
+arm(nil, aL, 0.1, 0.2, 0.15)
+local s = math.sin((t * 9))
+self:reach(aR_, G.V2(nil, 0.4, (0.42 + (s * 0.05)), (0.05 + (s * 0.3))), G.P2)
+end
+end
+if ((act2 == "six")) then
+arm(nil, aL, 3, 0.05, 0.12)
+arm(nil, aR, 3, 0.05, 0.12)
+end
+do
+if ((act2 == "out")) then
+local q = E3(nil, (t / 0.5))
+arm(nil, aR, (3 * q), 0.05, 0.05)
+end
+end
+do
+if ((act2 == "wide")) then
+local q = E3(nil, (t / 0.35))
+arm(nil, aL, 0, 0.02, (1.5 * q))
+arm(nil, aR, 0, 0.02, (1.5 * q))
+end
+end
+do
+if ((act2 == "noball")) then
+local q = E3(nil, (t / 0.35))
+arm(nil, aR, 0, 0.02, (1.5 * q))
+end
+end
+do
+if ((act2 == "cheer")) then
+local h = math.abs(math.sin((t * 7)))
+local way = (if __T(self.batG) then 0 else math.fmod(r.id, 3))
+if ((way == 0)) then
+b.position.y += (h * 0.3)
+arm(nil, aL, (2.75 + (h * 0.2)), 0.15, 0.4)
+arm(nil, aR, (2.75 - (h * 0.2)), 0.15, 0.4)
+leg(nil, lL, (0.3 * h), (0.7 * h))
+leg(nil, lR, (-0.1), (0.6 * h))
+end
+do
+if ((way == 1)) then
+local q = (h ^ 0.6)
+b.position.y += (h * 0.12)
+arm(nil, aR, (1.7 + (q * 1.1)), (1.5 - (q * 1.1)), 0.2)
+arm(nil, aL, 0.5, 1.6, 0.3)
+leg(nil, lL, (0.95 * h), (1.4 * h))
+leg(nil, lR, 0, 0.12)
+u.rotation.z = (0.12 - (q * 0.1))
+self.head.rotation.z = 0.2
+end
+end
+if ((way == 2)) then
+b.position.y += (h * 0.1)
+b.rotation.y = (math.sin((t * 2.6)) * 0.7)
+b.rotation.x += (math.sin((t * 2.6)) * 0.16)
+for _14, q in __ITER(__A({[0]=aL, aR}, 2)) do
+arm(nil, q, 0.2, 0.08, 1.45)
+end
+leg(nil, lL, (math.sin((t * 9)) * 0.5), 0.35)
+leg(nil, lR, ((-math.sin((t * 9))) * 0.5), 0.35)
+self.head.rotation.z = 0.25
+end
+end
+end
+b.rotation.x -= heel
+do
+if ((self.mixT < self.mixD)) then
+local m = (self.mixT / self.mixD)
+local e = ((m * m) * (3 - (2 * m)))
+J:forEach(function(_, j, i)
+local _1 = self.from[i]
+local q = _1[0]
+local p = _1[1]
+G.Q2:copy(j.quaternion)
+j.quaternion:copy(q):slerp(G.Q2, e)
+j.position:lerpVectors(p, G.T8:copy(j.position), e)
+end)
+end
+end
+do
+for _15, _16 in __ITER(self.mids) do
+local m = _16[0]
+local q = _16[1]
+m.quaternion:identity():slerp(q.quaternion, 0.5)
+end
+end
+do
+if __T(self.faces) then
+local F2 = self.faces
+local w2 = math.fmod(((time * 0.26) + (r.id * 0.37)), 1)
+F2.m.map = (if ((act2 == "sad")) then F2[4] else (if ((((((act2 == "cheer")) or ((act2 == "dive"))) or (((act2 == "shot")) and ((t < 0.45)))) or (((act2 == "bowl")) and ((k > 0.3)))) or (((act2 == "throw")) and ((k < 0.6)))) then F2[3] else (if ((w2 < 0.028)) then F2[2] else F2.own)))
+end
+end
+end
+G.Avatar.bat = function(self, act2, t, k, run, side, stun, s, idle, w, leg, lL, lR)
+local E3 = function(_, v)
+v = G.clamp01(nil, v)
+do
+return ((v * v) * (3 - (2 * v)))
+end
+end
+local b = self.body
+local u = self.up
+local h = self.head
+if (((act2 == "stance")) or ((act2 == "shot"))) then
+h.rotation.y = 1.25
+end
+do
+if ((act2 == "stance")) then
+local tap = (math.max(0, math.sin((t * 3.1))) * 0.05)
+b.position.y = ((G.HIP - 0.115) + (idle * 0.006))
+b.position.x = (-0.045)
+leg(nil, lL, 0.6, 0.86, 0.17)
+leg(nil, lR, 0.56, 0.8, 0.2)
+u.rotation.z = (-0.33)
+h.quaternion:setFromAxisAngle(G.FWD, 0.22):multiply(G.Q2:setFromAxisAngle(G.UP, 1.25))
+local q = (if (__T(s) and __T(s.lift)) then s.lift else 0)
+local d = (if (__T(s) and __T(s.low)) then s.low else 0)
+local m = (if ((d > 0)) then G.mixK(nil, "guard", "rest", d) else G.mixK(nil, "guard", "lift", q))
+do
+local _1 = m[0]
+_1.y += (tap * (1 - q))
+end
+self:hold(__UNP(m))
+do return end
+end
+end
+do
+if (((act2 == "shot")) and __T(s)) then
+local a = math.abs(s.ang)
+local leg_ = (s.ang > 0)
+local T = 0.2
+local back2 = (((s.y > 0.95)) or (((a > 1.25)) and ((s.y > 0.45))))
+local kind = (if ((s.type == "defend")) then "block" else (if (((s.type == "loft")) and ((a < 1.2))) then "loft" else (if ((a > 2.1)) then (if __T(leg_) then "glance" else "cut") else (if (((a > 0.95)) or ((s.y > 1.05))) then (if __T(leg_) then "pull" else "cut") else "drive"))))
+local st = E3(nil, (t / T))
+local f = G.clamp01(nil, ((t - T) / 0.3))
+local turn = (if ((kind == "pull")) then 1 else (if ((kind == "cut")) then (-0.35) else (if __T(leg_) then 0.45 else (-0.1))))
+local stepK = (if __T(back2) then (-1) else 1)
+local reachF = E3(nil, (t / 0.16))
+b.position.y = ((G.HIP - 0.1) - (0.09 * reachF))
+b.position.z = ((((-0.17) * stepK) * reachF) * (if ((kind == "block")) then 0.7 else 1))
+b.position.x = (0.1 * reachF)
+leg(nil, lL, 0.3, 0.45, (0.2 + ((if __T(back2) then 0.02 else 0.42) * reachF)))
+leg(nil, lR, 0.18, 0.42, (0.2 + ((if __T(back2) then 0.32 else 0.3) * reachF)))
+b.rotation.y = (((-turn) * (-0.55)) * E3(nil, ((t - 0.08) / 0.3)))
+u.rotation.y = (((0.75 * turn) * E3(nil, ((t - 0.05) / 0.32))) + ((0.25 * E3(nil, (t / 0.1))) * (1 - f)))
+u.rotation.z = ((-0.36) + (if ((kind == "loft")) then (0.5 * f) else (0.12 * f)))
+h.rotation.y = ((1.25 - (u.rotation.y * 0.8)) - (b.rotation.y * 0.6))
+h.rotation.z = 0.12
+if (((kind == "loft")) and ((f > 0))) then
+b.position.y += (0.05 * math.sin((math.min(1, f) * math.pi)))
+h.rotation.z += (0.3 * f)
+end
+local m = (if ((t < 0.07)) then G.mixK(nil, "guard", "lift", (t / 0.07)) else (if ((t < T)) then G.mixK(nil, "lift", kind, (((t - 0.07) / (T - 0.07)) ^ 1.4)) else G.mixK(nil, kind, (__S(kind) .. "End"), f)))
+do
+if (((t >= 0.07)) and ((t < T))) then
+do
+local _2 = m[0]
+_2.y -= 0.02
+end
+end
+end
+self:hold(__UNP(m))
+do return end
+end
+end
+do
+if ((act2 == "sad")) then
+local e = E3(nil, (t / 0.5))
+local n = (math.sin((t * 1.6)) * 0.06)
+h.rotation:set(0, (n * 2), ((-0.5) * e))
+u.rotation.z = ((-0.3) * e)
+b.position.y = (G.HIP - 0.02)
+leg(nil, lL, (0.05 + ((w * 0.4) * run)), 0.1)
+leg(nil, lR, (((-w) * 0.4) * run), 0.1)
+local p2 = G.V2(nil, 0.16, (-0.02), 0.22)
+self.batG.quaternion:setFromUnitVectors(G.DOWN, G.V2(nil, 0.25, (-1), 0.1):normalize())
+self.batG.position:copy(p2):add(G.V2(nil, 0, (-0.1), 0))
+self:reach(self.arms[1], p2, G.P2)
+do return end
+end
+end
+do
+if ((act2 == "held")) then
+h.rotation.y = 0.5
+local m = G.mixK(nil, "loose", "loose", 0)
+leg(nil, lL, 0.08, 0.1, 0.12)
+leg(nil, lR, 0, 0.1, 0.12)
+b.position.y = (G.HIP - 0.01)
+u.rotation.z = (-0.06)
+self:hold(__UNP(m))
+do return end
+end
+end
+if ((act2 == "cheer")) then
+self.batG.position:set(0.05, 0.98, 0.32)
+self.batG.rotation:set(0, 0, math.pi)
+self:reach(self.arms[1], G.V2(nil, 0.06, 0.88, 0.3), G.P2)
+do return end
+end
+local p = G.V2(nil, (0.2 - ((w * 0.12) * run)), (0 + (0.04 * run)), 0.24)
+self.batG.quaternion:setFromUnitVectors(G.DOWN, G.V2(nil, (0.55 + (run * 0.35)), (if ((run > 0.4)) then (-0.25) else (-1)), 0.08):normalize())
+self.batG.position:copy(p):addScaledVector(G.V2(nil, 0, (-0.1), 0), 1)
+self:reach(self.arms[1], p, G.P2)
+end
+G.CircleGeometry.__ctor = function(self, radius, segments, thetaStart, thetaLength)
+if radius == nil then
+radius = 1
+end
+if segments == nil then
+segments = 32
+end
+if thetaStart == nil then
+thetaStart = 0
+end
+if thetaLength == nil then
+thetaLength = (math.pi * 2)
+end
+G.BufferGeometry.__ctor(self)
+self.type = "CircleGeometry"
+self.parameters = {radius = radius, segments = segments, thetaStart = thetaStart, thetaLength = thetaLength}
+segments = math.max(3, segments)
+local indices = __A({}, 0)
+local vertices = __A({}, 0)
+local normals = __A({}, 0)
+local uvs = __A({}, 0)
+local vertex2 = __NEW(G.Vector3)
+local uv = __NEW(G.Vector2)
+vertices:push(0, 0, 0)
+normals:push(0, 0, 1)
+uvs:push(0.5, 0.5)
+do
+local s = 0
+local i = 3
+local _1 = false
+while true do
+if _1 then
+s += 1
+i += 3
+end
+_1 = true
+if not ((s <= segments)) then break end
+local segment = (thetaStart + ((s / segments) * thetaLength))
+vertex2.x = (radius * math.cos(segment))
+vertex2.y = (radius * math.sin(segment))
+vertices:push(vertex2.x, vertex2.y, vertex2.z)
+normals:push(0, 0, 1)
+uv.x = (((vertices[i] / radius) + 1) / 2)
+uv.y = (((vertices[(i + 1)] / radius) + 1) / 2)
+uvs:push(uv.x, uv.y)
+end
+end
+do
+local i = 1
+local _2 = false
+while true do
+if _2 then
+i += 1
+end
+_2 = true
+if not ((i <= segments)) then break end
+indices:push(i, (i + 1), 0)
+end
+end
+self:setIndex(indices)
+self:setAttribute("position", __NEW(G.Float32BufferAttribute, vertices, 3))
+self:setAttribute("normal", __NEW(G.Float32BufferAttribute, normals, 3))
+self:setAttribute("uv", __NEW(G.Float32BufferAttribute, uvs, 2))
+end
+G.CircleGeometry.copy = function(self, source)
+G.BufferGeometry.copy(self, source)
+self.parameters = W.Object:assign({}, source.parameters)
+do
+return self
+end
+end
+G.Paint.size = function(self)
+local w = W.innerWidth
+local h = W.innerHeight
+local L3 = self.level
+local fit = function(_, c_)
+return math.min(W.devicePixelRatio, 2, math.sqrt((c_ / (w * h))))
+end
+local p = fit(nil, (__A({[0]=600000, 950000, 1400000, 3700000}, 4)[L3] * self.res))
+local o = math.max(p, fit(nil, __A({[0]=1000000, 2100000, 2100000, 8300000}, 4)[L3]))
+self.r:setPixelRatio(o)
+self.r:setSize(w, h, false)
+local W2 = math.max(2, __TRUNC((w * p)))
+local H2 = math.max(2, __TRUNC((h * p)))
+self.rt:setSize(W2, H2)
+self.lo:setSize(W2, H2)
+self.up.uniforms.sz.value:set(W2, H2)
+self.m.uniforms.px.value:set((1 / W2), (1 / H2))
+end
+G.Paint.set = function(self, l, lock)
+self.lock = lock
+if ((self.res < 1)) then
+self.res = 1
+if ((l == self.level)) then
+self:size()
+end
+end
+if ((l == self.level)) then
+do return end
+end
+self.level = l
+self.slow = (-2)
+self.avg = 0.016
+self.m.uniforms.lv.value = l
+self.rt.samples = (if ((l > 2)) then 4 else (if ((l > 1)) then 2 else 0))
+self.rt:dispose()
+self:size()
+end
+G.Paint.watch = function(self, dt)
+if __T(self.lock) then
+do return end
+end
+self.avg = ((if self.avg ~= nil then self.avg else 0.016) + ((math.min(dt, 0.06) - (if self.avg ~= nil then self.avg else 0.016)) * 0.03))
+self.slow = (if ((self.avg > 0.0245)) then (self.slow + dt) else math.max(0, (self.slow - dt)))
+if (((self.slow > 1.8)) and ((self.res > 0.75))) then
+self.res *= 0.85
+self.slow = (-1)
+self.avg = 0.016
+self:size()
+do return end
+end
+if (((self.avg < 0.033)) and ((self.slow > 2.4))) then
+self.slow = 2.4
+end
+if (((self.slow > 2.5)) and ((self.level > 0))) then
+self:set((self.level - 1), false)
+do
+return self.level
+end
+end
+end
+G.Paint.render = function(self, scene2, cam2, focus2, night2, title2)
+if title2 == nil then
+title2 = 0
+end
+local u = self.m.uniforms
+u.fr.value = title2
+u.focus.value = focus2
+u.n.value = night2
+u.near.value = cam2.near
+u.far.value = cam2.far
+u.sl.value = self.lines
+u.fl.value = self.flash
+u.tm.value = math.fmod((W.performance:now() / 1000), 100)
+u.asp.value = (W.innerWidth / W.innerHeight)
+u.dof.value = (if __T(self.dof) then self.dof else 0)
+self.r:setRenderTarget(self.rt)
+self.r:render(scene2, cam2)
+local i = self.r.info.render
+self.stats = {calls = i.calls, tris = i.triangles}
+local q = self.scene.children[0]
+q.material = self.m
+self.r:setRenderTarget(self.lo)
+self.r:render(self.scene, self.cam)
+q.material = self.up
+self.r:setRenderTarget(nil)
+self.r:render(self.scene, self.cam)
+end
+G.OrthographicCamera.__ctor = function(self, left, right, top, bottom, near, far2)
+if left == nil then
+left = (-1)
+end
+if right == nil then
+right = 1
+end
+if top == nil then
+top = 1
+end
+if bottom == nil then
+bottom = (-1)
+end
+if near == nil then
+near = 0.1
+end
+if far2 == nil then
+far2 = 2000
+end
+G.Camera.__ctor(self)
+self.isOrthographicCamera = true
+self.type = "OrthographicCamera"
+self.zoom = 1
+self.view = nil
+self.left = left
+self.right = right
+self.top = top
+self.bottom = bottom
+self.near = near
+self.far = far2
+self:updateProjectionMatrix()
+end
+G.OrthographicCamera.copy = function(self, source, recursive)
+G.Camera.copy(self, source, recursive)
+self.left = source.left
+self.right = source.right
+self.top = source.top
+self.bottom = source.bottom
+self.near = source.near
+self.far = source.far
+self.zoom = source.zoom
+self.view = (if ((source.view == nil)) then nil else W.Object:assign({}, source.view))
+do
+return self
+end
+end
+G.OrthographicCamera.clearViewOffset = function(self)
+if ((self.view ~= nil)) then
+self.view.enabled = false
+end
+self:updateProjectionMatrix()
+end
+G.OrthographicCamera.updateProjectionMatrix = function(self)
+local dx = ((self.right - self.left) / (2 * self.zoom))
+local dy = ((self.top - self.bottom) / (2 * self.zoom))
+local cx = ((self.right + self.left) / 2)
+local cy = ((self.top + self.bottom) / 2)
+local left = (cx - dx)
+local right = (cx + dx)
+local top = (cy + dy)
+local bottom = (cy - dy)
+do
+if (((self.view ~= nil)) and __T(self.view.enabled)) then
+local scaleW = (((self.right - self.left) / self.view.fullWidth) / self.zoom)
+local scaleH = (((self.top - self.bottom) / self.view.fullHeight) / self.zoom)
+left += (scaleW * self.view.offsetX)
+right = (left + (scaleW * self.view.width))
+top -= (scaleH * self.view.offsetY)
+bottom = (top - (scaleH * self.view.height))
+end
+end
+self.projectionMatrix:makeOrthographic(left, right, top, bottom, self.near, self.far, self.coordinateSystem, self.reversedDepth)
+self.projectionMatrixInverse:copy(self.projectionMatrix):invert()
+end
+return {}

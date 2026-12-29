@@ -1,0 +1,3 @@
+// Writes the code again from the same list of pieces, without opening the game (use after changing js2luau.mjs only).
+import fs from 'fs'; import { fileURLToPath } from 'url'; import { page } from './page.mjs'; import { Emit } from './js2luau.mjs'; process.chdir(fileURLToPath(new URL('../..', import.meta.url)));
+const f = 'rive/build/pack/code.json', C = JSON.parse(fs.readFileSync(f)), { P } = await page(), X = new Emit(P); C.top = C.top.map(([n]) => [n, X.piece(n)]); C.held = C.held.map(([i]) => [i, X.held(i)]); C.meth = C.meth.map(([c, kind, k, , st]) => [c, kind, k, X.method(c, P.top.get(c).init.body.body.find(q => q.kind === kind && q.key.name === k)), st]); fs.writeFileSync(f, JSON.stringify(C));

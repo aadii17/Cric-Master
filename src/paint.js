@@ -3,20 +3,14 @@ import * as THREE from 'three';
 export class Paint {
   constructor(r) { this.lock = false; this.res = 1; this.dof = 0; this.lines = 0; this.flash = 0;
     this.r = r; const gl = r.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'), gpu = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; this.level = /nvidia|geforce|radeon rx|apple m|arc/i.test(gpu) ? 3 : 2; this.slow = 0; this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.level > 2 ? 4 : 2, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthTexture: new THREE.DepthTexture(4, 4) });
-    this.m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, defines: this.level > 2 ? { R: 3, AO: 1 } : { R: 3 }, uniforms: { t: { value: this.rt.texture }, d: { value: this.rt.depthTexture }, px: { value: new THREE.Vector2() }, n: { value: 0 }, near: { value: 0.1 }, far: { value: 500 }, focus: { value: 24 }, sl: { value: 0 }, fl: { value: 0 }, tm: { value: 0 }, asp: { value: 1.7 }, dof: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: `varying vec2 u;uniform sampler2D t,d;uniform vec2 px;uniform float n,near,far,focus,sl,fl,tm,asp,dof;
+    this.m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { lv: { value: this.level }, t: { value: this.rt.texture }, d: { value: this.rt.depthTexture }, px: { value: new THREE.Vector2() }, n: { value: 0 }, near: { value: 0.1 }, far: { value: 500 }, focus: { value: 24 }, sl: { value: 0 }, fl: { value: 0 }, tm: { value: 0 }, asp: { value: 1.7 }, dof: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `varying vec2 u;uniform sampler2D t,d;uniform vec2 px;uniform float lv,n,near,far,focus,sl,fl,tm,asp,dof;
       float lin(float z){return near*far/(far-z*(far-near));}
       vec3 kuwa(float s){vec3 best=vec3(0.);float bv=1e9;for(int k=0;k<4;k++){vec2 g=vec2(k==0||k==2?-1.:1.,k<2?-1.:1.);vec3 a=vec3(0.),b=vec3(0.);float c=0.;for(int i=0;i<2;i++)for(int j=0;j<2;j++){vec3 q=min(textureLod(t,u+g*(vec2(float(i),float(j))*2.+.5)*px*s,0.).rgb,vec3(1.6));a+=q;b+=q*q;c+=1.;}a/=c;b=abs(b/c-a*a);float v=b.r+b.g+b.b;if(v<bv){bv=v;best=a;}}return best;}
       void main(){float z=lin(texture2D(d,u).r);float away=smoothstep(focus+5.,focus+20.,z);vec3 c=textureLod(t,u,0.).rgb;
-      #if R>0
-      if(away>.02&&dof<.5){vec3 k=kuwa(.8);c=mix(c,k,.42*away);}
-      #endif
-      #if R>1
-      { float s=1.3+n*.2; vec4 q=vec4(lin(texture2D(d,u+vec2(px.x*s,0.)).r),lin(texture2D(d,u-vec2(px.x*s,0.)).r),lin(texture2D(d,u+vec2(0.,px.y*s)).r),lin(texture2D(d,u-vec2(0.,px.y*s)).r)); float e=max(max(q.x,q.y),max(q.z,q.w))-z; float ink=smoothstep(.07,.2,e/z)*smoothstep(260.,90.,z)*smoothstep(4.,12.,z); c=mix(c,c*vec3(.3,.24,.34),ink*.62); }
-      #endif
-      #ifdef AO
-      { float o=0.; for(int i=0;i<12;i++){float a=float(i)*2.4,r=(2.5+float(i)*1.75)*min(1.6,14./z); float q=lin(texture2D(d,u+vec2(cos(a),sin(a))*px*r).r),f=(z-q)/z; o+=smoothstep(.004,.02,f)*smoothstep(.12,.04,f);} c*=mix(vec3(1.),vec3(.62,.6,.74),o/12.*smoothstep(90.,30.,z)); }
-      #endif
+      if(lv>.5&&away>.02&&dof<.5){vec3 k=kuwa(.8);c=mix(c,k,.42*away);}
+      if(lv>.5){ float s=1.3+n*.2; vec4 q=vec4(lin(texture2D(d,u+vec2(px.x*s,0.)).r),lin(texture2D(d,u-vec2(px.x*s,0.)).r),lin(texture2D(d,u+vec2(0.,px.y*s)).r),lin(texture2D(d,u-vec2(0.,px.y*s)).r)); float e=max(max(q.x,q.y),max(q.z,q.w))-z; float ink=smoothstep(.07,.2,e/z)*smoothstep(260.,90.,z)*smoothstep(4.,12.,z); c=mix(c,c*vec3(.3,.24,.34),ink*.62); }
+      if(lv>2.5){ float o=0.; for(int i=0;i<12;i++){float a=float(i)*2.4,r=(2.5+float(i)*1.75)*min(1.6,14./z); float q=lin(texture2D(d,u+vec2(cos(a),sin(a))*px*r).r),f=(z-q)/z; o+=smoothstep(.004,.02,f)*smoothstep(.12,.04,f);} c*=mix(vec3(1.),vec3(.62,.6,.74),o/12.*smoothstep(90.,30.,z)); }
       // fine detail back into the brush strokes: every blade and fold keeps a clean edge
       { vec3 b1=textureLod(t,u,1.6).rgb; c=max(c+clamp(c-b1,-.12,.12)*mix(.32,.2,away)*(1.-dof*away),0.); }
       // bright air between us and the far side of town
@@ -47,7 +41,7 @@ export class Paint {
   }
   size() { const w = innerWidth, h = innerHeight, L = this.level, fit = c => Math.min(devicePixelRatio, 2, Math.sqrt(c / (w * h))), p = fit([0.6e6, 0.95e6, 1.4e6, 3.7e6][L] * this.res), o = Math.max(p, fit([1e6, 2.1e6, 2.1e6, 8.3e6][L])); this.r.setPixelRatio(o); this.r.setSize(w, h, false); const W = Math.max(2, w * p | 0), H = Math.max(2, h * p | 0); this.rt.setSize(W, H); this.lo.setSize(W, H); this.up.uniforms.sz.value.set(W, H); this.m.uniforms.px.value.set(1 / W, 1 / H); }
   // if the computer cannot keep up: first draw slightly fewer pixels, and only then drop a level of detail
-  set(l, lock) { this.lock = lock; if (this.res < 1) { this.res = 1; if (l === this.level) this.size(); } if (l === this.level) return; this.level = l; this.slow = -2; this.avg = 0.016; this.m.defines.R = [0, 2, 3, 3][l]; if (l > 2) this.m.defines.AO = 1; else delete this.m.defines.AO; this.rt.samples = l > 2 ? 4 : l > 1 ? 2 : 0; this.rt.dispose(); this.m.needsUpdate = true; this.size(); }
+  set(l, lock) { this.lock = lock; if (this.res < 1) { this.res = 1; if (l === this.level) this.size(); } if (l === this.level) return; this.level = l; this.slow = -2; this.avg = 0.016; this.m.uniforms.lv.value = l; this.rt.samples = l > 2 ? 4 : l > 1 ? 2 : 0; this.rt.dispose(); this.size(); }
   watch(dt) { if (this.lock) return; this.avg = (this.avg ?? 0.016) + (Math.min(dt, 0.06) - (this.avg ?? 0.016)) * 0.03; this.slow = this.avg > 0.0188 ? this.slow + dt : Math.max(0, this.slow - dt); if (this.slow > 1.8 && this.res > 0.65) { this.res *= 0.78; this.slow = -1; this.avg = 0.016; this.size(); return; } if (this.slow > 2.5 && this.level > 0) { this.set(this.level - 1, false); return this.level; } }
   render(scene, cam, focus, night) { const u = this.m.uniforms; u.focus.value = focus; u.n.value = night; u.near.value = cam.near; u.far.value = cam.far; u.sl.value = this.lines; u.fl.value = this.flash; u.tm.value = performance.now() / 1000 % 100; u.asp.value = cam.aspect; u.dof.value = this.dof || 0; this.r.setRenderTarget(this.rt); this.r.render(scene, cam); const i = this.r.info.render; this.stats = { calls: i.calls, tris: i.triangles }; const q = this.scene.children[0]; q.material = this.m; this.r.setRenderTarget(this.lo); this.r.render(this.scene, this.cam); q.material = this.up; this.r.setRenderTarget(null); this.r.render(this.scene, this.cam); }
 }

@@ -44,6 +44,7 @@ node test/play/lessons.mjs            # all lessons in Chrome
 - `src/avatar.js`: players, kit and strokes. `src/clubs.js`: the four clubs and their crests.
 - `src/world.js`: the grounds, stands and crowd. `src/place.js`: the town around them. `src/foliage.js`: trees, grass and flowers.
 - `src/lane.js`: the street scene behind the menu.
+- `src/ready.js`: prepares the ground in small steps behind the menu so nothing freezes.
 - `src/light.js`: sun, shade and bounce light. `src/fx.js`, `src/paint.js`: effects, lens blur and the painted finish.
 - `src/comic.css`: the look of the scoreboard, menus and buttons.
 

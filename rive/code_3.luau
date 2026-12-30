@@ -5,6 +5,70 @@
 local rt = require("rt")
 local G, F, W = rt.G, rt.F, rt.W
 local __T, __S, __N, __L, __A, __SET, __UNP, __CAT, __LIST, __ASSIGN, __NEW, __CM, __ITER, __ROUND, __HYPOT, __TRUNC, __IMUL, __MOD, __TYPE, __CTOR, __RE, __BIND, __KEYS, __SHL, __SHR, __USHR, __BAND, __BOR, __BXOR, __IN, __PACK, __CLASS, __ACC, __PROP, __EXT, __IS, __OMIT = rt.T, rt.S, rt.N, rt.L, rt.A, rt.SET, rt.UNP, rt.CAT, rt.LIST, rt.ASSIGN, rt.NEW, rt.CM, rt.ITER, rt.ROUND, rt.HYPOT, rt.TRUNC, rt.IMUL, rt.MOD, rt.TYPE, rt.CTOR, rt.RE, rt.BIND, rt.KEYS, rt.SHL, rt.SHR, rt.USHR, rt.BAND, rt.BOR, rt.BXOR, rt.IN, rt.PACK, rt.CLASS, rt.ACC, rt.PROP, rt.EXT, rt.IS, rt.OMIT
+G.CircleGeometry.__ctor = function(self, radius, segments, thetaStart, thetaLength)
+if radius == nil then
+radius = 1
+end
+if segments == nil then
+segments = 32
+end
+if thetaStart == nil then
+thetaStart = 0
+end
+if thetaLength == nil then
+thetaLength = (math.pi * 2)
+end
+G.BufferGeometry.__ctor(self)
+self.type = "CircleGeometry"
+self.parameters = {radius = radius, segments = segments, thetaStart = thetaStart, thetaLength = thetaLength}
+segments = math.max(3, segments)
+local indices = __A({}, 0)
+local vertices = __A({}, 0)
+local normals = __A({}, 0)
+local uvs = __A({}, 0)
+local vertex2 = __NEW(G.Vector3)
+local uv = __NEW(G.Vector2)
+vertices:push(0, 0, 0)
+normals:push(0, 0, 1)
+uvs:push(0.5, 0.5)
+do
+local s = 0
+local i = 3
+local _1 = false
+while true do
+if _1 then
+s += 1
+i += 3
+end
+_1 = true
+if not ((s <= segments)) then break end
+local segment = (thetaStart + ((s / segments) * thetaLength))
+vertex2.x = (radius * math.cos(segment))
+vertex2.y = (radius * math.sin(segment))
+vertices:push(vertex2.x, vertex2.y, vertex2.z)
+normals:push(0, 0, 1)
+uv.x = (((vertices[i] / radius) + 1) / 2)
+uv.y = (((vertices[(i + 1)] / radius) + 1) / 2)
+uvs:push(uv.x, uv.y)
+end
+end
+do
+local i = 1
+local _2 = false
+while true do
+if _2 then
+i += 1
+end
+_2 = true
+if not ((i <= segments)) then break end
+indices:push(i, (i + 1), 0)
+end
+end
+self:setIndex(indices)
+self:setAttribute("position", __NEW(G.Float32BufferAttribute, vertices, 3))
+self:setAttribute("normal", __NEW(G.Float32BufferAttribute, normals, 3))
+self:setAttribute("uv", __NEW(G.Float32BufferAttribute, uvs, 2))
+end
 G.CircleGeometry.copy = function(self, source)
 G.BufferGeometry.copy(self, source)
 self.parameters = W.Object:assign({}, source.parameters)
@@ -1341,56 +1405,5 @@ end
 end
 end
 end
-end
-G.DirectionalLight.__ctor = function(self, color, intensity)
-G.Light.__ctor(self, color, intensity)
-self.isDirectionalLight = true
-self.type = "DirectionalLight"
-self.position:copy(G.Object3D.DEFAULT_UP)
-self:updateMatrix()
-self.target = __NEW(G.Object3D)
-self.shadow = __NEW(G.DirectionalLightShadow)
-end
-G.DirectionalLight.dispose = function(self)
-self.shadow:dispose()
-end
-G.DirectionalLight.copy = function(self, source)
-G.Light.copy(self, source)
-self.target = source.target:clone()
-self.shadow = source.shadow:clone()
-do
-return self
-end
-end
-G.DirectionalLightShadow.__ctor = function(self)
-G.LightShadow.__ctor(self, __NEW(G.OrthographicCamera, (-5), 5, 5, (-5), 0.5, 500))
-self.isDirectionalLightShadow = true
-end
-G.PerspectiveCamera.__ctor = function(self, fov2, aspect2, near, far2)
-if fov2 == nil then
-fov2 = 50
-end
-if aspect2 == nil then
-aspect2 = 1
-end
-if near == nil then
-near = 0.1
-end
-if far2 == nil then
-far2 = 2000
-end
-G.Camera.__ctor(self)
-self.isPerspectiveCamera = true
-self.type = "PerspectiveCamera"
-self.fov = fov2
-self.zoom = 1
-self.near = near
-self.far = far2
-self.focus = 10
-self.aspect = aspect2
-self.view = nil
-self.filmGauge = 35
-self.filmOffset = 0
-self:updateProjectionMatrix()
 end
 return {}

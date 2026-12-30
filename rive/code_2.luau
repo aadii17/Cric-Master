@@ -1455,15 +1455,59 @@ local lL = _2[0]
 local lR = _2[1]
 local k = (if __T(dur) then math.min(1, (t / dur)) else 0)
 local J = self.joints
-local far2 = ((math.abs((x - r.position.x)) + math.abs((z - r.position.z))) > 2.5)
+local far2 = (((self.px == nil)) or (((math.abs((x - self.px)) + math.abs((z - self.pz))) > 2.5)))
+do
+if __T(far2) then
+self.qx = x
+self.qz = z
+self.uz = 0
+self.ux = 0
+else
+do
+if ((dt > 0)) then
+local vx = ((x - self.px) / dt)
+local vz = ((z - self.pz) / dt)
+if ((__HYPOT(vx, vz) > 12)) then
+vz = 0
+vx = vz
+end
+local n = math.ceil((dt / 0.02))
+local h = (dt / n)
+local W2 = (if __T(self.batG) then 6.5 else 13)
+do
+for i = 1, n do
+local tx = (self.px + (((x - self.px) * i) / n))
+local tz = (self.pz + (((z - self.pz) * i) / n))
+self.ux += ((((W2 * W2) * (tx - self.qx)) + ((2 * W2) * (vx - self.ux))) * h)
+self.uz += ((((W2 * W2) * (tz - self.qz)) + ((2 * W2) * (vz - self.uz))) * h)
+self.qx += (self.ux * h)
+self.qz += (self.uz * h)
+end
+end
+sp = __HYPOT(self.ux, self.uz)
+if ((sp < 0.12)) then
+sp = 0
+end
+end
+end
+end
+end
+self.px = x
+self.pz = z
+x = self.qx
+z = self.qz
+local way = (if ((((self.ux * math.cos((if self.fy ~= nil then self.fy else face))) + (self.uz * math.sin((if self.fy ~= nil then self.fy else face)))) < ((-0.3) * sp))) then (-1) else 1)
+do
 if ((act2 ~= self.was)) then
+local old = self.was
 self.was = act2
-self.mixD = (if ((act2 == "shot")) then 0.05 else (if ((((act2 == "bowl")) or ((act2 == "throw"))) or ((act2 == "dive"))) then 0.09 else 0.2))
+self.mixD = (if (((old == "shot")) and not __T(act2)) then 0.34 else (if ((act2 == "shot")) then 0.05 else (if ((((act2 == "bowl")) or ((act2 == "throw"))) or ((act2 == "dive"))) then 0.09 else 0.2)))
 self.mixT = (if __T(far2) then 9 else 0)
 J:forEach(function(_, j, i)
 self.from[i][0]:copy(j.quaternion)
 self.from[i][1]:copy(j.position)
 end)
+end
 end
 if __T(far2) then
 self.mixT = 9
@@ -1480,7 +1524,7 @@ local _5 = (if __T(_4) then _4 else (act2 == "bowl"))
 quick = (if __T(_5) then _5 else (act2 == "dive"))
 end
 local turn = math.atan2(math.sin((face - (if self.fy ~= nil then self.fy else face))), math.cos((face - (if self.fy ~= nil then self.fy else face))))
-self.fy = (if __T(quick) then face else (self.fy + (turn * (1 - math.exp(((-dt) * 13))))))
+self.fy = (if __T(quick) then face else (self.fy + (turn * (1 - math.exp(((-dt) * 10))))))
 local heel = (if __T(quick) then 0 else math.max((-0.28), math.min(0.28, ((turn * math.min(1, (sp / 5))) * 0.5))))
 r.position:set(x, 0, z)
 r.rotation:set(0, (-self.fy), 0)
@@ -1499,8 +1543,8 @@ self.v = sp
 self.acc = 0
 end
 do
-local q = (1 - math.exp(((-dt) * 11)))
-local a = ((sp - self.v) * 11)
+local q = (1 - math.exp(((-dt) * 18)))
+local a = ((sp - self.v) * 18)
 self.v += ((sp - self.v) * q)
 self.acc += ((a - self.acc) * (1 - math.exp(((-dt) * 9))))
 end
@@ -1514,7 +1558,7 @@ end
 local run = math.min(1, (self.v / 5))
 local idle = (math.sin(__MOD((time * 2.4), r.id)) * (1 - run))
 local rest = (1 - run)
-local w = self:gait(self.v, dt, time, free, (if ((act2 == "held")) then 0.12 else 0.105))
+local w = self:gait(self.v, (dt * way), time, free, (if ((act2 == "held")) then 0.12 else 0.105))
 do
 do
 local _ = rest
@@ -1867,6 +1911,17 @@ end
 end
 end
 end
+if (((act2 == "shot")) and __T(self.soles)) then
+self.legs:forEach(function(_, _p0, i)
+local h = _p0[0]
+local s = _p0[1]
+local ft = _p0[3]
+local _1 = self.soles[i]
+local turn2 = _1[0]
+local tip = _1[1]
+ft.quaternion:copy(b.quaternion):multiply(h.quaternion):multiply(s.quaternion):invert():multiply(G.Q2:setFromAxisAngle(G.UP, turn2)):multiply(G.Q2:setFromAxisAngle(G.FWD, tip))
+end)
+end
 do
 if ((act2 == "four")) then
 arm(nil, aL, 0.1, 0.2, 0.15)
@@ -1900,7 +1955,7 @@ end
 do
 if ((act2 == "cheer")) then
 local h = math.abs(math.sin((t * 7)))
-local way = (if __T(self.batG) then 0 else math.fmod(r.id, 3))
+local way2 = (if __T(self.batG) then 0 else math.fmod(r.id, 3))
 local c_ = math.fmod(((t * 1.2) + (r.id * 0.17)), 1)
 local dip = (if ((c_ < 0.3)) then math.sin(((c_ / 0.3) * math.pi)) else (if ((c_ > 0.82)) then (math.sin((((c_ - 0.82) / 0.18) * math.pi)) * 0.7) else 0))
 local q = G.clamp01(nil, ((c_ - 0.24) / 0.58))
@@ -1908,7 +1963,7 @@ local air = ((4 * q) * (1 - q))
 local lift2 = (E3(nil, ((c_ - 0.16) / 0.2)) * (1 - E3(nil, ((c_ - 0.8) / 0.2))))
 b.rotation:set(0, 0, 0)
 do
-if ((way == 0)) then
+if ((way2 == 0)) then
 crouch(nil, (0.03 + (dip * 0.17)), 0.12)
 b.position.y += (air * 0.36)
 u.rotation.z = (((-0.3) * dip) + (0.14 * air))
@@ -1926,7 +1981,7 @@ leg(nil, lR, (0.02 - (0.2 * air)), (0.25 + (0.95 * air)))
 end
 end
 end
-if ((way == 1)) then
+if ((way2 == 1)) then
 crouch(nil, (0.03 + (dip * 0.12)), 0.1)
 b.position.y += (air * 0.16)
 b.rotation.y = ((-0.25) * lift2)
@@ -1939,7 +1994,7 @@ leg(nil, lL, (0.3 + (0.8 * air)), (0.3 + (1.3 * air)))
 end
 end
 do
-if ((way == 2)) then
+if ((way2 == 2)) then
 local n = math.sin((t * 5.4))
 local o = math.abs(n)
 crouch(nil, (0.05 + (0.05 * o)), 0.16)
@@ -2052,38 +2107,50 @@ end
 end
 do
 if (((act2 == "shot")) and __T(s)) then
+do
+local hit2 = math.max(0.09, math.min(0.36, (0.2 + (if __T(s.early) then s.early else 0))))
+t = (if ((t < hit2)) then ((t * 0.2) / hit2) else ((t - hit2) + 0.2))
+end
 local a = math.abs(s.ang)
 local leg_ = (s.ang > 0)
-local T = 0.2
 local back2 = (((s.y > 0.95)) or (((a > 1.25)) and ((s.y > 0.45))))
 local kind = (if ((s.type == "defend")) then "block" else (if (((s.type == "loft")) and ((a < 1.2))) then "loft" else (if ((a > 2.1)) then (if __T(leg_) then "glance" else "cut") else (if (((a > 0.95)) or ((s.y > 1.05))) then (if __T(leg_) then "pull" else "cut") else "drive"))))
-local st = E3(nil, (t / T))
-local f = G.clamp01(nil, ((t - T) / 0.3))
-local turn = (if ((kind == "pull")) then 1 else (if ((kind == "cut")) then (-0.35) else (if __T(leg_) then 0.45 else (-0.1))))
-local stepK = (if __T(back2) then (-1) else 1)
-local reachF = E3(nil, (t / 0.16))
-b.position.y = ((G.HIP - 0.1) - (0.09 * reachF))
-b.position.z = ((((-0.17) * stepK) * reachF) * (if ((kind == "block")) then 0.7 else 1))
-b.position.x = (0.1 * reachF)
-leg(nil, lL, 0.3, 0.45, (0.2 + ((if __T(back2) then 0.02 else 0.42) * reachF)))
-leg(nil, lR, 0.18, 0.42, (0.2 + ((if __T(back2) then 0.32 else 0.3) * reachF)))
-b.rotation.y = (((-turn) * (-0.55)) * E3(nil, ((t - 0.08) / 0.3)))
-u.rotation.y = (((0.75 * turn) * E3(nil, ((t - 0.05) / 0.32))) + ((0.25 * E3(nil, (t / 0.1))) * (1 - f)))
-u.rotation.z = ((-0.36) + (if ((kind == "loft")) then (0.5 * f) else (0.12 * f)))
-h.rotation.y = ((1.25 - (u.rotation.y * 0.8)) - (b.rotation.y * 0.6))
-h.rotation.z = 0.12
-if (((kind == "loft")) and ((f > 0))) then
-b.position.y += (0.05 * math.sin((math.min(1, f) * math.pi)))
-h.rotation.z += (0.3 * f)
+local soft = (if ((kind == "block")) then 0.35 else 1)
+local turn = (if ((kind == "pull")) then 1 else (if ((kind == "cut")) then (-0.3) else (if ((kind == "loft")) then 0.55 else (if __T(leg_) then 0.5 else 0.14))))
+local st = E3(nil, (t / 0.17))
+local up = math.sin((G.clamp01(nil, (t / 0.17)) * math.pi))
+local thr = (E3(nil, ((t - 0.15) / 0.3)) * soft)
+local low2 = (E3(nil, (t / 0.19)) * (1 - E3(nil, ((t - 0.24) / 0.4))))
+local rest = E3(nil, ((t - 0.5) / 0.45))
+local yaw = ((0.62 * turn) * E3(nil, ((t - 0.09) / 0.34)))
+local cy = math.cos(yaw)
+local sy2 = math.sin(yaw)
+local BX = ((-0.03) + (0.09 * st))
+local BY = ((((G.HIP - 0.13) - (0.075 * low2)) + (0.045 * rest)) + (if ((kind == "loft")) then (0.05 * thr) else 0))
+local BZ = (if __T(back2) then ((0.15 * st) - (0.1 * thr)) else ((((-0.16) * st) * (0.6 + (0.4 * soft))) - (0.1 * thr)))
+b.position:set(BX, BY, BZ)
+b.rotation:set(0, yaw, 0)
+local put = function(_, l, x, z, y, tip2)
+local X = (x - BX)
+local Z = (z - BZ)
+self:foot(l, ((X * cy) - (Z * sy2)), ((((0.1 * math.cos(tip2)) - (math.min(0, tip2) * 0.15)) + y) - BY), ((X * sy2) + (Z * cy)), 0)
 end
-local m = (if ((t < 0.07)) then G.mixK(nil, "guard", "lift", (t / 0.07)) else (if ((t < T)) then G.mixK(nil, "lift", kind, (((t - 0.07) / (T - 0.07)) ^ 1.4)) else G.mixK(nil, kind, (__S(kind) .. "End"), f)))
-do
-if (((t >= 0.07)) and ((t < T))) then
+local tip = (if __T(back2) then ((-0.25) * thr) else ((-0.85) * thr))
+put(nil, lL, (0.1 + (0.05 * st)), (if __T(back2) then ((-0.215) + (0.06 * st)) else ((-0.215) - ((0.3 * st) * (0.65 + (0.35 * soft))))), (up * (if __T(back2) then 0.03 else 0.075)), 0)
+put(nil, lR, (0.09 - (0.02 * thr)), (if __T(back2) then (0.235 + (0.17 * st)) else (0.235 - (0.09 * thr))), (if __T(back2) then (up * 0.06) else 0), tip)
+self.soles = __A({[0]=__A({[0]=((0.12 + (0.35 * st)) + (yaw * 0.3)), (if __T(back2) then 0 else (0.35 * up))}, 2), __A({[0]=(0.05 + ((0.85 * thr) * (if __T(back2) then 0.4 else 1))), tip}, 2)}, 2)
+local coil = (E3(nil, (t / 0.08)) * (1 - E3(nil, ((t - 0.08) / 0.12))))
+local sh = (((((-0.3) * coil) + (0.22 * E3(nil, ((t - 0.06) / 0.12)))) + ((0.7 * turn) * E3(nil, ((t - 0.09) / 0.32)))) + ((0.22 * thr) * (if ((kind == "cut")) then 0 else 1)))
+u.rotation:set(((0.1 * low2) * (if __T(back2) then (-1) else 1)), sh, ((((-0.32) - (0.12 * low2)) + ((if ((kind == "loft")) then 0.5 else 0.17) * thr)) + (0.05 * rest)))
+h.rotation:set(0, ((1.25 - (sh * 0.75)) - (yaw * 0.7)), ((0.1 - (0.16 * low2)) + ((if ((kind == "loft")) then 0.42 else 0.16) * thr)))
+local m = G.swing(nil, kind, t)
 do
 local _6 = m[0]
-_6.y -= 0.02
+_6.y -= (0.05 * rest)
 end
-end
+do
+local _7 = m[0]
+_7.x += (0.02 * rest)
 end
 self:hold(__UNP(m))
 do return end
@@ -2123,73 +2190,14 @@ self.batG.rotation:set(0, 0, math.pi)
 self:reach(self.arms[1], G.V2(nil, 0.06, 0.88, 0.3), G.P2)
 do return end
 end
-local p = G.V2(nil, (0.2 - ((w * 0.12) * run)), (0 + (0.04 * run)), 0.24)
-self.batG.quaternion:setFromUnitVectors(G.DOWN, G.V2(nil, (0.55 + (run * 0.35)), (if ((run > 0.4)) then (-0.25) else (-1)), 0.08):normalize())
+local g = ((run * run) * (3 - (2 * run)))
+local sw = (math.sin((self.phase - 0.35)) * g)
+local br = (G.clamp01(nil, ((-self.acc) / 10)) * G.clamp01(nil, (self.v / 2.5)))
+local p = G.V2(nil, ((0.2 - (0.06 * g)) + (0.19 * sw)), (((0.02 + (0.05 * g)) + ((0.05 * sw) * sw)) + (0.04 * sw)), 0.24):lerp(G.T8:set(0.42, 0.04, 0.2), br)
+local D = G.V2(nil, ((0.55 - (0.05 * g)) + (0.75 * sw)), (((-1) + (0.28 * g)) + (0.42 * math.max(0, sw))), (0.08 + (0.05 * g))):lerp(G.T8:set(1, (-0.62), 0.02), br)
+u.rotation.z -= (0.22 * br)
+self.batG.quaternion:setFromUnitVectors(G.DOWN, D:normalize())
 self.batG.position:copy(p):addScaledVector(G.V2(nil, 0, (-0.1), 0), 1)
 self:reach(self.arms[1], p, G.P2)
-end
-G.CircleGeometry.__ctor = function(self, radius, segments, thetaStart, thetaLength)
-if radius == nil then
-radius = 1
-end
-if segments == nil then
-segments = 32
-end
-if thetaStart == nil then
-thetaStart = 0
-end
-if thetaLength == nil then
-thetaLength = (math.pi * 2)
-end
-G.BufferGeometry.__ctor(self)
-self.type = "CircleGeometry"
-self.parameters = {radius = radius, segments = segments, thetaStart = thetaStart, thetaLength = thetaLength}
-segments = math.max(3, segments)
-local indices = __A({}, 0)
-local vertices = __A({}, 0)
-local normals = __A({}, 0)
-local uvs = __A({}, 0)
-local vertex2 = __NEW(G.Vector3)
-local uv = __NEW(G.Vector2)
-vertices:push(0, 0, 0)
-normals:push(0, 0, 1)
-uvs:push(0.5, 0.5)
-do
-local s = 0
-local i = 3
-local _1 = false
-while true do
-if _1 then
-s += 1
-i += 3
-end
-_1 = true
-if not ((s <= segments)) then break end
-local segment = (thetaStart + ((s / segments) * thetaLength))
-vertex2.x = (radius * math.cos(segment))
-vertex2.y = (radius * math.sin(segment))
-vertices:push(vertex2.x, vertex2.y, vertex2.z)
-normals:push(0, 0, 1)
-uv.x = (((vertices[i] / radius) + 1) / 2)
-uv.y = (((vertices[(i + 1)] / radius) + 1) / 2)
-uvs:push(uv.x, uv.y)
-end
-end
-do
-local i = 1
-local _2 = false
-while true do
-if _2 then
-i += 1
-end
-_2 = true
-if not ((i <= segments)) then break end
-indices:push(i, (i + 1), 0)
-end
-end
-self:setIndex(indices)
-self:setAttribute("position", __NEW(G.Float32BufferAttribute, vertices, 3))
-self:setAttribute("normal", __NEW(G.Float32BufferAttribute, normals, 3))
-self:setAttribute("uv", __NEW(G.Float32BufferAttribute, uvs, 2))
 end
 return {}

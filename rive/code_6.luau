@@ -899,6 +899,38 @@ end)
 end
 end
 end
+G.glide = function(self, a, b, k)
+if (((not __T(a) or not __T(b)) or ((a == b))) or ((k >= 1))) then
+do
+return (if __T(b) then b else a)
+end
+end
+local m = function(_, x, y)
+return (x + ((y - x) * k))
+end
+local jump = (__HYPOT((b.b[0] - a.b[0]), (b.b[2] - a.b[2])) > 2.5)
+local p = b.p:map(function(_, q, i)
+local o = a.p[i]
+if (not __T(o) or ((__HYPOT((q[0] - o[0]), (q[1] - o[1])) > 1.2))) then
+do
+return q
+end
+end
+local r = __CM(q, "slice")
+local t = (q[2] - o[2])
+__SET(r, 0, m(nil, o[0], q[0]))
+__SET(r, 1, m(nil, o[1], q[1]))
+__SET(r, 2, (o[2] + (math.atan2(math.sin(t), math.cos(t)) * k)))
+__SET(r, 3, m(nil, o[3], q[3]))
+__SET(r, 5, (if (((q[4] == o[4])) and ((q[5] >= o[5]))) then m(nil, o[5], q[5]) else math.max(0, (q[5] - ((1 - k) / 60)))))
+do
+return r
+end
+end)
+do
+return {b = (if __T(jump) then b.b else __A({[0]=m(nil, a.b[0], b.b[0]), m(nil, a.b[1], b.b[1]), m(nil, a.b[2], b.b[2])}, 3)), held = b.held, st = b.st, p = p, hit = b.hit, out = b.out}
+end
+end
 G.clamp4 = function(_, v, a, b)
 return math.max(a, math.min(b, v))
 end
@@ -2076,6 +2108,47 @@ if ((G.tmpK[1]:lengthSq() < 0.05)) then
 do
 local _1 = G.tmpK[1]
 _1.x += 0.4
+end
+end
+end
+do
+return G.tmpK
+end
+end
+G.swing = function(_, kind, t)
+local q = G.SWING[kind]
+local n = (__L(q) + 2)
+local soft = (kind == "block")
+local T = function(_, i2)
+return (if ((i2 == 0)) then 0 else (if ((i2 == 1)) then 0.075 else (if ((i2 == 2)) then 0.145 else (if ((i2 == 3)) then 0.2 else (if ((i2 == 4)) then (if __T(soft) then 0.3 else 0.262) else (if ((i2 == (n - 1))) then (if __T(soft) then 0.6 else 0.5) else 0.35))))))
+end
+local P3 = function(_, i2)
+return G.KF[(if ((i2 == 0)) then "lift" else (if ((i2 == 1)) then "top" else q[(i2 - 2)]))]
+end
+local i = 0
+while (((i < (n - 2))) and ((t > T(nil, (i + 1))))) do
+i += 1
+end
+local a = T(nil, i)
+local d = (T(nil, (i + 1)) - a)
+local u = G.clamp01(nil, ((t - a) / d))
+local u2 = (u * u)
+local u3 = (u2 * u)
+local A3 = P3(nil, i)
+local B2 = P3(nil, (i + 1))
+local a0 = (if ((i > 0)) then P3(nil, (i - 1)) else nil)
+local b1 = (if (((i + 2) < n)) then P3(nil, (i + 2)) else nil)
+local sa = (if __T(a0) then (d / (T(nil, (i + 1)) - T(nil, (i - 1)))) else 0)
+local sb = (if __T(b1) then (d / (T(nil, (i + 2)) - a)) else 0)
+do
+for j = 0, 2 do
+local o = G.tmpK[j]
+o:copy(A3[j]):multiplyScalar((((2 * u3) - (3 * u2)) + 1)):addScaledVector(B2[j], ((3 * u2) - (2 * u3)))
+if __T(a0) then
+o:addScaledVector(B2[j], (((u3 - (2 * u2)) + u) * sa)):addScaledVector(a0[j], ((-((u3 - (2 * u2)) + u)) * sa))
+end
+if __T(b1) then
+o:addScaledVector(b1[j], ((u3 - u2) * sb)):addScaledVector(A3[j], ((-(u3 - u2)) * sb))
 end
 end
 end

@@ -5,6 +5,48 @@
 local rt = require("rt")
 local G, F, W = rt.G, rt.F, rt.W
 local __T, __S, __N, __L, __A, __SET, __UNP, __CAT, __LIST, __ASSIGN, __NEW, __CM, __ITER, __ROUND, __HYPOT, __TRUNC, __IMUL, __MOD, __TYPE, __CTOR, __RE, __BIND, __KEYS, __SHL, __SHR, __USHR, __BAND, __BOR, __BXOR, __IN, __PACK, __CLASS, __ACC, __PROP, __EXT, __IS, __OMIT = rt.T, rt.S, rt.N, rt.L, rt.A, rt.SET, rt.UNP, rt.CAT, rt.LIST, rt.ASSIGN, rt.NEW, rt.CM, rt.ITER, rt.ROUND, rt.HYPOT, rt.TRUNC, rt.IMUL, rt.MOD, rt.TYPE, rt.CTOR, rt.RE, rt.BIND, rt.KEYS, rt.SHL, rt.SHR, rt.USHR, rt.BAND, rt.BOR, rt.BXOR, rt.IN, rt.PACK, rt.CLASS, rt.ACC, rt.PROP, rt.EXT, rt.IS, rt.OMIT
+G.Box3.__ctor = function(self, min8, max11)
+if min8 == nil then
+min8 = __NEW(G.Vector3, math.huge, math.huge, math.huge)
+end
+if max11 == nil then
+max11 = __NEW(G.Vector3, (-math.huge), (-math.huge), (-math.huge))
+end
+self.isBox3 = true
+self.min = min8
+self.max = max11
+end
+G.Box3.set = function(self, min8, max11)
+self.min:copy(min8)
+self.max:copy(max11)
+do
+return self
+end
+end
+G.Box3.setFromBufferAttribute = function(self, attribute)
+self:makeEmpty()
+do
+local i = 0
+local il = attribute.count
+local _1 = false
+while true do
+if _1 then
+i += 1
+end
+_1 = true
+if not ((i < il)) then break end
+self:expandByPoint(G._vector_Sb:fromBufferAttribute(attribute, i))
+end
+end
+do
+return self
+end
+end
+G.Box3.clone = function(self)
+do
+return __NEW(__CTOR(self)):copy(self)
+end
+end
 G.Box3.copy = function(self, box4)
 self.min:copy(box4.min)
 self.max:copy(box4.max)
@@ -2575,14 +2617,18 @@ until true
 end
 end
 end
+do
 if ((r.i >= r["end"])) then
 G.endReplay(nil)
 v = G.sim:snap()
 else
-v = r.a[__TRUNC(r.i)].v
+local i = __TRUNC(r.i)
+v = G.glide(nil, r.a[i].v, (if (((i + 1) < __L(r.a))) then r.a[(i + 1)].v else nil), (r.i - i))
+end
 end
 else
-v = (if __T(__L(G.buf)) then G.buf[(__L(G.buf) - 1)].v else G.sim:snap())
+local n = __L(G.buf)
+v = (if ((n > 1)) then G.glide(nil, G.buf[(n - 2)].v, G.buf[(n - 1)].v, G.clamp4(nil, (G.acc * 60), 0, 1)) else (if __T(n) then G.buf[0].v else G.sim:snap()))
 end
 end
 local adt = (if __T(G.paused) then 0 else (dt * rate))

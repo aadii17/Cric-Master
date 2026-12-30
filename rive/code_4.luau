@@ -5,6 +5,57 @@
 local rt = require("rt")
 local G, F, W = rt.G, rt.F, rt.W
 local __T, __S, __N, __L, __A, __SET, __UNP, __CAT, __LIST, __ASSIGN, __NEW, __CM, __ITER, __ROUND, __HYPOT, __TRUNC, __IMUL, __MOD, __TYPE, __CTOR, __RE, __BIND, __KEYS, __SHL, __SHR, __USHR, __BAND, __BOR, __BXOR, __IN, __PACK, __CLASS, __ACC, __PROP, __EXT, __IS, __OMIT = rt.T, rt.S, rt.N, rt.L, rt.A, rt.SET, rt.UNP, rt.CAT, rt.LIST, rt.ASSIGN, rt.NEW, rt.CM, rt.ITER, rt.ROUND, rt.HYPOT, rt.TRUNC, rt.IMUL, rt.MOD, rt.TYPE, rt.CTOR, rt.RE, rt.BIND, rt.KEYS, rt.SHL, rt.SHR, rt.USHR, rt.BAND, rt.BOR, rt.BXOR, rt.IN, rt.PACK, rt.CLASS, rt.ACC, rt.PROP, rt.EXT, rt.IS, rt.OMIT
+G.DirectionalLight.__ctor = function(self, color, intensity)
+G.Light.__ctor(self, color, intensity)
+self.isDirectionalLight = true
+self.type = "DirectionalLight"
+self.position:copy(G.Object3D.DEFAULT_UP)
+self:updateMatrix()
+self.target = __NEW(G.Object3D)
+self.shadow = __NEW(G.DirectionalLightShadow)
+end
+G.DirectionalLight.dispose = function(self)
+self.shadow:dispose()
+end
+G.DirectionalLight.copy = function(self, source)
+G.Light.copy(self, source)
+self.target = source.target:clone()
+self.shadow = source.shadow:clone()
+do
+return self
+end
+end
+G.DirectionalLightShadow.__ctor = function(self)
+G.LightShadow.__ctor(self, __NEW(G.OrthographicCamera, (-5), 5, 5, (-5), 0.5, 500))
+self.isDirectionalLightShadow = true
+end
+G.PerspectiveCamera.__ctor = function(self, fov2, aspect2, near, far2)
+if fov2 == nil then
+fov2 = 50
+end
+if aspect2 == nil then
+aspect2 = 1
+end
+if near == nil then
+near = 0.1
+end
+if far2 == nil then
+far2 = 2000
+end
+G.Camera.__ctor(self)
+self.isPerspectiveCamera = true
+self.type = "PerspectiveCamera"
+self.fov = fov2
+self.zoom = 1
+self.near = near
+self.far = far2
+self.focus = 10
+self.aspect = aspect2
+self.view = nil
+self.filmGauge = 35
+self.filmOffset = 0
+self:updateProjectionMatrix()
+end
 G.PerspectiveCamera.copy = function(self, source, recursive)
 G.Camera.copy(self, source, recursive)
 self.fov = source.fov
@@ -2365,48 +2416,6 @@ end
 end
 event.target = nil
 end
-end
-end
-G.Box3.__ctor = function(self, min8, max11)
-if min8 == nil then
-min8 = __NEW(G.Vector3, math.huge, math.huge, math.huge)
-end
-if max11 == nil then
-max11 = __NEW(G.Vector3, (-math.huge), (-math.huge), (-math.huge))
-end
-self.isBox3 = true
-self.min = min8
-self.max = max11
-end
-G.Box3.set = function(self, min8, max11)
-self.min:copy(min8)
-self.max:copy(max11)
-do
-return self
-end
-end
-G.Box3.setFromBufferAttribute = function(self, attribute)
-self:makeEmpty()
-do
-local i = 0
-local il = attribute.count
-local _1 = false
-while true do
-if _1 then
-i += 1
-end
-_1 = true
-if not ((i < il)) then break end
-self:expandByPoint(G._vector_Sb:fromBufferAttribute(attribute, i))
-end
-end
-do
-return self
-end
-end
-G.Box3.clone = function(self)
-do
-return __NEW(__CTOR(self)):copy(self)
 end
 end
 return {}
